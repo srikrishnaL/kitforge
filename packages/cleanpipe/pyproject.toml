@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cleanpipe"
-version = "0.1.0"
+version = "0.2.0"
 description = "Fix MCP stdio servers that print logs or banners to stdout: wraps the server so only JSON-RPC reaches the client (no more handshake timeouts or 'Unexpected token' errors), plus a check for CI"
 readme = "README.md"
 license = "MIT"

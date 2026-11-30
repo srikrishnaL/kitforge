@@ -3,7 +3,7 @@
 Install the skills that MCP servers serve into the agent you actually use. MCP servers can now
 ship Agent Skills (`SKILL.md` folders) over the
 [Skills extension, SEP-2640](https://modelcontextprotocol.io/seps/2640-skills-extension), but
-most agents (Claude Desktop and claude.ai, Cursor, Gemini CLI, GitHub Copilot, goose,
+most agents (Claude Desktop and claude.ai, Codex, Cursor, Gemini CLI, GitHub Copilot, goose,
 OpenCode...) don't load them from the server yet.
 
 skillhop fetches a server's skills, checks every file against the size and SHA-256 digest the
@@ -19,6 +19,12 @@ over stdio or Streamable HTTP, on the 2026-07-28 protocol or the older `initiali
 Tested against FastMCP 4.1 (`SkillsExtension`) and the official TypeScript SDK 2.4
 (`@modelcontextprotocol/server/ext/skills`).
 
+**Claude Code 2.1.332 and later load skills from MCP servers by themselves** (beta, shown as
+`server:skill` in the `/` menu), so for a server that is already in your Claude Code config you
+don't need skillhop there. `skillhop add` says so when it sees that case. It is still useful for
+Claude Code to pin a reviewed copy (with `skillhop check` in CI to catch server changes), for
+servers Claude Code isn't connected to, and for every agent and app in the list above.
+
 ## Example
 
 ```bash
@@ -29,7 +35,8 @@ skillhop ls docs
 skillhop ls https://mcp.example.com/mcp -H "Authorization: Bearer ${DOCS_TOKEN}"
 skillhop ls --cmd "npx -y @acme/mcp-server"
 
-# Install two skills into this project's .claude/skills
+# Install two skills into this project's .claude/skills (pins a reviewed copy; Claude Code
+# 2.1.332+ also loads a configured server's skills by itself)
 skillhop add docs pdf-processing acme/billing/refunds
 
 # Into Cursor and Codex (both read .agents/skills), or your home folder with --global
@@ -156,7 +163,7 @@ n8n, Outline, Tableau...), but host support is patchy. These requests ask for it
   Claude chat, Claude Desktop and Cowork can't load skills served over MCP (28 upvotes).
 - [openai/codex#48000](https://github.com/openai/codex/issues/48000): support SEP-2640 in Codex.
 - [anthropics/claude-code#106550](https://github.com/anthropics/claude-code/issues/106550):
-  add support for skills over MCP.
+  add support for skills over MCP (done: Claude Code 2.1.332 added it as a beta on 2026-11-29).
 - [aaif-goose/goose#12068](https://github.com/aaif-goose/goose/issues/12068),
   [microsoft/vscode#338300](https://github.com/microsoft/vscode/issues/338300): the same for
   goose and GitHub Copilot.

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "skillhop"
-version = "0.1.0"
+version = "0.1.1"
 description = "Install the skills MCP servers serve (Skills over MCP, SEP-2640) into Claude Code, Codex, Cursor, Gemini CLI, Copilot, goose and OpenCode, verified against the server's SHA-256 digests, with a lock file to check for changes"
 readme = "README.md"
 license = "MIT"

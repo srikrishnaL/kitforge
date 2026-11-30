@@ -10,7 +10,7 @@ Every file is checked against the size and SHA-256 digest the server published, 
 frontmatter against the entry, before anything is written.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .install import AGENTS, compare, entries, fetch, install, read_lock, remove, skills_dir, to_zip  # noqa: E402
 from .rpc import Client, McpError, TransportError  # noqa: E402

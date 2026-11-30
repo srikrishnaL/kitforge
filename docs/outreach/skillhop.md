@@ -1,7 +1,8 @@
 # skillhop outreach drafts
 
-Drafts for Sri to post, or not. Nothing here has been posted. All three issues were open on
-2026-11-13; check again before posting, and skip any that the host has since fixed.
+Drafts for Sri to post, or not. Nothing here has been posted. Checked 2026-11-30: claude-ai-mcp#1160
+(24 upvotes) and codex#48000 (11) are still open; claude-code#106550 is closed (fixed), so skip
+it. Check again before posting.
 
 ## anthropics/claude-ai-mcp#1160 (Claude chat, Desktop and Cowork can't load skills served over MCP)
 
@@ -26,12 +27,10 @@ https://github.com/openai/codex/issues/48000
 > against the server's digests before it is written, `allowed-tools`/`hooks` are dropped,
 > and `skillhop check` exits 1 when the server changes a skill, so it can run in CI.
 
-## anthropics/claude-code#106550 (add support for skills over MCP)
+## anthropics/claude-code#106550 (add support for skills over MCP): do not post
 
 https://github.com/anthropics/claude-code/issues/106550
 
-> A workaround while this is open: [skillhop](https://github.com/srikrishnaL/kitforge/tree/main/packages/skillhop)
-> (`pip install skillhop`) copies the skills an MCP server serves into `.claude/skills`,
-> verified against the server's SHA-256 digests: `skillhop add <server> <skill>` (the server
-> can be a name from your `.mcp.json`). `skillhop check` / `skillhop update` keep the copies in
-> sync with the server.
+Closed as completed on 2026-11-29: Claude Code 2.1.332 loads skills from MCP servers itself
+(beta). A "workaround" reply there would be noise. skillhop 0.1.1 tells Claude Code users this
+when they install from a server Claude Code already has.

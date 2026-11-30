@@ -45,6 +45,7 @@ class ServerSpec:
     env: Dict[str, str] = field(default_factory=dict)
     headers: Dict[str, str] = field(default_factory=dict)
     config_name: Optional[str] = None  # found in a client config: look it up again later
+    found_in: Optional[str] = None  # which client's config, e.g. "Claude Code (project)"; not saved
 
     def connect(self, timeout: float = 30.0, show_stderr: bool = False) -> Client:
         if self.url:
@@ -218,11 +219,14 @@ def spec_from_config(name: str, entry: Dict[str, Any]) -> ServerSpec:
 def find_configured(name: str, search: Optional[Iterable[Path]] = None,
                     cwd: Optional[Path] = None) -> ServerSpec:
     cwd = cwd or Path.cwd()
-    paths = list(search) if search is not None else [p for _, p in config_files(cwd)]
+    known = {p: client for client, p in config_files(cwd)}
+    paths = list(search) if search is not None else list(known)
     for path in paths:
         servers = _servers_in(path, cwd)
         if name in servers:
-            return spec_from_config(name, servers[name])
+            spec = spec_from_config(name, servers[name])
+            spec.found_in = known.get(path)
+            return spec
     raise ServerNotFound(
         f"no server named {name!r} in your MCP client configs; pass a URL, or --cmd \"<command>\" "
         "(run `skillhop servers` to see the names skillhop can find)")

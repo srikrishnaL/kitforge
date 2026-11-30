@@ -247,6 +247,32 @@ def test_agent_folders(run, cmd, tmp_path, monkeypatch):
     assert (tmp_path / "home" / ".config" / "goose" / "skills" / "git-workflow" / "SKILL.md").exists()
 
 
+def test_note_when_claude_code_already_loads_the_servers_skills(run, skills_root, tmp_path, monkeypatch):
+    import sys
+    from conftest import FAKE
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("SKILLHOP_HOME", str(tmp_path / "home"))
+    server = {"command": sys.executable, "args": [str(FAKE), str(skills_root)]}
+    (tmp_path / ".mcp.json").write_text(json.dumps({"mcpServers": {"docs": server}}))
+    code, out, err = run("add", "docs", "git-workflow", "--yes")
+    assert code == 0, err
+    assert "Claude Code 2.1.332" in out and "docs:git-workflow" in out
+    assert "Claude Code (project) config" in out
+    assert (tmp_path / ".claude" / "skills" / "git-workflow" / "SKILL.md").exists()  # still installed
+    # Other agents, an explicit folder or a zip: Claude Code is not involved, no note.
+    for extra in (["-a", "codex"], ["--dir", str(tmp_path / "d")], ["--zip", str(tmp_path / "z")]):
+        code, out, err = run("add", "docs", "git-workflow", "--yes", "--force", *extra)
+        assert code == 0, err
+        assert "2.1.332" not in out, extra
+    # A server Claude Code isn't configured with: the copy is the only way it gets the skill.
+    home = tmp_path / "home"
+    (home / ".cursor").mkdir(parents=True)
+    (home / ".cursor" / "mcp.json").write_text(json.dumps({"mcpServers": {"cur": server}}))
+    code, out, err = run("add", "cur", "pdf-processing", "--yes")
+    assert code == 0, err
+    assert "2.1.332" not in out
+
+
 def test_no_confirmation_without_a_terminal(run, cmd, tmp_path, monkeypatch):
     import io
     monkeypatch.setattr("sys.stdin", io.StringIO(""))

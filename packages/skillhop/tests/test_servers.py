@@ -32,7 +32,9 @@ def test_finds_servers_in_client_configs(tmp_path, monkeypatch):
     docs = find_configured("docs")
     assert docs.url == "https://docs.example.com/mcp" and docs.headers["Authorization"] == "Bearer ${DOCS_TOKEN}"
     assert docs.save() == {"label": "docs", "config": "docs"}  # nothing secret on disk
+    assert docs.found_in == "Claude Code (project)"
     local = find_configured("local")
+    assert local.found_in == "Cursor"
     assert local.command == ["npx", "-y", "@acme/mcp"] and local.env == {"K": "v"}
     assert find_configured("proj").command == ["uvx", "proj-mcp"]
     with pytest.raises(ServerNotFound, match="old SSE transport"):

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 (2026-11-30)
+
+- `skillhop add` notes when it is about to copy skills into Claude Code's folder from a server
+  that is already in your Claude Code config: Claude Code 2.1.332 and later load that server's
+  skills by themselves (`server:skill`), so the copy would show up twice. It still installs; the
+  note says to keep the copy only to pin a reviewed version. No note for other agents, `--dir`
+  or `--zip`.
+- README: says which hosts now load served skills natively and when skillhop still helps.
+
 ## 0.1.0 (2026-11-13)
 
 First release.

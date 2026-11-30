@@ -137,6 +137,16 @@ def _connect(spec: ServerSpec, args: argparse.Namespace) -> Client:
     return spec.connect(timeout=args.timeout, show_stderr=args.verbose)
 
 
+def _claude_code_loads_natively(args: argparse.Namespace, spec: ServerSpec) -> bool:
+    """True when installing into Claude Code's folder a server Claude Code is already set up with.
+
+    Claude Code 2.1.332 added skills from MCP servers (beta), shown as ``server:skill``.
+    """
+    if args.zip or args.dir or "claude-code" not in (args.agent or ["claude-code"]):
+        return False
+    return bool(spec.found_in and spec.found_in.startswith("Claude Code"))
+
+
 def _confirm(question: str, yes: bool, out: TextIO) -> bool:
     if yes:
         return True
@@ -229,6 +239,11 @@ def cmd_add(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
             _describe(s, spec.label, out, removed)
         where = str(args.zip) if args.zip else ", ".join(str(d) for d in dirs)
         out.write(f"\n  into {where}\n")
+        if _claude_code_loads_natively(args, spec):
+            names = ", ".join(f"{spec.label}:{s.name}" for s in skills[:3]) + (" ..." if len(skills) > 3 else "")
+            out.write(f"  Note: {spec.label} is in your {spec.found_in} config, and Claude Code 2.1.332 "
+                      f"and later load its skills by themselves ({names}). A copy here shows up twice; "
+                      "keep it only to pin a version you reviewed. For other agents use -a AGENT.\n")
         out.write("  Skills are instructions for your agent from a third party. Install only from "
                   "servers you trust.\n\n")
         if not _confirm(f"Install {len(skills)} skill{'s' if len(skills) != 1 else ''}?", args.yes, out):

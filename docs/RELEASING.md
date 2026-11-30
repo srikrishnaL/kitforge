@@ -22,7 +22,7 @@ don't bump a version publish nothing.
 Pull requests from this repository's `claude/*` and `daily/*` branches (the daily run and
 project threads) are squash-merged by the `Auto-merge` workflow as soon as CI passes, and it then
 starts `Release`. So for those, publishing needs no step from anyone; close or mark the PR as a
-draft to stop it.
+draft to stop it. Marking a draft ready for review runs CI again, so it then merges on its own.
 
 Other ways to start it:
 

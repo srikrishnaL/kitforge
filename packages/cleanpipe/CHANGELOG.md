@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 (2026-11-29)
+
+- `cleanpipe check` now says why a server failed to start: the report has a `cause`
+  (`spawn`, `exit`, `timeout` or `initialize`) and the last 20 lines the server wrote to
+  stderr, shown under the error and included in `--json`. Before, stderr was discarded, so a
+  crash on a missing module looked the same as a hang.
+- `check` drains the server's stderr while it runs, so a server that logs a lot there can't
+  block on a full pipe.
+
 ## 0.1.0 (2026-11-14)
 
 First release.

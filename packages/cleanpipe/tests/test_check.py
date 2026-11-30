@@ -59,3 +59,42 @@ def test_cli_json():
     doc = json.loads(res.stdout)
     assert doc["clean"] is False and doc["handshake"] is True and doc["tools"] == 1
     assert len(doc["noise"]) == 5
+
+
+def test_exit_early_reports_cause_and_stderr_tail():
+    code = "import sys; sys.stderr.write('Traceback...\\nModuleNotFoundError: No module named mcp\\n'); sys.exit(1)"
+    report = check([sys.executable, "-c", code], timeout=5)
+    assert report.cause == "exit" and report.exit_code == 1
+    assert report.stderr == ["Traceback...", "ModuleNotFoundError: No module named mcp"]
+
+
+def test_timeout_keeps_what_the_server_said_on_stderr():
+    code = ("import sys, time; sys.stderr.write('waiting for API_KEY\\n'); sys.stderr.flush();"
+            " time.sleep(30)")
+    report = check([sys.executable, "-c", code], timeout=1)
+    assert report.cause == "timeout" and report.stderr == ["waiting for API_KEY"]
+
+
+def test_spawn_failure_cause():
+    report = check(["no-such-command-xyz"])
+    assert report.cause == "spawn" and report.stderr == []
+
+
+def test_stderr_tail_is_bounded_and_chatty_stderr_does_not_block():
+    # 200 KB of stderr before answering: more than a pipe buffer, so it must be drained.
+    report = check([sys.executable, SERVER, "--clean", "--chatty-stderr"], timeout=10)
+    assert report.clean and report.cause == "" and report.tools == 1
+    assert len(report.stderr) == 20 and report.stderr[-1] == "debug line 1999"
+
+
+def test_cli_shows_stderr_on_failure():
+    code = "import sys; print('boom: bad token', file=sys.stderr); sys.exit(3)"
+    res = run_cli("--", sys.executable, "-c", code)
+    assert res.returncode == 2
+    assert "error: the server exited with code 3" in res.stdout
+    assert "server stderr (last 1 line(s)):\n  | boom: bad token" in res.stdout
+    doc = json.loads(run_cli("--json", "--", sys.executable, "-c", code).stdout)
+    assert doc["cause"] == "exit" and doc["stderr"] == ["boom: bad token"]
+
+    quiet = run_cli("--", sys.executable, "-c", "raise SystemExit(5)")
+    assert "server stderr: (empty)" in quiet.stdout

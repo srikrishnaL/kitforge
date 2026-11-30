@@ -85,13 +85,20 @@ def _check(command: List[str], args) -> int:
         import json
         print(json.dumps({"clean": report.clean, "handshake": report.handshake,
                           "tools": report.tools, "noise": report.noise,
-                          "exit_code": report.exit_code, "error": report.error}, indent=2))
+                          "exit_code": report.exit_code, "error": report.error,
+                          "cause": report.cause, "stderr": report.stderr}, indent=2))
     else:
         if report.handshake:
             tools = "" if report.tools is None else f", {report.tools} tool(s)"
             print(f"handshake: ok{tools}")
         if report.error:
             print(f"error: {report.error}")
+            if report.stderr:
+                print(f"server stderr (last {len(report.stderr)} line(s)):")
+                for line in report.stderr:
+                    print(f"  | {line[:200]}")
+            elif report.cause != "spawn":
+                print("server stderr: (empty)")
         if report.noise:
             print(f"stdout noise: {len(report.noise)} line(s) that are not JSON-RPC "
                   "(clients may fail the handshake; log to stderr instead):")

@@ -90,13 +90,43 @@ stdout noise: 2 line(s) that are not JSON-RPC (clients may fail the handshake; l
 It starts the server, sends `initialize`, `notifications/initialized` and `tools/list`, keeps
 listening for half a second more, and exits 0 when stdout is clean, 1 when it found noise and
 2 when the server didn't answer (`--timeout S`, default 10). `--json` prints the report as
-JSON for CI. From Python:
+JSON for CI.
+
+### When a server won't start at all
+
+Clients often show only `MCP error -32000: Connection closed` or "timed out handshaking", which
+doesn't say whether the command failed to start, the server crashed, or it is waiting for
+something. `cleanpipe check` says which, and shows the end of the server's stderr, where the
+reason usually is:
+
+```
+$ cleanpipe check -- python server.py
+error: the server exited with code 1 before answering initialize
+server stderr (last 4 line(s)):
+  | Traceback (most recent call last):
+  |   File "/home/me/server.py", line 1, in <module>
+  |     import mcp
+  | ModuleNotFoundError: No module named 'mcp'
+```
+
+| `cause` | What happened |
+| --- | --- |
+| `spawn` | The command could not be started (not found, not executable). |
+| `exit` | The server exited before answering `initialize`; `exit_code` has its code. |
+| `timeout` | The server kept running but didn't answer `initialize` in time. |
+| `initialize` | The server answered `initialize` with an error. |
+
+Run it with the same command, arguments and working directory as your client config to see
+what the client sees. The last 20 stderr lines are kept (`stderr` in `--json` and in the
+Python report); stderr is never treated as noise.
+
+From Python:
 
 ```python
 from cleanpipe import check, split
 
 report = check(["python", "my_server.py"])
-assert report.clean, report.noise
+assert report.clean, (report.cause, report.noise, report.stderr)
 
 split(b'Loading...{"jsonrpc":"2.0","id":1,"result":{}}\n')
 # ([b'{"jsonrpc":"2.0","id":1,"result":{}}'], [b'Loading...'])

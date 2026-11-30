@@ -1,7 +1,8 @@
 """A minimal stdio MCP server that pollutes its stdout the way real servers do.
 
 Flags: --clean (no noise), --silent (never answers), --exit N (exit with code N on EOF),
---crash N (exit with code N right after answering initialize).
+--crash N (exit with code N right after answering initialize), --chatty-stderr (writes
+2000 debug lines, about 200 KB, to stderr before reading anything).
 """
 
 import json
@@ -31,6 +32,11 @@ noise(b"Starting noisy-server v1.0 on stdio\n")
 noise(b'{"event": "startup", "level": "info", "tools": {"count": 1}}\n')
 noise(b"\x1b[32mINFO\x1b[0m cache warmed\r\n")
 noise(b"bad bytes \xff\xfe here\n")
+
+if "--chatty-stderr" in args:
+    for i in range(2000):
+        sys.stderr.write(f"debug line {i}" + " " * 90 + "\n")
+    sys.stderr.flush()
 
 if "--silent" in args:
     for _ in sys.stdin.buffer:

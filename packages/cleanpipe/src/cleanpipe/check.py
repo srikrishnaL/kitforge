@@ -7,13 +7,15 @@ import queue
 import subprocess
 import threading
 import time
+from collections import deque
 from dataclasses import dataclass, field
-from typing import List, Optional
+from typing import Deque, List, Optional
 
 from .core import split
 from .pipe import resolve
 
 PROTOCOL_VERSION = "2025-06-18"
+STDERR_LINES = 20  # how much of the server's stderr a report keeps (the last lines)
 
 
 @dataclass
@@ -23,6 +25,11 @@ class Report:
     tools: Optional[int] = None  # number of tools, if tools/list was answered
     exit_code: Optional[int] = None  # set if the server exited during the check
     error: str = ""
+    # Why the check failed: "spawn" (the command could not be started), "exit" (the server
+    # exited before answering initialize), "timeout" (no answer in time) or "initialize"
+    # (the server answered initialize with an error). Empty when the handshake worked.
+    cause: str = ""
+    stderr: List[str] = field(default_factory=list)  # the last lines the server wrote to stderr
 
     @property
     def clean(self) -> bool:
@@ -45,10 +52,26 @@ def check(command: List[str], timeout: float = 10.0, settle: float = 0.5) -> Rep
     report = Report()
     try:
         proc = subprocess.Popen(resolve(command), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                stderr=subprocess.DEVNULL, bufsize=0)
+                                stderr=subprocess.PIPE, bufsize=0)
     except (OSError, ValueError) as exc:
         report.error = f"can't start the server: {exc}"
+        report.cause = "spawn"
         return report
+
+    # Keep the tail of stderr: when a server dies or hangs, the reason (a missing module, a
+    # bad path, an auth error) is almost always there. Draining it also keeps a chatty
+    # server from blocking on a full pipe.
+    err_tail: Deque[str] = deque(maxlen=STDERR_LINES)
+
+    def err_reader() -> None:
+        assert proc.stderr
+        for line in iter(proc.stderr.readline, b""):
+            text = line.decode("utf-8", "replace").rstrip()
+            if text:
+                err_tail.append(text)
+
+    err_thread = threading.Thread(target=err_reader, daemon=True)
+    err_thread.start()
 
     lines: "queue.Queue[Optional[bytes]]" = queue.Queue()
 
@@ -105,11 +128,14 @@ def check(command: List[str], timeout: float = 10.0, settle: float = 0.5) -> Rep
                         report.tools = len(tools["result"].get("tools") or [])
             elif reply is not None:
                 report.error = f"initialize failed: {reply.get('error')}"
+                report.cause = "initialize"
         if not report.handshake and not report.error:
             if report.exit_code is not None:
                 report.error = f"the server exited with code {report.exit_code} before answering initialize"
+                report.cause = "exit"
             else:
                 report.error = f"no answer to initialize within {timeout:g}s"
+                report.cause = "timeout"
         if report.exit_code is None:
             wait_for(-1, settle)  # listen a little longer for late output
     finally:
@@ -124,4 +150,6 @@ def check(command: List[str], timeout: float = 10.0, settle: float = 0.5) -> Rep
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait()
+        err_thread.join(timeout=1)  # a child that inherited stderr can keep it open
+        report.stderr = list(err_tail)
     return report

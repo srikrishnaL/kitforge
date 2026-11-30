@@ -8,7 +8,7 @@ banners and log lines the server prints on stdout go to stderr. In Python:
 ([b'{"jsonrpc":"2.0","id":1,"result":{}}'], [b'Server ready'])
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from .check import Report, check  # noqa: E402
 from .core import is_message, split  # noqa: E402

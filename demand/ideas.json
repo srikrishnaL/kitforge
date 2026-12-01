@@ -582,5 +582,57 @@
       "https://github.com/nightly-labs/openbot/issues/13801"
     ],
     "reason": "2026-11-27: client bugs (claude-ai-mcp#1182, mistral-vibe#1240): a proxy can't make a client re-list tools it has cached."
+  },
+  {
+    "id": "mcp-tool-overrides",
+    "title": "Rename, redescribe, hide or pin tools of any MCP server without forking it",
+    "kind": "python",
+    "problem": "Users want to rename MCP tools, rewrite misleading descriptions, hide tools they never use and mark read-only tools, but most clients (Codex, Roo Code, Claude Desktop, Cursor) offer no per-tool overrides and the server is not theirs to change.",
+    "request_query": "mcp override tool descriptions in:title is:issue",
+    "repo_query": "mcp tool override rename description proxy",
+    "status": "idea",
+    "evidence": [
+      "https://github.com/openai/codex/issues/52730",
+      "https://github.com/RooCodeInc/Roo-Code/issues/11738",
+      "https://github.com/supercorp-ai/supergateway/issues/389",
+      "https://github.com/anthropics/claude-code/issues/7328",
+      "https://github.com/microsoft/vscode/issues/243940",
+      "https://github.com/firecrawl/firecrawl-mcp-server/issues/279"
+    ]
+  },
+  {
+    "id": "mcp-keychain-env",
+    "title": "Keep MCP server API keys in the OS keychain instead of plaintext client configs",
+    "kind": "python",
+    "problem": "MCP client configs (claude_desktop_config.json, mcp.json, config.toml) hold API keys in plaintext env blocks; users ask for OS keychain / credential manager references.",
+    "request_query": "mcp \"credential manager\" in:title is:issue",
+    "repo_query": "keychain environment variables secrets run command",
+    "status": "idea",
+    "evidence": [
+      "https://github.com/anthropics/claude-code/issues/15961",
+      "https://github.com/anthropics/claude-code/issues/33654",
+      "https://github.com/anomalyco/opencode/issues/63867",
+      "https://github.com/kirodotdev/Kiro/issues/12574"
+    ]
+  },
+  {
+    "id": "mcp-tool-timeout",
+    "title": "Keep slow MCP tool calls from failing on the client timeout (background jobs or per-tool timeouts)",
+    "kind": "python",
+    "problem": "Clients end tool calls after a fixed time (60s in TypeScript-SDK clients, 4 minutes in Claude Desktop) with no per-tool setting, so long-running tools always fail, and a timeout reaches the model as a generic failure.",
+    "request_query": "mcp tool timeout in:title is:issue is:open",
+    "repo_query": "mcp tool call timeout proxy",
+    "status": "shipped",
+    "evidence": [
+      "https://github.com/anthropics/claude-code/issues/65643",
+      "https://github.com/modelcontextprotocol/typescript-sdk/issues/245",
+      "https://github.com/anthropics/claude-code/issues/16837",
+      "https://github.com/kirodotdev/Kiro/issues/126",
+      "https://github.com/livekit/agents/issues/8523",
+      "https://github.com/QwenLM/qwen-code/issues/18323",
+      "https://github.com/infiniflow/ragflow/issues/23003",
+      "https://github.com/anthropics/claude-agent-sdk-typescript/issues/118"
+    ],
+    "reason": "2026-12-01: top score (69). Requests are real and recurring (claude-code#65643 Claude Desktop 4-minute kill with 12 comments, typescript-sdk#245 17 upvotes, claude-code#16837 16 upvotes); no maintained project turns slow calls into fetchable jobs (closest: Tinkora/mcp_timeout_guard and DainoJung/mcp-shield, timeouts only, 0-1 stars). Shipped as longcall."
   }
 ]

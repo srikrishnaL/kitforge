@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-27T07:42:07Z",
+  "generated": "2026-12-01T07:41:00Z",
   "method": "score = 55% demand (open requests, top upvotes) + 45% gap (best existing project's stars, staleness)",
   "ideas": [
     {
@@ -635,6 +635,49 @@
       }
     },
     {
+      "id": "mcp-tool-timeout",
+      "title": "Keep slow MCP tool calls from failing on the client timeout (background jobs or per-tool timeouts)",
+      "status": "shipped",
+      "score": 69,
+      "demand": 0.437,
+      "gap": 1.0,
+      "open_requests": 137,
+      "top_requests": [
+        {
+          "title": "MCP tool calls timeout at 5 minutes due to undici headersTimeout despite MCP_TOOL_TIMEOUT=1200000 (20 minutes)",
+          "url": "https://github.com/anthropics/claude-agent-sdk-typescript/issues/118",
+          "reactions": 6
+        },
+        {
+          "title": "[BUG] Claude Desktop (Windows): MCP tool calls hard-terminated and bridge wedge after repeated timeouts",
+          "url": "https://github.com/anthropics/claude-code/issues/65643",
+          "reactions": 2
+        },
+        {
+          "title": "MCP Server: logs uses wrong --limit flag + multiple tools timeout",
+          "url": "https://github.com/convex/convex-backend/issues/273",
+          "reactions": 2
+        },
+        {
+          "title": "[Feature Request]: Agent component should allow to pass tool errors (MCP isError, timeouts) back to the LLM instead of failing the whole run",
+          "url": "https://github.com/infiniflow/ragflow/issues/23003",
+          "reactions": 1
+        },
+        {
+          "title": "Tool-selection timeout drops every MCP server, and the agent then reports it has no tools",
+          "url": "https://github.com/odysseus-dev/odysseus/issues/5771",
+          "reactions": 1
+        }
+      ],
+      "best_existing": null,
+      "existing_projects": 0,
+      "queries": {
+        "requests": "mcp tool timeout in:title is:issue is:open",
+        "existing": "mcp tool call timeout proxy"
+      },
+      "reason": "2026-12-01: top score (69). Requests are real and recurring (claude-code#65643 Claude Desktop 4-minute kill with 12 comments, typescript-sdk#245 17 upvotes, claude-code#16837 16 upvotes); no maintained project turns slow calls into fetchable jobs (closest: Tinkora/mcp_timeout_guard and DainoJung/mcp-shield, timeouts only, 0-1 stars). Shipped as longcall."
+    },
+    {
       "id": "cimd",
       "title": "Resolve and validate OAuth Client ID Metadata Documents (CIMD) in authorization servers",
       "status": "shipped",
@@ -1003,6 +1046,48 @@
       "queries": {
         "requests": "\"elevation gain\" in:title is:issue",
         "existing": "elevation gain gps"
+      }
+    },
+    {
+      "id": "mcp-keychain-env",
+      "title": "Keep MCP server API keys in the OS keychain instead of plaintext client configs",
+      "status": "idea",
+      "score": 61,
+      "demand": 0.291,
+      "gap": 1.0,
+      "open_requests": 11,
+      "top_requests": [
+        {
+          "title": "[FEATURE] OS Keychain/Credential Manager Support for MCP Configuration",
+          "url": "https://github.com/anthropics/claude-code/issues/15961",
+          "reactions": 5
+        },
+        {
+          "title": "[FEATURE] OS Keychain/Credential Manager Support for MCP Configuration",
+          "url": "https://github.com/anthropics/claude-code/issues/33654",
+          "reactions": 3
+        },
+        {
+          "title": "[FEATURE]: Native secret references for provider and MCP credentials (OS credential store or secret manager)",
+          "url": "https://github.com/anomalyco/opencode/issues/63867",
+          "reactions": 2
+        },
+        {
+          "title": "Zed can't store large MCP OAuth session tokens on Windows due to Windows Credential Manager limit of 2560 bytes",
+          "url": "https://github.com/zed-industries/zed/issues/64668",
+          "reactions": 1
+        },
+        {
+          "title": "Windows Native Secret Store Support for MCP Configuration (Windows Credential Manager)",
+          "url": "https://github.com/kirodotdev/Kiro/issues/12574",
+          "reactions": 0
+        }
+      ],
+      "best_existing": null,
+      "existing_projects": 0,
+      "queries": {
+        "requests": "mcp \"credential manager\" in:title is:issue",
+        "existing": "keychain environment variables secrets run command"
       }
     },
     {
@@ -1403,6 +1488,48 @@
       "queries": {
         "requests": "repo:AppFlowy-IO/AppFlowy mcp in:title is:issue",
         "existing": "appflowy mcp in:name"
+      }
+    },
+    {
+      "id": "mcp-tool-overrides",
+      "title": "Rename, redescribe, hide or pin tools of any MCP server without forking it",
+      "status": "idea",
+      "score": 51,
+      "demand": 0.113,
+      "gap": 1.0,
+      "open_requests": 7,
+      "top_requests": [
+        {
+          "title": "Allow local overrides of MCP tool descriptions and names",
+          "url": "https://github.com/openai/codex/issues/52730",
+          "reactions": 0
+        },
+        {
+          "title": "[Probe] Invisible Unicode and bidi overrides in static tool descriptions (MCP tools/list metadata, skill files)",
+          "url": "https://github.com/Agent-Threat-Rule/agent-threat-rules/issues/653",
+          "reactions": 0
+        },
+        {
+          "title": "[Story] Override-able MCP tool descriptions per server",
+          "url": "https://github.com/Zoo-Code-Org/Zoo-Code/issues/573",
+          "reactions": 0
+        },
+        {
+          "title": "W0.3 \u2014 Override-able MCP tool descriptions per server",
+          "url": "https://github.com/edelauna/Roo-Code/issues/16",
+          "reactions": 0
+        },
+        {
+          "title": "[ENHANCEMENT] Option to override the tool descriptions provided by MCP services.",
+          "url": "https://github.com/RooCodeInc/Roo-Code/issues/11738",
+          "reactions": 0
+        }
+      ],
+      "best_existing": null,
+      "existing_projects": 0,
+      "queries": {
+        "requests": "mcp override tool descriptions in:title is:issue",
+        "existing": "mcp tool override rename description proxy"
       }
     },
     {

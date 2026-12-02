@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 (2026-12-02)
+
+- `briefed http URL [--port 8080]`: a local HTTP proxy in front of a remote (Streamable HTTP)
+  MCP server you don't run, for clients on your machine (Claude Code, Claude Desktop, Gemini
+  CLI, Kiro, ADK). Forwards every path, method and header, streams SSE, learns the
+  instructions from `initialize` or `server/discover`, and takes the same options as
+  `briefed proxy`. Needs the new `http` extra: `pip install "briefed[http]"`.
+
 ## 0.1.0 (2026-11-15)
 
 First release.

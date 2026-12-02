@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "briefed"
-version = "0.1.0"
-description = "Deliver MCP server instructions to clients that ignore or truncate them (claude.ai connectors, Kiro, Google ADK, agno and more): folds InitializeResult.instructions into the tool list, as a stdio proxy, ASGI middleware or one function"
+version = "0.2.0"
+description = "Deliver MCP server instructions to clients that ignore or truncate them (claude.ai connectors, Kiro, Google ADK, agno and more): folds InitializeResult.instructions into the tool list, as a stdio proxy, an HTTP proxy for remote servers, ASGI middleware or one function"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -14,7 +14,7 @@ authors = [{ name = "Sri Krishna Lingamaneni" }]
 keywords = [
   "mcp", "model context protocol", "mcp server", "server instructions", "instructions",
   "InitializeResult", "initialize", "system prompt", "tool descriptions", "mcp proxy",
-  "asgi", "streamable http", "claude.ai", "custom connector", "fastmcp", "llm", "agents",
+  "asgi", "streamable http", "remote mcp server", "gemini cli", "kiro", "claude.ai", "custom connector", "fastmcp", "llm", "agents",
 ]
 classifiers = [
   "Development Status :: 4 - Beta",
@@ -28,7 +28,8 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-test = ["pytest>=7", "anyio>=4", "mcp>=1.10; python_version >= '3.10'"]
+http = ["httpx>=0.24", "uvicorn>=0.20"]
+test = ["pytest>=7", "anyio>=4", "httpx>=0.24", "uvicorn>=0.20", "mcp>=1.10; python_version >= '3.10'"]
 
 [project.scripts]
 briefed = "briefed.cli:main"

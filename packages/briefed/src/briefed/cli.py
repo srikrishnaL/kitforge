@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 import threading
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from . import __version__
 from .core import DEFAULT_TOOL_NAME, INLINE_LIMIT, MODES, Brief
@@ -46,6 +46,46 @@ def main(argv: Optional[List[str]] = None) -> int:
         description="Start the MCP server given after -- and sit between it and the client. "
                     "The server's instructions (or your own) reach the model through the tool "
                     "list. Example: briefed proxy -- npx -y @acme/server")
+    _brief_options(p)
+
+    h = sub.add_parser(
+        "http", help="run a local HTTP proxy in front of a remote (Streamable HTTP) MCP server",
+        description="Forward every request to the MCP server at URL, with its instructions "
+                    "(or your own) folded into the tool list. Point the client at the printed "
+                    "local URL. Needs: pip install \"briefed[http]\". "
+                    "Example: briefed http https://mcp.example.com/mcp --port 8080")
+    h.add_argument("url", help="the server's MCP endpoint, e.g. https://mcp.example.com/mcp")
+    h.add_argument("--host", default="127.0.0.1", help="address to listen on (default 127.0.0.1)")
+    h.add_argument("--port", type=int, default=8080, help="port to listen on (default 8080)")
+    h.add_argument("--timeout", type=float, default=None,
+                   help="upstream read timeout in seconds (default: none, for SSE streams)")
+    _brief_options(h)
+
+    s = sub.add_parser(
+        "show", help="print the instructions a stdio MCP server sends, and how big they are",
+        description="Start the MCP server given after --, run the initialize handshake, and "
+                    "print its instructions. Exits 1 if it sends none.")
+    s.add_argument("--json", action="store_true", help="print a JSON report instead")
+    s.add_argument("--timeout", type=float, default=30.0,
+                   help="seconds to wait for the initialize reply (default 30)")
+    args = parser.parse_args(argv)
+
+    if args.command == "http":
+        if command:
+            parser.error("http takes the server's URL, not a command after --")
+        return _http(args, parser, _brief(args, parser))
+    if not command:
+        parser.error(f"{args.command} needs the server command after --, e.g. "
+                     f"briefed {args.command} -- npx -y @acme/server")
+    if args.command == "show":
+        return _show(command, args.json, args.timeout)
+
+    brief = _brief(args, parser)
+    from .proxy import run
+    return run(command, brief, keep=not args.move)
+
+
+def _brief_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--mode", choices=MODES, default="tool",
                    help="tool: add a tool that returns the instructions (default); "
                         "inline: put them at the top of one tool's description")
@@ -63,28 +103,48 @@ def main(argv: Optional[List[str]] = None) -> int:
                    help="also remove the instructions from the initialize result, so clients "
                         "that do read them don't get them twice")
 
-    s = sub.add_parser(
-        "show", help="print the instructions a stdio MCP server sends, and how big they are",
-        description="Start the MCP server given after --, run the initialize handshake, and "
-                    "print its instructions. Exits 1 if it sends none.")
-    s.add_argument("--json", action="store_true", help="print a JSON report instead")
-    s.add_argument("--timeout", type=float, default=30.0,
-                   help="seconds to wait for the initialize reply (default 30)")
-    args = parser.parse_args(argv)
 
-    if not command:
-        parser.error(f"{args.command} needs the server command after --, e.g. "
-                     f"briefed {args.command} -- npx -y @acme/server")
-    if args.command == "show":
-        return _show(command, args.json, args.timeout)
-
+def _brief(args: argparse.Namespace, parser: argparse.ArgumentParser) -> Brief:
     try:
-        brief = Brief(_text(args.instructions, p), mode=args.mode, tool_name=args.tool_name,
-                      target=args.target, hint=not args.no_hint, extra=_text(args.add, p))
+        return Brief(_text(args.instructions, parser), mode=args.mode, tool_name=args.tool_name,
+                     target=args.target, hint=not args.no_hint, extra=_text(args.add, parser))
     except ValueError as exc:
         parser.error(str(exc))
-    from .proxy import run
-    return run(command, brief, keep=not args.move)
+        raise  # unreachable: parser.error exits
+
+
+def build_app(url: str, brief: Optional[Brief] = None, *, keep: bool = True,
+              timeout: Optional[float] = None, client: Any = None) -> Any:
+    """The ``briefed http`` app: :class:`Briefed` around a :class:`Forward` to ``url``."""
+    from .asgi import Briefed
+    from .forward import Forward, split_url
+
+    origin, path = split_url(url)
+    app = Briefed(Forward(origin, client=client, timeout=timeout), keep=keep, path=path)
+    if brief is not None:
+        app.brief = brief
+    return app
+
+
+def _http(args: argparse.Namespace, parser: argparse.ArgumentParser, brief: Brief) -> int:
+    from .forward import split_url
+
+    try:
+        _, path = split_url(args.url)
+    except ValueError as exc:
+        parser.error(str(exc))
+    try:
+        import httpx  # noqa: F401
+        import uvicorn
+    except ImportError:
+        print('briefed http needs extra packages: pip install "briefed[http]"', file=sys.stderr)
+        return 2
+    host = f"[{args.host}]" if ":" in args.host else args.host
+    print(f"briefed: forwarding to {args.url}; point your client at "
+          f"http://{host}:{args.port}{path}", file=sys.stderr, flush=True)
+    app = build_app(args.url, brief, keep=not args.move, timeout=args.timeout)
+    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+    return 0
 
 
 def _show(command: List[str], as_json: bool, timeout: float) -> int:

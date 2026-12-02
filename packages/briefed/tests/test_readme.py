@@ -10,11 +10,13 @@ README = (Path(__file__).parent.parent / "README.md").read_text(encoding="utf-8"
 
 
 def test_every_proxy_option_in_the_readme_exists(capsys):
-    try:
-        main(["proxy", "--help"])
-    except SystemExit:
-        pass
-    help_text = capsys.readouterr().out
+    help_text = ""
+    for command in ("proxy", "http"):
+        try:
+            main([command, "--help"])
+        except SystemExit:
+            pass
+        help_text += capsys.readouterr().out
     for flag in set(re.findall(r"`(--[a-z-]+)", README)):
         assert flag in help_text, flag
 

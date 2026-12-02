@@ -9,6 +9,7 @@ stdio proxy around any server, as ASGI middleware for a remote server, or as one
 
 ```bash
 pip install briefed
+pip install "briefed[http]"    # plus `briefed http` for remote servers (httpx, uvicorn)
 ```
 
 ## Quick start: any stdio server, no code changes
@@ -53,7 +54,36 @@ catalog sends 412 characters of instructions:
 | `--no-hint` | Don't add the hint line to each description. |
 | `--move` | Also remove `instructions` from `initialize`, so clients that do read them don't get them twice. |
 
-## Remote servers (claude.ai custom connectors): ASGI middleware
+## Remote servers you don't run: `briefed http`
+
+For a hosted MCP server (a URL, not a command) used from a client on your machine, such as
+Claude Code, Claude Desktop, Gemini CLI, Kiro or an ADK agent, run a local proxy in front of it
+and point the client at the proxy:
+
+```console
+$ briefed http https://mcp.example.com/mcp --port 8080
+briefed: forwarding to https://mcp.example.com/mcp; point your client at http://127.0.0.1:8080/mcp
+```
+
+```json
+{
+  "mcpServers": {
+    "catalog": {
+      "type": "http",
+      "url": "http://127.0.0.1:8080/mcp"
+    }
+  }
+}
+```
+
+Every path and method is forwarded, headers included (`Authorization`, `Mcp-Session-Id`, the
+OAuth `.well-known` routes), and SSE streams come back as they arrive. The proxy learns the
+instructions from the `initialize` (or `server/discover`) reply on the way through and answers
+`server_instructions` itself. It takes the same options as `briefed proxy` (`--mode`,
+`--instructions`, `--add`, `--tool-name`, `--target`, `--no-hint`, `--move`), plus `--host`,
+`--port` and `--timeout`.
+
+## Your own remote server (claude.ai custom connectors): ASGI middleware
 
 claude.ai reaches your server over Streamable HTTP, so a local proxy can't help. Wrap the
 server's ASGI app instead. With the MCP Python SDK:
@@ -110,6 +140,11 @@ if brief.handles(name):                    # a tools/call for server_instruction
   pick another `--tool-name`.
 - The ASGI middleware does not answer a `server_instructions` call inside a JSON-RPC batch
   (batches were removed from MCP in 2025-06-18); the server gets it and answers "unknown tool".
+- `briefed http` runs on your machine, so it helps clients that run there. claude.ai custom
+  connectors connect from Anthropic's servers; for those, the server itself needs the ASGI
+  middleware. The proxy learns the instructions when a client's `initialize` or
+  `server/discover` goes through it; if a client reuses a session it opened before the proxy
+  started, pass `--instructions` (or restart the client).
 - Instructions are learned from `initialize` (and from `server/discover` results that carry an
   `instructions` field). Changes the server makes later reach the model on the next listing.
 
@@ -126,6 +161,10 @@ Server authors keep finding that the model ignores guidance they put in `instruc
   opt-in support for MCP server instructions.
 - [agno-agi/agno#7049](https://github.com/agno-agi/agno/issues/7049): MCPTools should load
   MCP server instructions during initialization.
+- [google-gemini/gemini-cli#30522](https://github.com/google-gemini/gemini-cli/issues/30522):
+  in interactive sessions server instructions never reach the model.
+- [google-antigravity/antigravity-cli#2005](https://github.com/google-antigravity/antigravity-cli/issues/2005):
+  instructions are written to a file the agent never reads (0 reads across 424 sessions).
 - [anthropics/claude-code#43474](https://github.com/anthropics/claude-code/issues/43474):
   server instructions silently truncated when several servers are configured.
 - [colbymchenry/codegraph#765](https://github.com/colbymchenry/codegraph/issues/765): users

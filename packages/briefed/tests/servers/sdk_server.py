@@ -26,4 +26,12 @@ def get(bond_id: Annotated[str, Field(description="Bond id from search")]):
 
 
 if __name__ == "__main__":
-    srv.run()
+    import sys
+
+    if len(sys.argv) > 2 and sys.argv[1] == "--http":  # Streamable HTTP on 127.0.0.1:<port>
+        import uvicorn
+
+        uvicorn.run(srv.streamable_http_app(), host="127.0.0.1", port=int(sys.argv[2]),
+                    log_level="warning")
+    else:
+        srv.run()

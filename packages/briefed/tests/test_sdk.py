@@ -140,3 +140,73 @@ def test_asgi_with_sdk_streamable_http_app(json_response):
     assert "instructions" not in init["result"]
     assert [t["name"] for t in tools["result"]["tools"]][-1] == "server_instructions"
     assert call["result"]["content"][0]["text"] == sdk_server.INSTRUCTIONS
+
+
+def _free_port():
+    import socket
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def _wait_port(port, proc, timeout=30):
+    import socket
+    import time
+
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if proc.poll() is not None:
+            raise RuntimeError(proc.stderr.read().decode(errors="replace"))
+        try:
+            socket.create_connection(("127.0.0.1", port), timeout=1).close()
+            return
+        except OSError:
+            time.sleep(0.2)
+    raise TimeoutError(f"nothing listening on {port}")
+
+
+async def _sdk_http_client(url):
+    try:  # SDK 2.x (2026-07-28: server/discover, no initialize)
+        from mcp import Client
+
+        async with Client(url) as client:
+            tools = await client.list_tools()
+            result = await client.call_tool("server_instructions", {})
+            return [t.name for t in tools.tools], result.content[0].text
+    except ImportError:
+        pass
+    from mcp import ClientSession
+    from mcp.client.streamable_http import streamablehttp_client
+
+    async with streamablehttp_client(url) as (read, write, _):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+            tools = await session.list_tools()
+            result = await session.call_tool("server_instructions", {})
+            return [t.name for t in tools.tools], result.content[0].text
+
+
+def test_sdk_client_through_http_proxy():
+    pytest.importorskip("uvicorn")
+    pytest.importorskip("httpx")
+    up, local = _free_port(), _free_port()
+    server = subprocess.Popen([sys.executable, SERVER, "--http", str(up)],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    proxy = subprocess.Popen([sys.executable, "-m", "briefed", "http",
+                              f"http://127.0.0.1:{up}/mcp", "--port", str(local)],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    try:
+        _wait_port(up, server)
+        _wait_port(local, proxy)
+        names, text = asyncio.run(asyncio.wait_for(
+            _sdk_http_client(f"http://127.0.0.1:{local}/mcp"), 60))
+        assert names == ["search", "get", "server_instructions"]
+        assert text == sdk_server.INSTRUCTIONS
+    finally:
+        for proc in (proxy, server):
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()

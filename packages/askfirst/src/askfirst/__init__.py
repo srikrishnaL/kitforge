@@ -16,7 +16,7 @@ from .errors import AskFirstError, ConfirmationRequired, ConfirmationUnavailable
 from .restrict import is_read_only, restrict, restrict_from_env
 from .tokens import MemoryNonceStore, TokenSigner
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "Confirmer",

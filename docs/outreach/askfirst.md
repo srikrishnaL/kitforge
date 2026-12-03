@@ -40,3 +40,21 @@ https://github.com/pulsemcp/mcp-servers/issues/384
 > expired/reused/mismatched token gets a fresh one with the reason, and on clients that *can*
 > prompt a token never replaces the prompt. The repo is TypeScript, so this is just the
 > design; a TS port is planned if there's interest.
+
+## WLAN-Pi/wlanpi-mcp#88 (elicitation confirms for destructive tools; server uses SDK 2.x `MCPServer`)
+
+https://github.com/WLAN-Pi/wlanpi-mcp/issues/88
+
+Post only after askfirst 0.2.0 is on PyPI.
+
+> The shared helper described here exists as a small package for the official SDK 2.x:
+> [askfirst](https://github.com/srikrishnaL/kitforge/tree/main/packages/askfirst)
+> (`pip install "askfirst>=0.2"`, no dependencies of its own). A tool declares
+> `confirmed: Annotated[str, ask.resolve("Reboot {device} now? Active captures and sessions will be interrupted.", action="reboot_device")]`;
+> on 2026-07-28 connections the SDK returns the form as an `InputRequiredResult` and only runs the
+> body after the retry carries a yes, on older ones it sends a normal elicitation request. Decline
+> and cancel stop the call before the body runs with a "Nothing was done" message (an `isError`
+> result rather than a plain one, so the model can't read it as success). Clients without form
+> elicitation get a signed one-time token bound to the exact arguments instead of a silent no-op;
+> `Confirmer(mode="elicit")` refuses there if you prefer. Happy to open a PR for the reboot and
+> shutdown tools if that's useful.

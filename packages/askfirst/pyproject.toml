@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "askfirst"
-version = "0.1.0"
+version = "0.2.0"
 description = "Confirm destructive MCP tool calls with the user (elicitation, with a signed-token fallback for clients without it) and add a read-only mode to Python MCP servers"
 readme = "README.md"
 license = "MIT"

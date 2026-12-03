@@ -51,6 +51,36 @@ client that can show prompts a token never replaces the prompt.
 The errors are the SDK's own `ToolError`, so their text reaches the model as the tool result
 (SDK 2.x hides the text of other exceptions).
 
+### Prompts on 2026-07-28 connections (SDK 2.x)
+
+The 2026-07-28 protocol has no back-channel, so `await ask(ctx, ...)` cannot send a prompt
+there and uses the token. With the MCP Python SDK 2.x, declare the confirmation as a resolver
+parameter instead. The SDK then sends the prompt inside the `tools/call` result
+(`InputRequiredResult`) and runs the body only after the client retries with the answer:
+
+```python
+from typing import Annotated
+
+@mcp.tool(annotations=ToolAnnotations(destructiveHint=True))
+async def delete_branch(
+    repo: str,
+    branch: str,
+    confirmed: Annotated[str, ask.resolve("Delete branch {branch} in {repo}? This cannot be undone.",
+                                          action="delete_branch")],
+    confirm_token: str = "",
+) -> str:
+    # Only reached once the user said yes. `confirmed` is "elicitation" or "token".
+    return f"Deleted {branch}"
+```
+
+- The message is a `str.format` template over the tool's arguments, and the token is bound to
+  the arguments it names (or pass `args=["repo", "branch"]`, or a function as the message).
+- It behaves like `await ask(...)` everywhere else: a normal prompt on older connections, the
+  token on clients without elicitation, and the same "Nothing was done" errors on no or cancel.
+- `confirmed` is not part of the tool's input schema; the model only sees `confirm_token`. A
+  name in the template that is not a tool argument fails when the tool is registered.
+- `subject=lambda ctx: ...` binds tokens to a user, like `subject=` on `ask(...)`.
+
 ### Settings
 
 ```python
@@ -93,9 +123,9 @@ removed names.
   from running a destructive call on its own initiative or with changed arguments, but a model
   that ignores the instruction could still resend the token. For hard guarantees use
   `mode="elicit"`, which refuses on clients that cannot prompt.
-- On SDK 2.x connections using the 2026-07-28 protocol, prompts are carried by multi-round-trip
-  requests (`InputRequiredResult`); askfirst does not produce those yet and uses the token
-  fallback there. Native support is planned.
+- On 2026-07-28 connections only `ask.resolve(...)` (SDK 2.x) can show a prompt; the
+  `await ask(ctx, ...)` form uses the token there. `timeout` does not apply to `ask.resolve`
+  on those connections, because the client answers on its own retry.
 - A declined prompt is a no, even when the client declined it automatically (a known client
   bug). That is the safe side.
 - The used-token store is in memory. With several workers, pass a shared `store` (an object

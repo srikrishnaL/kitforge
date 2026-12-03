@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 (2026-12-03)
+
+- `Confirmer.resolve(message, action=...)`: the confirmation as an SDK 2.x resolver parameter,
+  `Annotated[str, ask.resolve("Delete {branch}?", action="delete_branch")]`. On 2026-07-28
+  connections the prompt now reaches the user through `InputRequiredResult` instead of falling
+  back to the token; older connections and clients without elicitation behave as before.
+  The message is a template over the tool arguments, and the token is bound to the ones it names.
+
 ## 0.1.0 (2026-11-09)
 
 First release.

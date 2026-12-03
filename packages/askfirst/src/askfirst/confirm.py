@@ -14,7 +14,7 @@ user has agreed and raises otherwise:
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable, Dict, Mapping, Optional
+from typing import Any, Callable, Dict, Mapping, Optional, Sequence
 
 from .errors import ConfirmationRequired, ConfirmationUnavailable, Declined
 from .tokens import TokenSigner
@@ -169,20 +169,38 @@ class Confirmer:
             log.info("askfirst: elicitation failed (%s: %s); using a confirmation token",
                      type(exc).__name__, exc)
             return None
-        action = getattr(result, "action", None)
-        if action == "accept":
-            data = getattr(result, "data", None)
-            if getattr(data, "confirm", False) is True:
-                return "elicitation"
-            raise Declined(f"The user did not confirm: {message} Nothing was done.")
-        if action == "cancel":
-            raise Declined(
-                f"The user dismissed the confirmation prompt: {message} Nothing was done.",
-                action="cancel",
-            )
-        raise Declined(
-            f"The user declined: {message} Nothing was done. Do not retry unless the user asks again."
-        )
+        return interpret(getattr(result, "action", None), getattr(result, "data", None), message)
+
+    def resolve(
+        self,
+        message: Any,
+        *,
+        action: str,
+        args: Optional[Sequence[str]] = None,
+        subject: Optional[Callable[[Any], str]] = None,
+    ) -> Any:
+        """A ``Resolve(...)`` marker that confirms before the tool body runs (MCP SDK 2.x).
+
+        Use it as a tool parameter, ``ok: Annotated[str, ask.resolve(...)]``. On
+        2026-07-28 connections the prompt rides the call itself (``InputRequiredResult``),
+        so clients that support elicitation show it with no back-channel; on older
+        connections it behaves like ``await ask(...)``. Either way the token fallback
+        still applies, so the tool needs a ``confirm_token`` parameter (``token_param``).
+
+        Args:
+            message: A ``str.format`` template over the tool's arguments, such as
+                ``"Delete branch {branch} in {repo}?"``, or a function taking those
+                arguments by keyword and returning the text.
+            action: The tool name. Tokens only work for this action.
+            args: Names of the tool arguments the token is bound to. Default: the
+                fields of the ``message`` template (required when ``message`` is a function).
+            subject: Optional ``subject(ctx) -> str``, e.g. the authenticated user id.
+
+        The injected value is ``"elicitation"`` or ``"token"``; a refusal raises before the body runs.
+        """
+        from .resolve import build_resolve
+
+        return build_resolve(self, message, action=action, args=args, subject=subject)
 
     def _token_flow(
         self,
@@ -214,6 +232,27 @@ class Confirmer:
             f"The token works once, for this exact call, for {self.signer.ttl} seconds."
         )
         raise ConfirmationRequired(text, token=fresh, expires_in=self.signer.ttl, reason=reason)
+
+
+def interpret(action: Any, data: Any, message: str) -> str:
+    """Turn an elicitation answer into ``"elicitation"`` or a ``Declined`` error."""
+    if action == "accept":
+        if getattr(data, "confirm", False) is True:
+            return "elicitation"
+        raise Declined(f"The user did not confirm: {message} Nothing was done.")
+    if action == "cancel":
+        raise Declined(
+            f"The user dismissed the confirmation prompt: {message} Nothing was done.",
+            action="cancel",
+        )
+    raise Declined(
+        f"The user declined: {message} Nothing was done. Do not retry unless the user asks again."
+    )
+
+
+def confirmation_schema() -> Any:
+    """The pydantic model askfirst asks the client to fill in: ``confirm: bool``."""
+    return _confirm_schema()
 
 
 _default: Optional[Confirmer] = None

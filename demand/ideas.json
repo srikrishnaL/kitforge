@@ -634,5 +634,23 @@
       "https://github.com/anthropics/claude-agent-sdk-typescript/issues/118"
     ],
     "reason": "2026-12-01: top score (69). Requests are real and recurring (claude-code#65643 Claude Desktop 4-minute kill with 12 comments, typescript-sdk#245 17 upvotes, claude-code#16837 16 upvotes); no maintained project turns slow calls into fetchable jobs (closest: Tinkora/mcp_timeout_guard and DainoJung/mcp-shield, timeouts only, 0-1 stars). Shipped as longcall."
+  },
+  {
+    "id": "osm-mcp",
+    "title": "Unofficial OpenStreetMap MCP server (Nominatim geocoding, Overpass search, OSRM routing) that follows the public servers' usage policies",
+    "kind": "python",
+    "problem": "OpenStreetMap is the main keyless map source for AI assistants, but the existing MCP servers are stale or buggy, ignore the Nominatim usage policy (1 request/s, real User-Agent, caching) so users get blocked, return car routes for bike and foot (router.project-osrm.org has only the car profile), cannot search inside a named area's boundary, and spend many tokens on their tool lists.",
+    "request_query": "openstreetmap mcp in:title,body is:issue",
+    "repo_query": "openstreetmap mcp server",
+    "status": "shipped",
+    "evidence": [
+      "https://github.com/jagan-shanmugam/open-streetmap-mcp/issues/5",
+      "https://github.com/jagan-shanmugam/open-streetmap-mcp/issues/3",
+      "https://github.com/modbender/skill-library-mcp/issues/40",
+      "https://github.com/wiseman/osm-mcp/issues/4",
+      "https://github.com/cyanheads/openstreetmap-mcp-server/issues/71",
+      "https://github.com/cyanheads/openstreetmap-mcp-server/issues/72"
+    ],
+    "reason": "2026-12-04: one-time build chosen by Sri (2026-12-03) from the unofficial-API-server research (project file kitforge/mcp-api-candidates.md, rank 1: 43 OSM entries in the MCP registry, no maintained leader). Best existing project jagan-shanmugam/open-streetmap-mcp has 237 stars but no commits since 2025-07-12 and an open 400-error bug in category search (#5); next are NERVsystems/osmmcp (33 stars) and cyanheads/openstreetmap-mcp-server (9 stars). Shipped as osmkit-mcp."
   }
 ]

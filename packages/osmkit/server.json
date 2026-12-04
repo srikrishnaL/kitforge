@@ -1,0 +1,55 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.srikrishnal/osmkit-mcp",
+  "title": "OpenStreetMap (unofficial, osmkit)",
+  "description": "Unofficial OpenStreetMap: geocode, nearby search, routing, travel times, GPS map matching",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/srikrishnaL/kitforge",
+    "source": "github",
+    "subfolder": "packages/osmkit"
+  },
+  "websiteUrl": "https://github.com/srikrishnaL/kitforge/tree/main/packages/osmkit",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "osmkit-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "OSMKIT_EMAIL",
+          "description": "Your contact address, sent to Nominatim as its usage policy asks",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "OSMKIT_NOMINATIM_URL",
+          "description": "Your own Nominatim server (default: nominatim.openstreetmap.org)",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "OSMKIT_OVERPASS_URL",
+          "description": "Your own Overpass interpreter URL (default: overpass-api.de)",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "OSMKIT_OSRM_URL",
+          "description": "Your own OSRM server; {profile} becomes car, bike or foot",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "OSMKIT_LANGUAGE",
+          "description": "Preferred language for names, e.g. en",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

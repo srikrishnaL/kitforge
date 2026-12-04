@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "osmkit-mcp"
+version = "0.1.0"
+description = "Unofficial OpenStreetMap MCP server: geocoding (Nominatim), place search (Overpass), routing, travel times, stop ordering and GPS map matching (OSRM) as GeoJSON, with the usage policies built in. No API key."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Sri Krishna Lingamaneni" }]
+keywords = [
+  "openstreetmap", "osm", "mcp", "mcp server", "model context protocol", "nominatim", "overpass",
+  "osrm", "geocoding", "reverse geocoding", "routing", "directions", "map matching", "gps",
+  "geojson", "maps", "places", "points of interest", "claude", "gis",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Scientific/Engineering :: GIS",
+]
+dependencies = ["mcp>=1.10"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "pytest-mcp-server>=0.2"]
+
+[project.scripts]
+osmkit-mcp = "osmkit.server:main"
+
+[project.urls]
+Homepage = "https://github.com/srikrishnaL/kitforge/tree/main/packages/osmkit"
+Source = "https://github.com/srikrishnaL/kitforge"
+Issues = "https://github.com/srikrishnaL/kitforge/issues"
+Changelog = "https://github.com/srikrishnaL/kitforge/blob/main/packages/osmkit/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/osmkit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

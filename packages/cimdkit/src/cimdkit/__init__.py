@@ -17,11 +17,12 @@ from .errors import (
     InvalidRedirectUri,
     TransientFetchError,
 )
-from .fetch import DEFAULT_MAX_BYTES, FetchResult, Response, fetch_document, is_public_address
+from .fetch import (DEFAULT_MAX_BYTES, FetchResult, Proxy, Response, fetch_document,
+                    is_public_address, proxy_from_env)
 from .resolver import ClientResolver, cache_ttl
 from .urls import check_client_id_url, is_client_id_url, redirect_uri_matches
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 #: Add these to your RFC 8414 authorization server metadata.
 SERVER_METADATA = {"client_id_metadata_document_supported": True}
@@ -45,6 +46,8 @@ __all__ = [
     "cache_ttl",
     "check_client_id_url",
     "fetch_document",
+    "Proxy",
+    "proxy_from_env",
     "is_client_id_url",
     "is_public_address",
     "make_document",

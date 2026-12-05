@@ -123,6 +123,28 @@ doc = make_document("https://app.example.com/oauth/client.json",
                     logo_uri="https://app.example.com/logo.png")
 ```
 
+## Behind an egress proxy
+
+Authorization servers in locked-down networks often reach the internet only through an HTTP
+proxy. Pass it with `proxy=`:
+
+```python
+resolver = ClientResolver(policy, proxy="http://egress.internal:3128")  # or "env"
+```
+
+The host name is still resolved and checked on your server, and the proxy is asked to
+`CONNECT` to the checked IP, so the SSRF and DNS-rebinding protections stay in place and TLS
+still verifies the real host name. `proxy="env"` reads `HTTPS_PROXY` and `NO_PROXY`;
+`http://user:password@host:port` sends Basic proxy credentials. If the proxy refuses or cannot
+be reached, the error is transient, so a cached document keeps working.
+
+If your server has no public DNS and only the proxy can resolve names, add `proxy_dns=True`:
+the host name goes to the proxy as is. The proxy then has to refuse internal addresses itself,
+because cimdkit can no longer see them. If your proxy only allows `CONNECT` by host name
+(a domain allowlist), you need `proxy_dns=True` as well.
+
+The same options work on the command line: `cimdkit check URL --proxy env [--proxy-dns]`.
+
 ## For development
 
 `ClientResolver(allow_loopback=True)` (or `cimdkit check --allow-loopback`) lets a server on
@@ -132,8 +154,9 @@ your machine fetch documents from `127.0.0.1`/`::1`. The spec forbids this in pr
 
 - It resolves and validates clients. It does not issue codes or tokens, verify
   `private_key_jwt` assertions, or fetch `jwks_uri` and logos for you.
-- The fetch connects directly and ignores `HTTPS_PROXY`. Pass your own `transport=` to
-  `ClientResolver`/`fetch_document` if your server must use a proxy.
+- The fetch ignores `HTTPS_PROXY` unless you pass `proxy="env"` (see above). Only plain
+  `http://` proxies with `CONNECT` are supported, not SOCKS or TLS to the proxy; pass your
+  own `transport=` for those.
 - The cache is in memory, per process. Pass `fetch=` or wrap `resolve` to share one.
 - It follows draft-ietf-oauth-client-id-metadata-document as of November 2026. The draft can
   still change.

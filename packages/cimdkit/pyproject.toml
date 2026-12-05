@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cimdkit"
-version = "0.1.0"
+version = "0.2.0"
 description = "OAuth Client ID Metadata Documents (CIMD) for authorization servers: safe fetch, spec validation, caching and redirect_uri matching for MCP clients"
 readme = "README.md"
 license = "MIT"

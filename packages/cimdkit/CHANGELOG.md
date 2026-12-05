@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (2026-12-05)
+
+- Fetch through an HTTP egress proxy: `proxy="http://[user:pass@]host:port"`, a `Proxy`, or
+  `"env"` for `HTTPS_PROXY`/`NO_PROXY`, on `fetch_document`, `ClientResolver` and
+  `cimdkit check --proxy`. The host is still resolved and checked locally and the proxy is
+  asked to `CONNECT` to the checked IP, so address checks and DNS-rebinding protection stay
+  on. Proxy refusals are transient errors.
+- `proxy_dns=True` (`--proxy-dns`) lets the proxy resolve the name, for servers with no
+  public DNS or proxies that only allow `CONNECT` by host name.
+- A bad proxy URL makes `ClientResolver(...)` fail at startup, not on the first sign-in.
+
 ## 0.1.0 (2026-11-08)
 
 First release.

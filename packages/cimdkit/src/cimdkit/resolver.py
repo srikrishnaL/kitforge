@@ -10,7 +10,7 @@ from typing import Callable, Dict, Mapping, Optional
 
 from .document import ClientMetadata, Policy, validate_document
 from .errors import CIMDError, InvalidClientId, TransientFetchError
-from .fetch import FetchResult, fetch_document
+from .fetch import FetchResult, Proxy, fetch_document
 from .urls import check_client_id_url, client_id_host
 
 
@@ -83,7 +83,7 @@ class ClientResolver:
       Check ``error.revoke_tokens`` to see if the client's refresh tokens must go.
 
     Extra keyword arguments go to :func:`cimdkit.fetch_document`
-    (``timeout``, ``max_bytes``, ``allow_loopback``...). Thread-safe.
+    (``timeout``, ``max_bytes``, ``allow_loopback``, ``proxy``...). Thread-safe.
     """
 
     def __init__(self, policy: Optional[Policy] = None, *,
@@ -92,6 +92,9 @@ class ClientResolver:
                  retry_after: float = 30, clock: Callable[[], float] = time.time,
                  **fetch_options) -> None:
         self.policy = policy or Policy()
+        proxy = fetch_options.get("proxy")
+        if isinstance(proxy, str) and proxy != "env":
+            fetch_options["proxy"] = Proxy.from_url(proxy)  # bad URLs fail here, not per request
         self._fetch = fetch or (lambda cid: fetch_document(cid, **fetch_options))
         self.default_ttl, self.min_ttl, self.max_ttl = default_ttl, min_ttl, max_ttl
         self.retry_after = retry_after

@@ -31,6 +31,12 @@ def _parser() -> argparse.ArgumentParser:
                    help="auth methods the server supports (default: none, private_key_jwt)")
     c.add_argument("--allow-loopback", action="store_true",
                    help="allow fetching from 127.0.0.1 / ::1 (development only)")
+    c.add_argument("--proxy", metavar="URL",
+                   help="fetch through this HTTP proxy (http://[user:pass@]host:port), "
+                        "or 'env' to use HTTPS_PROXY / NO_PROXY")
+    c.add_argument("--proxy-dns", action="store_true",
+                   help="let the proxy resolve the host name (no local DNS lookup or "
+                        "address check)")
     c.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
     c.add_argument("--timeout", type=float, default=5.0)
     c.add_argument("--json", action="store_true", help="print the result as JSON")
@@ -47,7 +53,8 @@ def _check(args: argparse.Namespace) -> int:
         else:
             result = fetch_document(args.client_id, timeout=args.timeout,
                                     max_bytes=args.max_bytes,
-                                    allow_loopback=args.allow_loopback)
+                                    allow_loopback=args.allow_loopback,
+                                    proxy=args.proxy, proxy_dns=args.proxy_dns)
             doc, headers = result.document, dict(result.headers)
         meta = validate_document(doc, args.client_id, policy)
         bad = [u for u in args.redirect_uri if meta.match_redirect_uri(u) is None]

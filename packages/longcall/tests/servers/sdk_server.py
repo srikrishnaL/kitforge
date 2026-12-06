@@ -29,5 +29,24 @@ async def report(seconds: float) -> Rows:
     return Rows(rows=3)
 
 
+@srv.tool()
+async def ping():
+    """Answer at once."""
+    return "pong"
+
+
 if __name__ == "__main__":
-    srv.run()
+    import sys
+
+    if len(sys.argv) > 2 and sys.argv[1] == "--http":  # Streamable HTTP on 127.0.0.1:<port>
+        import uvicorn
+
+        json_response = "--json" in sys.argv
+        try:
+            app = srv.streamable_http_app(json_response=json_response)
+        except TypeError:  # SDK 1.x takes it in the constructor
+            srv.settings.json_response = json_response
+            app = srv.streamable_http_app()
+        uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[2]), log_level="warning")
+    else:
+        srv.run()

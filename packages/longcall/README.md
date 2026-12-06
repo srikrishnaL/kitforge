@@ -6,8 +6,8 @@ TypeScript SDK (`MCP error -32001: Request timed out`), 4 minutes in Claude Desk
 no per-tool setting. Tools that run a long query, a build, a scan or a backup fail every time,
 though the server is fine and would have answered.
 
-longcall is a stdio proxy that sits in front of any MCP server and answers a slow call before the
-client gives up. The call keeps running on the server; the model gets a job id and fetches the
+longcall is a proxy that sits in front of any MCP server, local (stdio) or remote (Streamable
+HTTP), and answers a slow call before the client gives up. The call keeps running on the server; the model gets a job id and fetches the
 real result later with a `longcall_result` tool that the proxy adds. Or, with `--mode error`, the
 call is cancelled and the model gets an error it can read and act on, instead of a broken session.
 No change to the server or the client, any language.
@@ -58,6 +58,36 @@ longcall: run_report finished after 183.2s (job job-5f0c2a91)
 
 Calls that finish within the timeout are passed on unchanged, so fast tools behave exactly as
 before.
+
+## Remote servers (Streamable HTTP)
+
+For a hosted MCP server, run `longcall http` with the server's URL and point the client at the
+local URL it prints. It needs two extra packages:
+
+```bash
+pip install "longcall[http]"
+longcall http https://mcp.example.com/mcp --port 8080 --timeout 50
+# longcall: forwarding to https://mcp.example.com/mcp; point your client at http://127.0.0.1:8080/mcp
+```
+
+```json
+{
+  "mcpServers": {
+    "warehouse": { "type": "http", "url": "http://127.0.0.1:8080/mcp" }
+  }
+}
+```
+
+Every request goes on to the server as it came, headers included (`Authorization`,
+`Mcp-Session-Id`), and replies stream back as they arrive. Only tool calls get a deadline, and
+the tool list gets `longcall_result`. The proxy's own connection to the server has no read
+timeout, so a long call can't break the client's session either: an HTTP client that gives up
+on a request mid-stream often closes the whole session
+([PrefectHQ/fastmcp#7041](https://github.com/PrefectHQ/fastmcp/issues/7041)). All the options
+below work the same way, plus `--host` and `--port` (default `127.0.0.1:8080`).
+
+From Python, `longcall.remote.Longcall(url, Keeper(timeout=50))` is the ASGI app, to serve
+with any ASGI server.
 
 ## Options
 
@@ -112,8 +142,9 @@ run(["npx", "-y", "@acme/warehouse-mcp"], timeout=50, tools={"export": 600, "pin
 
 ## Limits
 
-- stdio servers only. For a remote (Streamable HTTP) server, run it through a local stdio bridge
-  first.
+- `longcall http` speaks Streamable HTTP only, not the older HTTP+SSE transport. Messages the
+  server sends about a call after it was answered with a job id (progress, or a request such
+  as elicitation) are dropped: the client has its answer already.
 - Jobs live in the proxy's memory: when the client restarts the server, running jobs and their
   results are lost.
 - For tools that declare an `outputSchema`, the "still running" answer is marked `isError`,

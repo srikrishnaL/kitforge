@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 (2026-12-06)
+
+- `longcall http URL [--host HOST] [--port PORT] [options]`: a local reverse proxy for remote
+  (Streamable HTTP) MCP servers with the same deadlines, job ids, `longcall_result` and
+  `--mode error` as `longcall proxy`. Works with JSON and SSE replies, session-based and
+  2026-07-28 clients; the server's own errors (401, 404 session gone) pass through. Needs the
+  new `http` extra (httpx, uvicorn).
+- `longcall.remote.Longcall`: the same as an ASGI app.
+
 ## 0.1.0 (2026-12-01)
 
 First release.

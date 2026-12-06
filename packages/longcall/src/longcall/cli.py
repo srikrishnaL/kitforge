@@ -59,6 +59,48 @@ def main(argv: Optional[List[str]] = None) -> int:
                     "the proxy adds. With --mode error the call is cancelled and the model "
                     "gets an error that names the timeout instead. "
                     "Example: longcall proxy --timeout 50 -- npx -y @acme/server")
+    _options(p)
+    h = sub.add_parser(
+        "http", help="run a local HTTP proxy in front of a remote (Streamable HTTP) MCP server",
+        description="Forward every request to the MCP server at URL and answer slow tool "
+                    "calls before the client gives up, as proxy does. Point the client at the "
+                    "printed local URL. Needs: pip install \"longcall[http]\". "
+                    "Example: longcall http https://mcp.example.com/mcp --port 8080")
+    h.add_argument("url", help="the server's MCP endpoint, e.g. https://mcp.example.com/mcp")
+    h.add_argument("--host", default="127.0.0.1", help="address to listen on (default 127.0.0.1)")
+    h.add_argument("--port", type=int, default=8080, help="port to listen on (default 8080)")
+    _options(h)
+    args = parser.parse_args(argv)
+
+    if args.command == "http" and command:
+        parser.error("http takes the server's URL, not a command after --")
+    if args.command == "proxy" and not command:
+        parser.error("proxy needs the server command after --, e.g. "
+                     "longcall proxy -- npx -y @acme/server")
+    if args.keep < 1:
+        parser.error("--keep must be at least 1")
+    tools = _tools(args.tool, parser)
+    log = None
+    if args.log:
+        try:
+            log = open(os.path.expanduser(args.log), "a", encoding="utf-8", buffering=1)
+        except OSError as exc:
+            parser.error(f"can't open {args.log}: {exc.strerror}")
+    options = dict(timeout=args.timeout, tools=tools, mode=args.mode,
+                   cancel_after=args.cancel_after, wait=args.wait, keep=args.keep,
+                   result_tool=args.result_tool, quiet=args.quiet, log=log)
+    try:
+        if args.command == "http":
+            return _http(args, parser, options)
+        from .proxy import run
+
+        return run(command, **options)
+    finally:
+        if log is not None:
+            log.close()
+
+
+def _options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--timeout", type=_seconds, default=50.0, metavar="SECONDS",
                    help="answer a call still running after this long (default 50, under the "
                         "60-second request timeout of many clients)")
@@ -80,26 +122,29 @@ def main(argv: Optional[List[str]] = None) -> int:
                    help=f"name of the added tool (default {RESULT_TOOL})")
     p.add_argument("--quiet", action="store_true", help="don't report on stderr")
     p.add_argument("--log", metavar="FILE", help="append reports to FILE, not stderr")
-    args = parser.parse_args(argv)
 
-    if not command:
-        parser.error("proxy needs the server command after --, e.g. "
-                     "longcall proxy -- npx -y @acme/server")
-    if args.keep < 1:
-        parser.error("--keep must be at least 1")
-    tools = _tools(args.tool, parser)
-    log = None
-    if args.log:
-        try:
-            log = open(os.path.expanduser(args.log), "a", encoding="utf-8", buffering=1)
-        except OSError as exc:
-            parser.error(f"can't open {args.log}: {exc.strerror}")
-    from .proxy import run
+
+def _http(args: argparse.Namespace, parser: argparse.ArgumentParser, options: dict) -> int:
+    from .forward import split_url
 
     try:
-        return run(command, timeout=args.timeout, tools=tools, mode=args.mode,
-                   cancel_after=args.cancel_after, wait=args.wait, keep=args.keep,
-                   result_tool=args.result_tool, quiet=args.quiet, log=log)
-    finally:
-        if log is not None:
-            log.close()
+        _, path = split_url(args.url)
+    except ValueError as exc:
+        parser.error(str(exc))
+    try:
+        import httpx  # noqa: F401
+        import uvicorn
+    except ImportError:
+        print('longcall http needs extra packages: pip install "longcall[http]"',
+              file=sys.stderr)
+        return 2
+    from .keeper import Keeper
+    from .remote import Longcall
+
+    host = f"[{args.host}]" if ":" in args.host else args.host
+    app = Longcall(args.url, Keeper(**options))
+    if not args.quiet:
+        print(f"longcall: forwarding to {args.url}; point your client at "
+              f"http://{host}:{args.port}{path}", file=sys.stderr, flush=True)
+    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+    return 0

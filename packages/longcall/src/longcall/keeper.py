@@ -266,10 +266,7 @@ class Keeper:
                 call.state = "dropped"
                 self.calls.pop(pid, None)
                 self._say(f"{call.name} timed out after {_fmt(call.timeout)}; cancelled it")
-                reply = self._answer(call.client_id, call.stateless, self._text(
-                    f"The tool {call.name} timed out after {_fmt(call.timeout)} and was "
-                    f"cancelled. It may have done part of its work. Try again with a smaller "
-                    f"request, or tell the user it takes too long.", error=True))
+                reply = self._answer(call.client_id, call.stateless, self.timeout_result(call))
                 cancel = _cancel(pid, f"timed out after {_fmt(call.timeout)}")
             else:
                 call.state = "background"
@@ -277,16 +274,7 @@ class Keeper:
                 self.backgrounded += 1
                 self._say(f"{call.name} still running after {_fmt(call.timeout)}; "
                           f"answered with job {call.job}")
-                reply = self._answer(call.client_id, call.stateless, self._text(
-                    f"The tool {call.name} is still running (over {_fmt(call.timeout)}), so its "
-                    f"result is not here yet. Get it by calling the tool {self.result_tool} "
-                    f"with job_id \"{call.job}\". Each call waits up to {_fmt(self.wait)} for "
-                    f"the result; call it again if the job is still running. Don't start "
-                    f"{call.name} again for the same request.",
-                    # A result without structuredContent would fail the client's outputSchema
-                    # check, so for such tools the placeholder is marked as an error.
-                    error=self.output_schema.get(call.name, False),
-                    meta={"job_id": call.job, "status": "running"}))
+                reply = self._answer(call.client_id, call.stateless, self.running_result(call))
                 cancel = None
                 if self.cancel_after is not None:
                     left = max(self.cancel_after - (time.monotonic() - call.started), 0.0)
@@ -295,16 +283,39 @@ class Keeper:
         if cancel is not None:
             self.send_server(cancel)
 
+    def timeout_result(self, call: _Call) -> dict:
+        """The error result a timed-out call gets in error mode."""
+        return self._text(
+            f"The tool {call.name} timed out after {_fmt(call.timeout)} and was "
+            f"cancelled. It may have done part of its work. Try again with a smaller "
+            f"request, or tell the user it takes too long.", error=True)
+
+    def running_result(self, call: _Call) -> dict:
+        """The "still running" result a call gets in background mode, naming its job."""
+        return self._text(
+            f"The tool {call.name} is still running (over {_fmt(call.timeout)}), so its "
+            f"result is not here yet. Get it by calling the tool {self.result_tool} "
+            f"with job_id \"{call.job}\". Each call waits up to {_fmt(self.wait)} for "
+            f"the result; call it again if the job is still running. Don't start "
+            f"{call.name} again for the same request.",
+            # A result without structuredContent would fail the client's outputSchema
+            # check, so for such tools the placeholder is marked as an error.
+            error=self.output_schema.get(call.name, False),
+            meta={"job_id": call.job, "status": "running"})
+
+    def cancelled_outcome(self, call: _Call) -> dict:
+        """What a job that ran past ``cancel_after`` returns."""
+        text = (f"The tool {call.name} was cancelled after running for "
+                f"{_fmt(self.cancel_after or 0)} without a result.")
+        return {"jsonrpc": "2.0", "id": call.pid, "result": self._text(text, error=True)}
+
     def _give_up(self, pid: str) -> None:
         with self._lock:
             call = self.calls.pop(pid, None)
             if call is None or call.state != "background":
                 return
             call.state = "done"
-            text = (f"The tool {call.name} was cancelled after running for "
-                    f"{_fmt(self.cancel_after or 0)} without a result.")
-            call.outcome = {"jsonrpc": "2.0", "id": pid,
-                            "result": self._text(text, error=True)}
+            call.outcome = self.cancelled_outcome(call)
             self._say(f"{call.name} (job {call.job}) cancelled after "
                       f"{_fmt(self.cancel_after or 0)}")
             waiters, call.waiters = call.waiters, []
@@ -351,8 +362,22 @@ class Keeper:
         }
 
     def _result_call(self, client_id: Any, arguments: Any, stateless: bool) -> List[dict]:
+        job, wait = self.result_args(arguments)
+        with self._lock:
+            call = self.jobs.get(job) if isinstance(job, str) else None
+            if call is None:
+                return [self._answer(client_id, stateless, self.no_job_result(job))]
+            if call.state == "done" or wait == 0:
+                return [self._job_answer(call, client_id, stateless)]
+            waiter = _Waiter(client_id, stateless)
+            call.waiters.append(waiter)
+            self.result_waits[_key(client_id)] = (call, waiter)
+            waiter.timer = self._timer(wait, self._wait_over, call, waiter)
+        return []
+
+    def result_args(self, arguments: Any) -> Tuple[Any, float]:
+        """The job id and the wait in seconds (clamped to ``wait``) of a result-tool call."""
         args = arguments if isinstance(arguments, dict) else {}
-        job = args.get("job_id")
         wait = args.get("wait_seconds", self.wait)
         if isinstance(wait, str):
             try:
@@ -361,22 +386,14 @@ class Keeper:
                 wait = self.wait
         if not isinstance(wait, (int, float)) or isinstance(wait, bool):
             wait = self.wait
-        wait = min(max(float(wait), 0.0), self.wait)
-        with self._lock:
-            call = self.jobs.get(job) if isinstance(job, str) else None
-            if call is None:
-                known = ", ".join(self.jobs) or "none"
-                return [self._answer(client_id, stateless, self._text(
-                    f"No job {job!r}. Jobs this proxy knows: {known}. Results are lost when the "
-                    f"MCP server restarts, and only the last {self.keep} finished jobs are kept.",
-                    error=True))]
-            if call.state == "done" or wait == 0:
-                return [self._job_answer(call, client_id, stateless)]
-            waiter = _Waiter(client_id, stateless)
-            call.waiters.append(waiter)
-            self.result_waits[_key(client_id)] = (call, waiter)
-            waiter.timer = self._timer(wait, self._wait_over, call, waiter)
-        return []
+        return args.get("job_id"), min(max(float(wait), 0.0), self.wait)
+
+    def no_job_result(self, job: Any) -> dict:
+        known = ", ".join(self.jobs) or "none"
+        return self._text(
+            f"No job {job!r}. Jobs this proxy knows: {known}. Results are lost when the "
+            f"MCP server restarts, and only the last {self.keep} finished jobs are kept.",
+            error=True)
 
     def _wait_over(self, call: _Call, waiter: _Waiter) -> None:
         with self._lock:

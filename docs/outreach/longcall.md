@@ -66,3 +66,28 @@ https://github.com/livekit/agents/issues/8523
 >
 > It doesn't help for `MCPServerHTTP`, which this issue is mostly about; there the
 > `read_timeout_seconds` change you describe is the right fix.
+
+## PrefectHQ/fastmcp#7041 (Streamable HTTP client unusable after a tool call times out at 300 s or more)
+
+https://github.com/PrefectHQ/fastmcp/issues/7041
+
+Open on 2026-12-06 (opened 12-03). Post only after longcall 0.2.0 is on PyPI
+(`longcall http` is new in 0.2.0). This is a workaround for people stuck on it (Pydantic AI's
+`MCPToolset` hits it by default), not a fix for the client; say so.
+
+> Until the transport fix lands, a workaround for remote servers that doesn't touch the client:
+> [longcall](https://github.com/srikrishnaL/kitforge/tree/main/packages/longcall) 0.2.0 has a
+> local reverse proxy, `longcall http`, that answers a tool call still running after
+> `--timeout` seconds with a job id and keeps the call running on its own connection, which has
+> no read timeout. The client never waits long enough for httpx's `ReadTimeout` to fire, so the
+> session stays usable, and the model fetches the result later with a `longcall_result` tool
+> the proxy adds:
+>
+> ```bash
+> pip install "longcall[http]"
+> longcall http http://127.0.0.1:8765/mcp --port 8080 --timeout 240
+> ```
+>
+> Then point the client at `http://127.0.0.1:8080/mcp`. With `--mode error` it instead cancels
+> the call on the server (`notifications/cancelled`) and returns an error result naming the
+> timeout, which also leaves the session working.

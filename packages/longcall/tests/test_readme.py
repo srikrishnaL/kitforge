@@ -35,3 +35,12 @@ def test_readme_python_example_options_exist():
     from longcall import Keeper
 
     Keeper(timeout=50, tools={"export": 600, "ping": None}).close()
+
+
+def test_readme_mentions_the_http_options():
+    res = subprocess.run([sys.executable, "-m", "longcall", "http", "--help"],
+                         capture_output=True, text=True)
+    for flag in ("--host", "--port", "--timeout", "--mode"):
+        assert flag in res.stdout
+        assert f"`{flag}" in README or f"{flag} " in README
+    assert 'pip install "longcall[http]"' in README

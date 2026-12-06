@@ -56,7 +56,7 @@ def test_sdk_client_gets_a_job_then_the_result():
                 return tools, fast, slow, done, typed, typed_done
 
     tools, fast, slow, done, typed, typed_done = asyncio.run(asyncio.wait_for(go(), 60))
-    assert [t.name for t in tools] == ["sleep", "report", "longcall_result"]
+    assert [t.name for t in tools] == ["sleep", "report", "ping", "longcall_result"]
     assert fast.content[0].text == "fast" and not is_error(fast)
     assert "still running" in slow.content[0].text and not is_error(slow)
     assert done.content[0].text == "slow" and not is_error(done)

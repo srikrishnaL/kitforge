@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 (2026-12-07)
+
+- Two lint rules for tool names that are valid MCP but that model APIs reject:
+  - MCP020 (warning): the name is over 64 characters or contains `.`. OpenAI function names
+    and Claude-based clients only accept 1-64 characters of `A-Z a-z 0-9 _ -`, so such a
+    tool makes the server fail to load or gets renamed.
+  - MCP021 (info): the name is over 44 characters, so a client prefix such as
+    `mcp__<server>__` can push it past 64.
+- Dotted names such as `github.create_issue` now get MCP020. Servers that use them and run
+  `--fail-on warning` will see a new finding; add `--ignore MCP020` to keep the old result.
+
 ## 0.3.0 (2026-11-23)
 
 - Four lint rules for tool annotations, which clients use to decide which calls need the

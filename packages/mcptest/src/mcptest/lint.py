@@ -16,6 +16,12 @@ SEVERITIES = ("info", "warning", "error")
 
 # The MCP spec allows 1-128 characters from this set in tool names.
 NAME_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,128}$")
+# Many model APIs (OpenAI function names, Claude Code's mcp__<server>__<tool> names) only
+# accept 1-64 characters of A-Z a-z 0-9 _ -, so a valid MCP name can still be rejected.
+PORTABLE_NAME_RE = re.compile(r"^[A-Za-z0-9_\-]{1,64}$")
+PORTABLE_NAME_MAX = 64
+# Room a client prefix such as "mcp__<server>__" typically takes.
+CLIENT_PREFIX_ROOM = 20
 
 MIN_DESCRIPTION = 20
 MAX_DESCRIPTION = 1024
@@ -91,6 +97,8 @@ RULES: Dict[str, str] = {
     "MCP017": "annotations is not an object, or a hint is not true/false",
     "MCP018": "Tool is marked both read-only and destructive",
     "MCP019": "Tool is marked read-only but its name says it changes something",
+    "MCP020": "Tool name is valid MCP but too long or has a '.' for common model APIs (1-64 of A-Z a-z 0-9 _ -)",
+    "MCP021": "Tool name leaves little room for a client prefix such as mcp__<server>__",
 }
 
 _SEVERITY = {
@@ -113,6 +121,8 @@ _SEVERITY = {
     "MCP017": "error",
     "MCP018": "warning",
     "MCP019": "warning",
+    "MCP020": "warning",
+    "MCP021": "info",
 }
 
 
@@ -139,6 +149,25 @@ def lint_tools(
         name = str(tool.get("name", ""))
         if not NAME_RE.match(name):
             add("MCP001", name or None, f"invalid tool name {name!r}")
+        elif not PORTABLE_NAME_RE.match(name):
+            why = []
+            if len(name) > PORTABLE_NAME_MAX:
+                why.append(f"{len(name)} characters (over {PORTABLE_NAME_MAX})")
+            if "." in name:
+                why.append("contains '.'")
+            add(
+                "MCP020",
+                name,
+                f"name is {' and '.join(why)}; OpenAI and Claude-based clients reject or "
+                "rename such tools",
+            )
+        elif len(name) > PORTABLE_NAME_MAX - CLIENT_PREFIX_ROOM:
+            add(
+                "MCP021",
+                name,
+                f"name is {len(name)} characters; with a client prefix like "
+                f"'mcp__<server>__' it can pass the {PORTABLE_NAME_MAX}-character limit",
+            )
         seen[name] = seen.get(name, 0) + 1
         if seen[name] == 2:
             add("MCP002", name, "name is used by more than one tool")

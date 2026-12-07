@@ -7,7 +7,7 @@ that run in CI: start the server, call its tools, check what an agent will actua
 the build when a change would break the agents and clients that depend on it.
 
 - **pytest plugin**: an `mcp` fixture connected to your server, plus schema snapshots.
-- **Linter**: 19 rules for tool names, descriptions, schemas and annotations, including hidden
+- **Linter**: 21 rules for tool names, descriptions, schemas and annotations, including hidden
   instructions aimed at the model ("tool poisoning") and missing or wrong `readOnlyHint` /
   `destructiveHint`.
 - **Breaking-change diff**: removed tools, new required parameters, narrowed types, removed
@@ -156,6 +156,18 @@ Pass `allow_compatible=True` to fail only on breaking changes.
 | MCP017 | error | `annotations` is not an object, or a hint is not `true`/`false` (e.g. the string `"true"`) |
 | MCP018 | warning | `readOnlyHint` and `destructiveHint` are both `true` |
 | MCP019 | warning | `readOnlyHint: true` on a tool whose name starts with a write verb (`delete_file`, `sendEmail`, `github.create_issue`) |
+| MCP020 | warning | Name is valid MCP but over 64 characters or contains `.`, which OpenAI function names and Claude-based clients reject |
+| MCP021 | info | Name is over 44 characters, so a client prefix such as `mcp__<server>__` can push it past 64 |
+
+### Tool names that clients reject
+
+The MCP spec allows tool names of up to 128 characters, including `.`. Most model APIs don't:
+OpenAI function names and Claude Code's `mcp__<server>__<tool>` names must be 1-64 characters
+of `A-Z a-z 0-9 _ -`, so `github.create_issue` or a long generated name makes the whole server
+fail to load, or the client silently renames the tool. MCP020 flags names that already break
+that limit. MCP021 (info) flags names over 44 characters, because clients add a prefix of
+about 20 characters (`mcp__my-server__`) before the limit is checked. If you can't rename the
+tools, [schemashim](../schemashim/)'s `--max-name-length` shortens them in a proxy.
 
 ### Tool annotations
 

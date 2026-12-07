@@ -80,7 +80,7 @@ def test_output_schema_must_be_object():
 
 
 def test_every_rule_documented():
-    assert len(RULES) == 19
+    assert len(RULES) == 21
 
 
 def test_missing_annotations_are_info():
@@ -120,10 +120,41 @@ def test_contradictory_annotations():
 
 @pytest.mark.parametrize("name", ["delete_file", "deleteFile", "Send-Email", "repo.update", "github.create_issue", "_drop_table"])
 def test_read_only_claim_on_a_write_tool(name):
-    found = lint_tools([tool(name=name, annotations={"readOnlyHint": True})])
+    # Dotted names also get MCP020 (not portable); this test is about MCP019.
+    found = lint_tools([tool(name=name, annotations={"readOnlyHint": True})], ignore=["MCP020"])
     assert codes(found) == ["MCP019"] and found[0].severity == "warning"
 
 
 @pytest.mark.parametrize("name", ["get_settings", "list_deletions", "add", "settings", "updates_feed"])
 def test_read_only_names_are_not_flagged(name):
     assert lint_tools([tool(name=name, annotations={"readOnlyHint": True})]) == []
+
+
+@pytest.mark.parametrize(
+    "name, message",
+    [
+        ("github.create_issue", "contains '.'"),
+        ("x" * 65, "65 characters (over 64)"),
+        ("a." + "x" * 70, "72 characters (over 64) and contains '.'"),
+    ],
+)
+def test_name_valid_in_mcp_but_not_portable(name, message):
+    found = lint_tools([tool(name=name)], ignore=["MCP016", "MCP019"])
+    assert [(f.code, f.severity) for f in found] == [("MCP020", "warning")]
+    assert message in found[0].message
+
+
+@pytest.mark.parametrize("length, expected", [(44, []), (45, ["MCP021"]), (64, ["MCP021"])])
+def test_name_leaves_room_for_client_prefix(length, expected):
+    found = lint_tools([tool(name="t" * length)], ignore=["MCP016"])
+    assert codes(found) == expected
+    if expected:
+        assert found[0].severity == "info"
+        # Info only: default assert_lint_clean still passes.
+        assert_lint_clean([tool(name="t" * length)])
+
+
+def test_invalid_name_is_only_mcp001():
+    # A name the spec rejects is reported once, as MCP001, not also as MCP020.
+    found = lint_tools([tool(name="x" * 129)], ignore=["MCP016"])
+    assert codes(found) == ["MCP001"]

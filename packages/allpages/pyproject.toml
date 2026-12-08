@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-allpages"
+version = "0.1.0"
+description = "Fix MCP clients that ignore nextCursor (Codex and others see only the first page of tools/list): a stdio proxy that follows the pages and gives the client every tool, prompt and resource in one reply, plus a check that shows what a client misses"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Sri Krishna Lingamaneni" }]
+keywords = [
+  "mcp", "model context protocol", "mcp server", "mcp proxy", "mcp gateway", "pagination",
+  "nextCursor", "cursor", "tools/list", "missing tools", "tool discovery",
+  "codex", "claude code", "claude desktop", "cursor ide", "kiro", "llm", "agents",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Libraries",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7", "mcp>=1.10; python_version >= '3.10'"]
+
+[project.scripts]
+allpages = "allpages.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/srikrishnaL/kitforge/tree/main/packages/allpages"
+Source = "https://github.com/srikrishnaL/kitforge"
+Issues = "https://github.com/srikrishnaL/kitforge/issues"
+Changelog = "https://github.com/srikrishnaL/kitforge/blob/main/packages/allpages/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/allpages"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

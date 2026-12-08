@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-01T07:41:00Z",
+  "generated": "2026-12-08T07:40:52Z",
   "method": "score = 55% demand (open requests, top upvotes) + 45% gap (best existing project's stars, staleness)",
   "ideas": [
     {
@@ -1049,6 +1049,53 @@
       }
     },
     {
+      "id": "mcp-list-pagination",
+      "title": "Make MCP clients that ignore nextCursor see every tool, prompt and resource of a paginated server",
+      "status": "idea",
+      "score": 62,
+      "demand": 0.373,
+      "gap": 0.914,
+      "open_requests": 17,
+      "top_requests": [
+        {
+          "title": "Codex does not follow MCP `tools/list` pagination via `nextCursor`",
+          "url": "https://github.com/openai/codex/issues/28858",
+          "reactions": 11
+        },
+        {
+          "title": "Kiro does not follow MCP tools/list pagination (nextCursor)",
+          "url": "https://github.com/kirodotdev/Kiro/issues/5972",
+          "reactions": 4
+        },
+        {
+          "title": "[BUG] Claude Code does not follow MCP tools/list pagination (nextCursor)",
+          "url": "https://github.com/anthropics/claude-code/issues/39586",
+          "reactions": 2
+        },
+        {
+          "title": "Claude Code does not follow MCP tools/list pagination (nextCursor)",
+          "url": "https://github.com/anthropics/claude-code/issues/24785",
+          "reactions": 1
+        },
+        {
+          "title": "MCP client ignores pagination (`nextCursor`) in list calls",
+          "url": "https://github.com/Palm1r/llmqore/issues/51",
+          "reactions": 0
+        }
+      ],
+      "best_existing": {
+        "repo": "FCHEHIDI/mcp-rest-proxy",
+        "url": "https://github.com/FCHEHIDI/mcp-rest-proxy",
+        "stars": 1,
+        "months_since_push": 9.1
+      },
+      "existing_projects": 2,
+      "queries": {
+        "requests": "nextCursor pagination mcp in:title is:issue",
+        "existing": "mcp pagination proxy"
+      }
+    },
+    {
       "id": "mcp-keychain-env",
       "title": "Keep MCP server API keys in the OS keychain instead of plaintext client configs",
       "status": "idea",
@@ -1735,6 +1782,80 @@
       "queries": {
         "requests": "mcp \"read-only mode\" in:title is:issue",
         "existing": "mcp \"read-only mode\" in:description"
+      }
+    },
+    {
+      "id": "mcp-tool-eviction",
+      "title": "Keep large MCP tools from being silently dropped by client tool-count and token budgets",
+      "status": "idea",
+      "score": 39,
+      "demand": 0.381,
+      "gap": 0.41,
+      "open_requests": 49,
+      "top_requests": [
+        {
+          "title": "[Bug]: Antigravity ACP silently drops largest tools from user-configured MCP servers (e.g. cua-driver loses all 19 core interactive tools)",
+          "url": "https://github.com/pingdotgg/t3code/issues/46244",
+          "reactions": 6
+        },
+        {
+          "title": "Responses API: silently drops 'namespace' and 'web_search' tool types \u2192 Codex CLI MCP tools unreachable",
+          "url": "https://github.com/ggml-org/llama.cpp/issues/24295",
+          "reactions": 6
+        },
+        {
+          "title": "MCP toolFilter (mcp tools --include/--exclude) silently drops ALL of a server's tools when using probe's namespaced names",
+          "url": "https://github.com/openclaw/openclaw/issues/98193",
+          "reactions": 2
+        },
+        {
+          "title": "[Bug]: antigravity-acp silently drops larger MCP tools past eager schema budget instead of lazy-loading them",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2282",
+          "reactions": 1
+        },
+        {
+          "title": "MCP OAuth (Clerk) access-token refresh fails \u2014 session silently drops to signed-out, tools stop working",
+          "url": "https://github.com/agentmail-to/agentmail-mcp/issues/50",
+          "reactions": 1
+        }
+      ],
+      "best_existing": {
+        "repo": "voicetreelab/lazy-mcp",
+        "url": "https://github.com/voicetreelab/lazy-mcp",
+        "stars": 115,
+        "months_since_push": 11.0
+      },
+      "existing_projects": 15,
+      "queries": {
+        "requests": "mcp tools silently drops in:title is:issue",
+        "existing": "mcp lazy tool loading proxy"
+      }
+    },
+    {
+      "id": "bugsink-mcp",
+      "title": "MCP server for the Bugsink error tracker",
+      "status": "idea",
+      "score": 39,
+      "demand": 0.207,
+      "gap": 0.616,
+      "open_requests": 1,
+      "top_requests": [
+        {
+          "title": "Bugsink MCP (Feature request)",
+          "url": "https://github.com/bugsink/bugsink/issues/584",
+          "reactions": 6
+        }
+      ],
+      "best_existing": {
+        "repo": "j-shelfwood/bugsink-mcp",
+        "url": "https://github.com/j-shelfwood/bugsink-mcp",
+        "stars": 21,
+        "months_since_push": 10.9
+      },
+      "existing_projects": 12,
+      "queries": {
+        "requests": "repo:bugsink/bugsink mcp in:title is:issue",
+        "existing": "bugsink mcp"
       }
     },
     {

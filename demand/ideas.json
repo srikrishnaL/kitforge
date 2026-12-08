@@ -652,5 +652,54 @@
       "https://github.com/cyanheads/openstreetmap-mcp-server/issues/72"
     ],
     "reason": "2026-12-04: one-time build chosen by Sri (2026-12-03) from the unofficial-API-server research (project file kitforge/mcp-api-candidates.md, rank 1: 43 OSM entries in the MCP registry, no maintained leader). Best existing project jagan-shanmugam/open-streetmap-mcp has 237 stars but no commits since 2025-07-12 and an open 400-error bug in category search (#5); next are NERVsystems/osmmcp (33 stars) and cyanheads/openstreetmap-mcp-server (9 stars). Shipped as osmkit-mcp."
+  },
+  {
+    "id": "mcp-list-pagination",
+    "title": "Make MCP clients that ignore nextCursor see every tool, prompt and resource of a paginated server",
+    "kind": "python",
+    "problem": "When an MCP server (often a gateway with many tools) pages its tools/list with nextCursor, Codex, claude.ai and other clients load only the first page, so later tools are silently missing and uncallable. Users can't change the client; a proxy that follows the cursors and returns one complete page fixes it for any client.",
+    "request_query": "nextCursor pagination mcp in:title is:issue",
+    "repo_query": "mcp pagination proxy",
+    "status": "shipped",
+    "evidence": [
+      "https://github.com/openai/codex/issues/28858",
+      "https://github.com/anthropics/claude-ai-mcp/issues/87",
+      "https://github.com/Palm1r/llmqore/issues/51",
+      "https://github.com/kirodotdev/Kiro/issues/5972",
+      "https://github.com/anthropics/claude-code/issues/66537",
+      "https://github.com/Agenta-AI/agenta/issues/6892",
+      "https://github.com/langgenius/dify/issues/43841"
+    ],
+    "reason": "2026-12-08: top score (62). Requests are real and recurring: codex#28858 open with 11 upvotes and a minimal repro, claude-ai-mcp#87 open, llmqore#51 opened 2026-12-06, and the same bug fixed one client at a time in Kiro, Claude Code, Claude Desktop, dify and agenta. No proxy exists (best 'existing' match FCHEHIDI/mcp-rest-proxy is unrelated, 1 star); the official Python SDK client also reads one page. Shipped as allpages (PyPI mcp-allpages)."
+  },
+  {
+    "id": "mcp-tool-eviction",
+    "title": "Keep large MCP tools from being silently dropped by client tool-count and token budgets",
+    "kind": "python",
+    "problem": "Antigravity's ACP drops the largest tools past a 20k-token budget, VS Code BYOK caps at 128 tools and Cowork at 256, without warning. A proxy could shrink tool definitions or defer them behind search/call tools.",
+    "request_query": "mcp tools silently drops in:title is:issue",
+    "repo_query": "mcp lazy tool loading proxy",
+    "status": "idea",
+    "evidence": [
+      "https://github.com/google-antigravity/antigravity-cli/issues/1530",
+      "https://github.com/pingdotgg/t3code/issues/46244",
+      "https://github.com/microsoft/vscode/issues/347351",
+      "https://github.com/anthropics/claude-ai-mcp/issues/587"
+    ],
+    "reason": "2026-12-08: added. Client-side budgets drop tools silently (antigravity-cli#1530 and #2282, t3code#46244, vscode#347351 128-tool BYOK cap, claude-ai-mcp#587 Cowork 256 cap). Lazy-loading proxies already exist (voicetreelab/lazy-mcp 115 stars, stale 11 months, plus several small ones), so a build needs a clear edge; candidate follow-up: shrink oversized tool schemas so they fit (schemashim upkeep)."
+  },
+  {
+    "id": "bugsink-mcp",
+    "title": "MCP server for the Bugsink error tracker",
+    "kind": "mcp-server",
+    "problem": "Agents can't read or triage Bugsink issues without a custom script.",
+    "request_query": "repo:bugsink/bugsink mcp in:title is:issue",
+    "repo_query": "bugsink mcp",
+    "status": "skipped",
+    "evidence": [
+      "https://github.com/bugsink/bugsink/issues/584",
+      "https://github.com/bugsink/bugsink/issues/127"
+    ],
+    "reason": "2026-12-08: real but small request (bugsink#584, 6 upvotes), and the field is crowded: 12+ bugsink-mcp repos (best j-shelfwood/bugsink-mcp, 21 stars) and an upstream PR (bugsink#580) adding an MCP server with OAuth to Bugsink itself."
   }
 ]

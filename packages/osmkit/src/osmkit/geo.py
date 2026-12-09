@@ -50,8 +50,12 @@ def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * r * math.asin(min(1.0, math.sqrt(a)))
 
 
-def parse_bbox(text: str) -> Optional[Tuple[float, float, float, float]]:
-    """``"south,west,north,east"`` to a tuple, or ``None`` when ``text`` is not four numbers."""
+def parse_bbox(text: str, wrap: bool = False) -> Optional[Tuple[float, float, float, float]]:
+    """``"south,west,north,east"`` to a tuple, or ``None`` when ``text`` is not four numbers.
+
+    With ``wrap=True`` a west greater than east is a box across the 180th meridian
+    (``-20,177,-15,-178`` for Fiji); otherwise it is an error.
+    """
     parts = re.split(r"\s*[,;\s]\s*", str(text).strip().strip("[]()"))
     if len(parts) != 4:
         return None
@@ -64,10 +68,20 @@ def parse_bbox(text: str) -> Optional[Tuple[float, float, float, float]]:
     if s >= n:
         raise OSMError(f"Bounding box south ({s}) must be less than north ({n}); "
                        "the order is south,west,north,east.")
-    if w >= e:
+    if w == e:
+        raise OSMError(f"Bounding box west and east are both {w}; "
+                       "the order is south,west,north,east.")
+    if w > e and not wrap:
         raise OSMError(f"Bounding box west ({w}) must be less than east ({e}); "
                        "the order is south,west,north,east.")
     return s, w, n, e
+
+
+def bbox_parts(s: float, w: float, n: float, e: float) -> List[Tuple[float, float, float, float]]:
+    """Split a box whose west is east of its east (it crosses the 180th meridian) into two."""
+    if w <= e:
+        return [(s, w, n, e)]
+    return [(s, w, n, 180.0), (s, -180.0, n, e)]
 
 
 def km_text(meters: float) -> str:
@@ -245,7 +259,7 @@ def name_filter(name: str) -> str:
 # --- Overpass elements to GeoJSON ----------------------------------------------------------
 
 _DROP_TAG = re.compile(r"^(source|note|fixme|FIXME|created_by|check_date|survey|"
-                       r"(old_|alt_|short_|official_)?name:[a-z]{2,3}(-[A-Za-z]+)?|"
+                       r"(old_|alt_|short_|official_)?name:[a-zA-Z]{2,3}([-_][A-Za-z0-9]+)*|"
                        r"wikipedia:.*|tiger:.*|gnis:.*|import_uuid)(:.*)?$")
 _AREA_KEYS = {"building", "landuse", "leisure", "amenity", "natural", "area", "place", "boundary",
               "shop", "tourism", "parking", "historic", "man_made", "water"}
@@ -270,11 +284,57 @@ def address(tags: Dict[str, str]) -> str:
     return ", ".join(x for x in (street, city) if x)
 
 
+def name_keys(language: str) -> List[str]:
+    """OSM ``name:*`` suffixes to try for a language, best first.
+
+    ``language`` is a BCP 47 tag or an Accept-Language list: ``zh-Hant-TW`` tries ``zh-Hant-TW``,
+    ``zh-Hant``, ``zh-TW``, ``zh``; ``"sr-Latn, en;q=0.8"`` tries ``sr-Latn``, ``sr``, then ``en``.
+    """
+    ranges = []
+    for i, part in enumerate(str(language or "").split(",")):
+        tag, _, params = part.strip().partition(";")
+        q = 1.0
+        m = re.search(r"q\s*=\s*([0-9.]+)", params)
+        if m:
+            try:
+                q = float(m.group(1))
+            except ValueError:
+                q = 0.0
+        tag = tag.strip().replace("_", "-")
+        if tag and tag != "*" and q > 0:
+            ranges.append((-q, i, tag))
+    keys: List[str] = []
+    for _, _, tag in sorted(ranges):
+        subs = [x for x in tag.split("-") if x]
+        if not subs or not re.fullmatch(r"[A-Za-z]{2,8}", subs[0]):
+            continue
+        lang = subs[0].lower()
+        script = next((x.title() for x in subs[1:3] if re.fullmatch(r"[A-Za-z]{4}", x)), "")
+        region = next((x.upper() for x in subs[1:3] if re.fullmatch(r"[A-Za-z]{2}|[0-9]{3}", x)), "")
+        for key in ("-".join(x for x in (lang, script, region) if x),
+                    f"{lang}-{script}" if script else "", f"{lang}-{region}" if region else "", lang):
+            if key and key not in keys:
+                keys.append(key)
+    return keys
+
+
+def local_name(tags: Dict[str, str], language: str) -> Optional[Tuple[str, str]]:
+    """The ``(key, value)`` of the best ``name:<lang>`` tag for ``language``, if the element has one."""
+    if not language:
+        return None
+    by_lower = {k.lower(): k for k in tags if k.startswith("name:")}
+    for suffix in name_keys(language):
+        key = by_lower.get(f"name:{suffix}".lower())
+        if key and tags[key]:
+            return key, tags[key]
+    return None
+
+
 def tidy_tags(tags: Dict[str, str], language: str = "") -> Dict[str, str]:
     keep = {}
-    lang = language.split(",")[0].split("-")[0].strip().lower()
+    local = local_name(tags, language)
     for k, v in tags.items():
-        if lang and k == f"name:{lang}":
+        if local and k == local[0]:
             keep[k] = v
         elif not _DROP_TAG.match(k) and not k.startswith("addr:"):
             keep[k] = v
@@ -315,9 +375,8 @@ def element_feature(el: Dict[str, Any], language: str = "",
     tags = el.get("tags") or {}
     props: Dict[str, Any] = {
         "osm": osm_ref(el.get("type", ""), el.get("id")),
-        "name": tags.get(f"name:{language.split('-')[0]}") if language else None,
+        "name": (local_name(tags, language) or ("", None))[1] or tags.get("name"),
     }
-    props["name"] = props["name"] or tags.get("name")
     props["category"] = category(tags)
     if origin is not None:
         loc = element_location(el)

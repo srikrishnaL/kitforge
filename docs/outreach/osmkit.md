@@ -20,6 +20,22 @@ https://github.com/modbender/skill-library-mcp/issues/40 (open on 2026-12-04)
 > MIT), which now uses those servers by default and warns when bike or foot is asked of the
 > demo host, in case that is useful as a reference.
 
+## NousResearch/hermes-agent#158494 (maps skill: walking and cycling give car times)
+
+https://github.com/NousResearch/hermes-agent/issues/158494 (open, no replies on 2026-12-09).
+Same cause as skill-library-mcp#40. Answer the fix first; the link is optional.
+
+> The fix can stay inside `maps_client.py`: keep the OSRM API, but pick the host by profile.
+> The FOSSGIS servers behind openstreetmap.org's directions run one OSRM per profile:
+> `https://routing.openstreetmap.de/routed-foot/route/v1/driving/...` for walking,
+> `routed-bike` for cycling and `routed-car` for driving (the path segment after `v1/` is
+> ignored there too, so the host decides). Their policy asks for at most 1 request per second
+> and a real User-Agent. For the Bangkok example that gives about an hour on foot instead of
+> 8.5 minutes. I ran into the same thing in
+> [osmkit-mcp](https://github.com/srikrishnaL/kitforge/tree/main/packages/osmkit) (an
+> unofficial OpenStreetMap MCP server I maintain, MIT), which uses those servers by default,
+> in case it's useful as a reference.
+
 ## jagan-shanmugam/open-streetmap-mcp#5 (search_category 400 error)
 
 https://github.com/jagan-shanmugam/open-streetmap-mcp/issues/5 (open, no maintainer reply,

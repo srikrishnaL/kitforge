@@ -1,8 +1,8 @@
 import pytest
 
 from osmkit import OSMError
-from osmkit.geo import (duration_text, element_feature, haversine_m, km_text, name_filter,
-                        parse_bbox, parse_latlon, tag_filters)
+from osmkit.geo import (bbox_parts, duration_text, element_feature, haversine_m, km_text,
+                        name_filter, name_keys, parse_bbox, parse_latlon, tag_filters)
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -105,3 +105,42 @@ def test_language_picks_the_local_name():
     f = element_feature(el, "en")
     assert f["properties"]["name"] == "Munich"
     assert f["properties"]["tags"] == {"name": "München", "name:en": "Munich"}
+
+
+def test_language_tags_with_script_and_region():
+    tags = {"name": "臺北車站", "name:zh-Hant": "臺北車站", "name:zh-Hans": "台北车站",
+            "name:zh": "台北車站", "name:en": "Taipei Main Station", "name:zh_pinyin": "Táiběi Chēzhàn"}
+    el = {"type": "node", "id": 1, "lat": 25.0478, "lon": 121.5170, "tags": tags}
+    assert name_keys("zh-Hant-TW") == ["zh-Hant-TW", "zh-Hant", "zh-TW", "zh"]
+    assert element_feature(el, "zh-Hans")["properties"]["name"] == "台北车站"
+    f = element_feature(el, "zh-hant-tw")
+    assert f["properties"]["name"] == "臺北車站"
+    assert f["properties"]["tags"] == {"name": "臺北車站", "name:zh-Hant": "臺北車站"}
+    assert element_feature(el, "zh-CN")["properties"]["name"] == "台北車站"
+    assert element_feature(el, "en_US")["properties"]["name"] == "Taipei Main Station"
+
+
+def test_language_accept_language_lists():
+    tags = {"name": "Београд", "name:sr-Latn": "Beograd", "name:en": "Belgrade"}
+    el = {"type": "node", "id": 2, "lat": 44.8, "lon": 20.46, "tags": tags}
+    assert element_feature(el, "sr-Latn, en;q=0.8")["properties"]["name"] == "Beograd"
+    assert element_feature(el, "fr, en;q=0.5")["properties"]["name"] == "Belgrade"
+    assert element_feature(el, "fr;q=0.2, en;q=0.9")["properties"]["name"] == "Belgrade"
+    assert element_feature(el, "de, *;q=0.1")["properties"]["name"] == "Београд"
+    assert element_feature(el, "en;q=0")["properties"]["name"] == "Београд"
+    assert name_keys("") == [] and name_keys("123, -") == []
+
+
+def test_bbox_across_the_antimeridian():
+    with pytest.raises(OSMError, match="west"):
+        parse_bbox("-20,177,-15,-178")
+    box = parse_bbox("-20,177,-15,-178", wrap=True)
+    assert box == (-20, 177, -15, -178)
+    assert bbox_parts(*box) == [(-20, 177, -15, 180.0), (-20, -180.0, -15, -178)]
+    assert bbox_parts(1, 2, 3, 4) == [(1, 2, 3, 4)]
+    with pytest.raises(OSMError, match="both"):
+        parse_bbox("1,5,3,5", wrap=True)
+
+
+def test_distance_across_the_antimeridian():
+    assert round(haversine_m(-16.5, 179.99, -16.5, -179.99)) < 2200

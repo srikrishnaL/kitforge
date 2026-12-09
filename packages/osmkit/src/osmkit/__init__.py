@@ -6,7 +6,7 @@ the public servers' usage policies (1 request per second, caching, a real User-A
 attribution) built in. Not affiliated with the OpenStreetMap Foundation.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .errors import OSMError  # noqa: E402
 from .osm import OSM, Settings  # noqa: E402

@@ -56,6 +56,15 @@ Then ask things like:
 All tools are read-only. Places can be names, addresses or `lat,lon` (latitude first);
 results are GeoJSON (`[lon, lat]` order) with an `attribution` member.
 
+`language` takes a language tag (`en`, `zh-Hant`, `sr-Latn`, `pt-BR`) or a list in
+Accept-Language form (`"sr-Latn, en;q=0.8"`). Names come from the best matching
+`name:*` tag: `zh-Hant-TW` tries `name:zh-Hant-TW`, `name:zh-Hant`, `name:zh-TW`, then
+`name:zh`, and falls back to the local `name`.
+
+Bounding boxes are `south,west,north,east`. In `search_area` a box may cross the 180th
+meridian (west greater than east, like `-20,177,-15,-178` around Fiji); it is searched as
+two boxes.
+
 | Tool | Service | What it does |
 | --- | --- | --- |
 | `geocode` | Nominatim | Address or place name to coordinates, address parts, OSM id, bbox; `outline=true` returns the full polygon or line |
@@ -191,7 +200,7 @@ same problems:
   osmkit-mcp's eleven tools list in under 10 KB.
 - Few servers respect the Nominatim usage policy, which gets users' IP addresses blocked.
 
-Listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/) as
+Ready for the [official MCP Registry](https://registry.modelcontextprotocol.io/) as
 `io.github.srikrishnal/osmkit-mcp` (see [`server.json`](server.json)).
 
 ## License

@@ -39,7 +39,7 @@ READ = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=
 
 Place = Annotated[str, Field(description="Place name, address, or 'lat,lon'")]
 Profile = Annotated[str, Field(description="car, bike or foot")]
-Language = Annotated[str, Field(description="Language for names, e.g. en (default: local)")]
+Language = Annotated[str, Field(description="Language for names: en, zh-Hant, or a list like 'sr-Latn, en' (default: local)")]
 What = Annotated[str, Field(description="A word (cafe, pharmacy, ev charging) or OSM tag (shop=bakery, cuisine~pizza); "
                                         "',' = all must match, '|' = any")]
 NameFilter = Annotated[str, Field(description="Only results whose name contains this text")]

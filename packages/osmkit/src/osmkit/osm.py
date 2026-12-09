@@ -15,8 +15,8 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from . import __version__
 from .errors import OSMError
-from .geo import (bbox_from_nominatim, check_latlon, collection, count_positions, duration_text,
-                  element_feature, element_geometry, feature, haversine_m, km_text, name_filter,
+from .geo import (bbox_from_nominatim, bbox_parts, check_latlon, collection, count_positions,
+                  duration_text, element_feature, element_geometry, feature, haversine_m, km_text, name_filter,
                   osm_ref, overpass_counts, parse_bbox, parse_latlon, point, rnd, round_geometry,
                   tag_filters)
 from .http import Http, Transport, build_user_agent, quote_coords
@@ -186,10 +186,14 @@ class OSM:
                 raise OSMError("country_codes are ISO 3166-1 alpha-2 codes like 'de' or 'us,ca'.")
             params["countrycodes"] = codes
         if within_bbox:
-            box = parse_bbox(within_bbox)
+            box = parse_bbox(within_bbox, wrap=True)
             if box is None:
                 raise OSMError("within_bbox is 'south,west,north,east' in degrees.")
             s, w, n, e = box
+            if w > e:
+                raise OSMError("within_bbox crosses the 180th meridian, which Nominatim can't search "
+                               "in one box. Search each side (west to 180, -180 to east) or use "
+                               "country_codes.")
             params["viewbox"] = f"{w},{n},{e},{s}"
             params["bounded"] = 1
         if outline:
@@ -277,34 +281,37 @@ class OSM:
                           place=label, radius_m=round(radius), total=total, shown=len(shown),
                           source="Overpass", note=note)
 
-    def _area_clause(self, area: str, language: str) -> Tuple[str, str, Optional[str]]:
-        """Overpass set statement + filter suffix for ``area`` (bbox or a place name)."""
-        box = parse_bbox(area)
+    def _area_clause(self, area: str, language: str) -> Tuple[str, List[str], Optional[str]]:
+        """Overpass set statement + filter suffixes for ``area`` (bbox or a place name).
+
+        A box across the 180th meridian gives two suffixes, since Overpass boxes can't wrap.
+        """
+        box = parse_bbox(area, wrap=True)
         if box:
             s, w, n, e = box
-            return "", f"({s},{w},{n},{e})", f"{s},{w},{n},{e}"
+            return "", _box_scopes(*box), f"{s},{w},{n},{e}"
         hits = self._nominatim("/search", {"q": area, "limit": 5}, language) or []
         for hit in hits:
             if hit.get("osm_type") == "relation":
-                return f"area(id:{3600000000 + int(hit['osm_id'])})->.a;", "(area.a)", hit.get("display_name")
+                return f"area(id:{3600000000 + int(hit['osm_id'])})->.a;", ["(area.a)"], hit.get("display_name")
             if hit.get("osm_type") == "way":
-                return f"area(id:{2400000000 + int(hit['osm_id'])})->.a;", "(area.a)", hit.get("display_name")
+                return f"area(id:{2400000000 + int(hit['osm_id'])})->.a;", ["(area.a)"], hit.get("display_name")
         for hit in hits:
             bb = bbox_from_nominatim(hit.get("boundingbox") or [])
             if bb:
                 w, s, e, n = bb
-                return "", f"({s},{w},{n},{e})", f"{hit.get('display_name')} (bounding box)"
+                return "", _box_scopes(s, w, n, e), f"{hit.get('display_name')} (bounding box)"
         raise OSMError(f"No area found for {area!r}. Give a city, district, park or country name, "
                        "or a bounding box 'south,west,north,east'.")
 
     def search_area(self, area: str, what: str, limit: int = 50, name: str = "",
                     language: str = "") -> Dict[str, Any]:
-        setup, scope, label = self._area_clause(str(area or "").strip(), language)
-        if not setup and not scope:
+        if not str(area or "").strip():
             raise OSMError("Say which area to search.")
+        setup, scopes, label = self._area_clause(str(area or "").strip(), language)
         limit = max(1, min(int(limit), 500))
         nf = name_filter(name)
-        body = "".join(f"nwr{f}{nf}{scope};" for f in tag_filters(what))
+        body = "".join(f"nwr{f}{nf}{scope};" for f in tag_filters(what) for scope in scopes)
         ql = f"[out:json][timeout:60];{setup}({body})->.r;.r out count;.r out tags center {limit};"
         data = self._overpass(ql)
         elements = [e for e in data.get("elements", []) if e.get("type") != "count"]
@@ -585,3 +592,7 @@ class OSM:
 
 
 __all__ = ["OSM", "Settings", "PROFILES", "element_geometry"]
+
+
+def _box_scopes(s: float, w: float, n: float, e: float) -> List[str]:
+    return [f"({a},{b},{c},{d})" for a, b, c, d in bbox_parts(s, w, n, e)]

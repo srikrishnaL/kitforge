@@ -170,6 +170,8 @@ def test_geocode_input_checks(osm, fake):
     osm.geocode("Berlin", within_bbox="52.3,13.0,52.7,13.8")
     q = params(fake.calls[-1])
     assert q["viewbox"] == "13.0,52.7,13.8,52.3" and q["bounded"] == "1"
+    with pytest.raises(OSMError, match="180th meridian"):
+        osm.geocode("Suva", within_bbox="-20,177,-15,-178")
     assert "Nothing found" in osm.geocode("Atlantis")["note"]
 
 
@@ -239,6 +241,16 @@ def test_search_area_falls_back_to_bbox_and_takes_a_bbox(osm, fake):
     assert "(52.4,13.3,52.6,13.5)" in fake.last_ql and "area(" not in fake.last_ql
     with pytest.raises(OSMError, match="No area found"):
         osm.search_area("Atlantis", "cafe")
+
+
+def test_search_area_box_across_the_antimeridian(osm, fake):
+    r = osm.search_area("-20, 177, -15, -178", "cafe | shop=bakery")
+    ql = fake.last_ql
+    for f in ('["amenity"="cafe"]', '["shop"="bakery"]'):
+        assert f"nwr{f}(-20.0,177.0,-15.0,180.0);" in ql and f"nwr{f}(-20.0,-180.0,-15.0,-178.0);" in ql
+    assert r["area"] == "-20.0,177.0,-15.0,-178.0"
+    with pytest.raises(OSMError, match="Say which area"):
+        osm.search_area("  ", "cafe")
 
 
 def test_overpass_query_adds_json_and_out(osm, fake):

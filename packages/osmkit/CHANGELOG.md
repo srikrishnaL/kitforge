@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.1 (2026-12-09)
+
+- `language` understands script and region subtags: `zh-Hant-TW` picks `name:zh-Hant`
+  (then `name:zh-TW`, `name:zh`) instead of only `name:zh`, and tag case doesn't matter.
+  Accept-Language lists such as `"sr-Latn, en;q=0.8"` now pick names by preference; before,
+  a list matched no `name:*` tag at all. Only the chosen `name:*` tag is kept in `tags`.
+- `search_area` takes a bounding box across the 180th meridian (west greater than east, for
+  Fiji, Chukotka, the Aleutians) and searches it as two boxes, instead of rejecting it.
+  `geocode(within_bbox=...)` says why such a box can't be used with Nominatim.
+- README: the MCP Registry line said "listed"; it is ready to be listed, not listed yet.
+
 ## 0.1.0 (2026-12-04)
 
 First release.

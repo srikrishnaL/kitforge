@@ -36,4 +36,15 @@ def test_a_missing_server_command_reports_127():
 
 
 def test_version():
-    assert run("--version").stdout.startswith("flatresult 0.1.0")
+    assert run("--version").stdout.startswith("flatresult 0.2.0")
+
+
+def test_check_structured_always_and_bad_mode():
+    doc = json.dumps({"content": [{"type": "text", "text": "1 row"}],
+                      "structuredContent": {"rows": [1]}})
+    assert run("check", stdin=doc).returncode == 0
+    res = run("check", "--structured", "always", stdin=doc)
+    assert res.returncode == 2
+    assert json.loads(json.loads(res.stdout)["content"][1]["text"]) == {"rows": [1]}
+    res = run("check", "--structured", "sometimes", stdin=doc)
+    assert res.returncode == 2 and "invalid choice" in res.stderr

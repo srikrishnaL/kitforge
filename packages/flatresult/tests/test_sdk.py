@@ -4,6 +4,7 @@ The MCP SDK needs Python 3.10+, so on 3.9 only the SDK-free tests run.
 """
 
 import asyncio
+import json
 import sys
 from pathlib import Path
 
@@ -47,3 +48,22 @@ def test_modern_client_through_the_proxy():
             return dump(await client.call_tool("get_design", {}))
 
     assert asyncio.run(go()) == [{"type": "text", "text": FRAME_TEXT}]
+
+
+def test_structured_always_adds_no_copy_of_sdk_structured_output():
+    """SDK servers already send structured output as JSON text: nothing to add."""
+    params = StdioServerParameters(command=sys.executable, args=[
+        "-m", "flatresult", "proxy", "--structured", "always", "--", sys.executable, SERVER])
+
+    async def go():
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                return await session.call_tool("get_size", {})
+
+    result = asyncio.run(go())
+    data = getattr(result, "structured_content", None) or getattr(result, "structuredContent")
+    size = {"width": 320, "height": 640, "name": "Zürich"}
+    assert data in (size, {"result": size})  # Dict[str, Any] is wrapped by some SDK versions
+    texts = [c.text for c in result.content if c.type == "text"]
+    assert len(texts) == 1 and json.loads(texts[0]) == size

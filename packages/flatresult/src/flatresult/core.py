@@ -8,7 +8,9 @@ print a raw struct, or fail the whole call ("Unsupported response item type: res
 :func:`flatten` turns a ``tools/call`` result into one every client can read:
 
 * ``structuredContent`` with no text block: its JSON is added as a text block, as the spec
-  asks servers to do (structuredContent itself is kept);
+  asks servers to do (structuredContent itself is kept). With ``structured="always"`` it is
+  also added after a text block that only summarises it, unless a text block already holds
+  the same JSON;
 * ``resource_link``: a text block naming the link (and, given its contents, the contents);
 * embedded text resource: a text block with the resource's text;
 * embedded blob resource: an ``image`` block for images, otherwise a short text note;
@@ -28,6 +30,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 PLAIN = ("text", "image")
 DEFAULT_MAX_TEXT = 100_000  # characters of resource text put inline, per block
+STRUCTURED_MODES = ("missing", "always", "off")
 
 
 @dataclass
@@ -59,9 +62,9 @@ class Flattened:
 Reader = Callable[[str], Optional[List[dict]]]
 
 
-def needs_flattening(result: Any, *, keep: bool = False) -> bool:
+def needs_flattening(result: Any, *, keep: bool = False, structured: str = "missing") -> bool:
     """True when :func:`flatten` would change ``result``."""
-    return flatten(result, keep=keep).changed
+    return flatten(result, keep=keep, structured=structured).changed
 
 
 def links(result: Any) -> List[str]:
@@ -75,14 +78,22 @@ def links(result: Any) -> List[str]:
 
 
 def flatten(result: Any, *, keep: bool = False, read: Optional[Reader] = None,
-            max_text: int = DEFAULT_MAX_TEXT) -> Flattened:
+            max_text: int = DEFAULT_MAX_TEXT, structured: str = "missing") -> Flattened:
     """Return ``result`` rewritten for text-only clients, and what was changed.
 
     ``keep=True`` leaves the original blocks in place and adds the text after them, for
     clients that only ignore unknown blocks (instead of failing on them). ``read`` is used to
     put the contents of ``resource_link`` targets inline; without it a link becomes a text
     line naming it. ``max_text`` caps the characters of resource text put inline per block.
+
+    ``structured`` says when the JSON of ``structuredContent`` is added as a text block:
+    ``"missing"`` (default) only when the result has no text block; ``"always"`` also when
+    the text blocks only summarise it ("11 items returned, details in structuredContent"),
+    unless one of them already holds the same JSON; ``"off"`` never.
     """
+    if structured not in STRUCTURED_MODES:
+        raise ValueError(f"structured must be one of {', '.join(STRUCTURED_MODES)}, "
+                         f"not {structured!r}")
     if not isinstance(result, dict):
         return Flattened(result)
     content = result.get("content")
@@ -108,16 +119,39 @@ def flatten(result: Any, *, keep: bool = False, read: Optional[Reader] = None,
         out.extend(blocks)
         changes.append(Change(i, kind, note))
 
-    structured = result.get("structuredContent")
-    if structured is not None and not any(
-            isinstance(b, dict) and b.get("type") == "text" for b in content):
-        text = json.dumps(structured, ensure_ascii=False)
+    data = result.get("structuredContent")
+    if data is not None and _wants_json(content, data, structured):
+        text = json.dumps(data, ensure_ascii=False)
         out.append(_text(text))
         changes.append(Change(-1, "structuredContent", f"text block ({len(text)} chars)"))
 
     if not changes:
         return Flattened(result)
     return Flattened(dict(result, content=out), changes)
+
+
+def _wants_json(content: List[Any], data: Any, mode: str) -> bool:
+    if mode == "off":
+        return False
+    texts = [b["text"] for b in content
+             if isinstance(b, dict) and b.get("type") == "text" and isinstance(b.get("text"), str)]
+    if not texts:
+        return True
+    if mode == "missing":
+        return False
+    # "always": add it unless a text block already carries the same data (compared as
+    # parsed JSON, so spacing, key order and escaping don't count as a difference). SDKs
+    # wrap non-object outputs as {"result": ...} in structuredContent but not in the text.
+    same = [data]
+    if isinstance(data, dict) and list(data) == ["result"]:
+        same.append(data["result"])
+    for text in texts:
+        try:
+            if json.loads(text) in same:
+                return False
+        except ValueError:
+            continue
+    return True
 
 
 # -- block conversions -------------------------------------------------------------------

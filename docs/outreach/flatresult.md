@@ -57,3 +57,53 @@ Also relevant to tobi/qmd#959 (the server side of the same report); one comment 
 
 Before posting: check qmd's real MCP command (`qmd mcp` is a guess from the issue) and Crush's
 current config keys.
+
+## Added 2026-12-10 (flatresult 0.2.0): summary text, data in `structuredContent`
+
+All three were open on 2026-12-10. Post only after flatresult 0.2.0 is on PyPI, and skip any
+that has a merged fix by then.
+
+### google-gemini/gemini-cli#30545 (`structuredContent` dropped, parse error without `content`)
+
+https://github.com/google-gemini/gemini-cli/issues/30545
+
+> Until `transformMcpContentToParts` reads `structuredContent`, a workaround that needs no
+> server change: [flatresult](https://github.com/srikrishnaL/kitforge/tree/main/packages/flatresult)
+> (MIT, no dependencies) is a stdio proxy that adds the `structuredContent` JSON as a text block.
+> By default it does that when there is no text block (which also fixes the missing-`content`
+> case); with `--structured always` it also adds it after a summary text, unless a text block
+> already holds the same JSON. In `settings.json`:
+>
+> ```json
+> {
+>   "mcpServers": {
+>     "my-server": {
+>       "command": "uvx",
+>       "args": ["flatresult", "proxy", "--structured", "always", "--", "node", "server.js"]
+>     }
+>   }
+> }
+> ```
+
+### agentscope-ai/agentscope#3436 (MCPTool drops `structuredContent` next to a text summary)
+
+https://github.com/agentscope-ai/agentscope/issues/3436
+
+> A stopgap for stdio servers until MCPTool handles this: wrapping the server command in
+> `uvx flatresult proxy --structured always -- <server command>` makes every result whose text
+> is only a summary also carry the `structuredContent` JSON as text, so the model sees it.
+> [flatresult](https://github.com/srikrishnaL/kitforge/tree/main/packages/flatresult) skips
+> results that already mirror the JSON (FastMCP's do), so nothing is sent twice.
+
+### n8n-io/n8n#46488 (error details in `structuredContent` with empty `content`)
+
+https://github.com/n8n-io/n8n/issues/46488
+
+> For anyone hitting this with a stdio server before the fix lands:
+> [flatresult](https://github.com/srikrishnaL/kitforge/tree/main/packages/flatresult)
+> (`uvx flatresult proxy -- <server command>`) adds the `structuredContent` JSON as a text block
+> when `content` is empty, `isError` included, so `INVALID_QUERY` / `Use one word` reach the
+> agent. For a remote server, put `npx -y mcp-remote <url>` after the `--`.
+
+Check first: whether n8n's MCP Client Tool can launch a stdio command in the user's setup
+(self-hosted only); skip the post if it can't.

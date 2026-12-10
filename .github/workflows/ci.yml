@@ -299,3 +299,5 @@ jobs:
           done
       - name: Release plan reads every package
         run: python .github/scripts/release_plan.py
+      - name: MCP servers are ready for the MCP Registry (server.json matches the package)
+        run: python .github/scripts/mcp_registry.py check

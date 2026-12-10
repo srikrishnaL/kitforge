@@ -1,6 +1,6 @@
 # osmkit-mcp: unofficial OpenStreetMap MCP server
 
-<!-- mcp-name: io.github.srikrishnal/osmkit-mcp -->
+<!-- mcp-name: io.github.srikrishnaL/osmkit-mcp -->
 
 **Give Claude, Cursor, VS Code or any MCP client real maps without an API key: geocoding,
 "what's near here", search inside a city's boundary, routing by car, bike or foot, travel-time
@@ -200,8 +200,8 @@ same problems:
   osmkit-mcp's eleven tools list in under 10 KB.
 - Few servers respect the Nominatim usage policy, which gets users' IP addresses blocked.
 
-Ready for the [official MCP Registry](https://registry.modelcontextprotocol.io/) as
-`io.github.srikrishnal/osmkit-mcp` (see [`server.json`](server.json)).
+In the [official MCP Registry](https://registry.modelcontextprotocol.io/) as
+`io.github.srikrishnaL/osmkit-mcp` (see [`server.json`](server.json)).
 
 ## License
 

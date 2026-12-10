@@ -51,7 +51,8 @@ def test_registry_entry_matches_package():
 
     entry = json.loads((ROOT / "server.json").read_text())
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    assert entry["name"] == entry["name"].lower()
+    # The release workflow publishes with GitHub OIDC, which grants exactly io.github.srikrishnaL/*.
+    assert entry["name"].startswith("io.github.srikrishnaL/")
     assert re.search(rf"<!-- mcp-name: {re.escape(entry['name'])} -->", README)
     assert len(entry["description"]) <= 100
     (package,) = entry["packages"]

@@ -57,6 +57,11 @@ Hard rules
    - README: the problem in two sentences, install, a copy-paste example, limits, and a
      "Why this exists" section linking the requests that asked for it.
    - CHANGELOG.md with 0.1.0, MIT LICENSE.
+   - MCP servers: add a server.json for the official MCP Registry (copy packages/osmkit's;
+     name io.github.srikrishnaL/<published name>, capital L) and the line
+     `<!-- mcp-name: io.github.srikrishnaL/<published name> -->` near the top of the README.
+     The release workflow publishes it to the registry after PyPI/npm; keep server.json's
+     versions equal to the package version on every bump (CI checks this).
    - Add a row to the Packages table in the root README; set the idea's status to "shipped".
    - Draft short, helpful replies for the 2 or 3 most relevant requests in
      docs/outreach/<id>.md (what it does, install line, link). Sri decides whether to post.

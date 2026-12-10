@@ -60,17 +60,14 @@ https://github.com/wiseman/osm-mcp/issues/4 (open)
 > (unofficial, MIT) has `geocode(outline=true)`, which returns the polygon or line as GeoJSON
 > and falls back to the center point when the outline is over 2,000 points.
 
-## Official MCP Registry (Sri runs this, about 5 minutes)
+## Official MCP Registry (automatic)
 
-`packages/osmkit/server.json` describes the server for https://registry.modelcontextprotocol.io.
-The registry checks that the PyPI README contains `mcp-name: io.github.srikrishnal/osmkit-mcp`,
-which 0.1.0 has, so publish after 0.1.0 is on PyPI:
+The release workflow publishes `packages/osmkit/server.json` to
+https://registry.modelcontextprotocol.io as `io.github.srikrishnaL/osmkit-mcp` after each PyPI
+release (GitHub OIDC, no secret), starting with 0.1.2. Check it with:
 
 ```bash
-cd packages/osmkit
-mcp-publisher login github        # device-code login as srikrishnaL
-mcp-publisher publish             # reads ./server.json
-curl -s "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.srikrishnal/osmkit-mcp"
+curl -s "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.srikrishnaL/osmkit-mcp"
 ```
 
 ## punkpeye/awesome-mcp-servers (Location Services section)

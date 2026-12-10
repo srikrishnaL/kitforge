@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "osmkit-mcp"
-version = "0.1.1"
+version = "0.1.2"
 description = "Unofficial OpenStreetMap MCP server: geocoding (Nominatim), place search (Overpass), routing, travel times, stop ordering and GPS map matching (OSRM) as GeoJSON, with the usage policies built in. No API key."
 readme = "README.md"
 license = "MIT"

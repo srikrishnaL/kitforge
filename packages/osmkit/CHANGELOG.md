@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 (2026-12-10)
+
+- Published to the official MCP Registry automatically on release. The registry name is now
+  `io.github.srikrishnaL/osmkit-mcp` (capital L, matching the GitHub account), because the registry
+  only lets this repository's release workflow publish names under the account's exact
+  spelling. `server.json` and the README `mcp-name` line changed to match. No code changes.
+
 ## 0.1.1 (2026-12-09)
 
 - `language` understands script and region subtags: `zh-Hant-TW` picks `name:zh-Hant`

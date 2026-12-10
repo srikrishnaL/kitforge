@@ -4,6 +4,9 @@ name: Release
 # (<published name>-v<version>, e.g. pytest-mcp-server-v0.2.0) is tested, published to PyPI or
 # npm, tagged and given a GitHub release. So releasing is: bump the version, merge.
 # Pushing such a tag by hand still works, and so does "Run workflow" (it releases what's missing).
+# A package with a server.json (an MCP server) is then also published to the official MCP Registry
+# (registry.modelcontextprotocol.io) with GitHub OIDC, so no secret is needed. See
+# .github/scripts/mcp_registry.py for the rules its server.json must follow (CI checks them).
 on:
   push:
     branches: [main]
@@ -44,6 +47,11 @@ jobs:
     needs: plan
     if: needs.plan.outputs.releases != '[]'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write  # MCP Registry login (mcp-publisher login github-oidc)
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.23
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -62,6 +70,7 @@ jobs:
         run: |
           echo "Releasing $PKG $VER from $DIR as $TAG"
           { echo "tag=$TAG"; echo "pkg=$PKG"; echo "ver=$VER"; echo "dir=$DIR"; echo "kind=$KIND"; } >> "$GITHUB_OUTPUT"
+          if [ -f "$DIR/server.json" ]; then echo "mcp=true" >> "$GITHUB_OUTPUT"; fi
 
       - uses: actions/setup-python@v5
         if: steps.tag.outputs.kind == 'python'
@@ -108,6 +117,58 @@ jobs:
           else
             npm publish --access public
           fi
+
+      # Before the tag: if this fails, the next push to main (or "Run workflow") retries the
+      # release; PyPI/npm skip what is already published and so does the check below.
+      - name: MCP Registry - check
+        id: mcp
+        if: steps.tag.outputs.mcp == 'true'
+        env:
+          DIR: ${{ steps.tag.outputs.dir }}
+          KIND: ${{ steps.tag.outputs.kind }}
+          PKG: ${{ steps.tag.outputs.pkg }}
+          VER: ${{ steps.tag.outputs.ver }}
+        run: |
+          python3 .github/scripts/mcp_registry.py check
+          if python3 .github/scripts/mcp_registry.py published "$DIR"; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+          # The registry reads the package page to confirm ownership, so wait until it is live.
+          if [ "$KIND" = python ]; then url="https://pypi.org/pypi/$PKG/$VER/json"
+          else url="https://registry.npmjs.org/$PKG/$VER"; fi
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null "$url" && exit 0
+            echo "waiting for $url"; sleep 10
+          done
+          echo "::error::$PKG $VER is not on the package registry yet"; exit 1
+      - name: MCP Registry - install cosign
+        if: steps.mcp.outputs.publish == 'true'
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: MCP Registry - download and verify mcp-publisher
+        if: steps.mcp.outputs.publish == 'true'
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" -C "$RUNNER_TEMP" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+      - name: MCP Registry - publish
+        if: steps.mcp.outputs.publish == 'true'
+        env:
+          DIR: ${{ steps.tag.outputs.dir }}
+        run: |
+          set -e
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish "$DIR/server.json"
+          python3 .github/scripts/mcp_registry.py published "$DIR" || echo "::warning::published, but not listed yet (the registry may lag a little)"
 
       - name: Tag and GitHub release
         uses: softprops/action-gh-release@v2

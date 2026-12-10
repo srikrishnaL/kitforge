@@ -29,26 +29,15 @@ maintainers accept tools there:
 
 Check the current format of that page first; the table layout may differ.
 
-## Official MCP Registry (Sri runs this, about 5 minutes)
+## Official MCP Registry (automatic)
 
-`packages/bomscout/server.json` describes bomscout for https://registry.modelcontextprotocol.io,
-which VS Code, Claude and other clients read when people browse for servers. The registry
-checks that the PyPI README contains `mcp-name: io.github.srikrishnal/bomscout`, so publish
-**after** bomscout 0.1.1 is on PyPI (0.1.0's README does not have that line).
+The release workflow publishes `packages/bomscout/server.json` to
+https://registry.modelcontextprotocol.io as `io.github.srikrishnaL/bomscout` after each PyPI
+release (GitHub OIDC, no secret), starting with 0.1.2. Check it with:
 
 ```bash
-# once: install the publisher (macOS/Linux; see the registry quickstart for Windows)
-brew install mcp-publisher        # or download it from github.com/modelcontextprotocol/registry/releases
-cd packages/bomscout
-mcp-publisher login github        # opens a browser device-code login as srikrishnaL
-mcp-publisher publish             # reads ./server.json
-curl -s "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.srikrishnal/bomscout"
+curl -s "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.srikrishnaL/bomscout"
 ```
-
-The name is lowercase because the registry's schema requires it. Logins with capital letters
-(srikrishnaL) used to get a 403 here; that was fixed in modelcontextprotocol/registry#1787
-(closed 2026-11-02). If the 403 still appears, the message lists the namespace you were
-granted: tell the next run and it will adjust.
 
 ## punkpeye/awesome-mcp-servers (Security section)
 

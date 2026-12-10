@@ -1,6 +1,6 @@
 # bomscout
 
-<!-- mcp-name: io.github.srikrishnal/bomscout -->
+<!-- mcp-name: io.github.srikrishnaL/bomscout -->
 
 **An MCP server for [OWASP Dependency-Track](https://dependencytrack.org/).** Ask Claude, Cursor,
 VS Code or any MCP client about your software portfolio in plain words: "which of our projects
@@ -11,8 +11,8 @@ Dependency-Track already knows the answers, but getting them means clicking thro
 writing scripts against several REST endpoints. bomscout wraps those endpoints as a handful of
 read-only tools that return small, ranked results a model can reason over.
 
-Listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/) as
-`io.github.srikrishnal/bomscout` (see [`server.json`](server.json)).
+In the [official MCP Registry](https://registry.modelcontextprotocol.io/) as
+`io.github.srikrishnaL/bomscout` (see [`server.json`](server.json)).
 
 ```bash
 pip install bomscout        # or run it without installing: uvx bomscout

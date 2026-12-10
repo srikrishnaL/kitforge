@@ -61,6 +61,7 @@ flatresult: structuredContent: structuredContent -> text block (412 chars)
 | `--max-links N` | Read at most N linked resources per result (default 5). The rest become text lines. |
 | `--max-text CHARS` | Cut resource text put inline after CHARS characters (default 100,000), with a note saying how much was left out. |
 | `--timeout SECONDS` | If the server has not answered `resources/read` by then, send the result with the links as text (default 10). |
+| `--structured always` | Also add the `structuredContent` JSON when the text block only summarises it ("11 items returned. Details are in structuredContent."). Skipped when a text block already holds the same JSON. `--structured off` never adds it; the default, `missing`, adds it only when there is no text block. |
 | `--quiet` / `--log FILE` | Don't report rewrites, or append them to a file instead of stderr. |
 
 Only the results of the client's own `tools/call` requests are touched. Everything else passes
@@ -73,6 +74,7 @@ says it has no `resources` capability, links become text lines.
 | The server sends | The client gets |
 |---|---|
 | `structuredContent` with no text block | a text block with its JSON (`structuredContent` is kept), as the spec asks servers to do |
+| `structuredContent` next to a summary text block, with `--structured always` | the summary, then a text block with the JSON (unless a text block already has it) |
 | `resource_link` | `Resource: <name> <uri> (mime type, size)` and its description, plus the resource's contents when the server can read it |
 | embedded text resource (`type: "resource"`, `text`) | a text block: `<uri> (<mime type>):` and the text |
 | embedded image blob | an `image` block |
@@ -91,8 +93,8 @@ flat.result["content"]   # [{"type": "text", "text": '{"temp": 21.5, "unit": "C"
 # ['structuredContent: structuredContent -> text block (27 chars)']
 ```
 
-`flatten(result, keep=False, read=None, max_text=100_000)` takes a `tools/call` result (a
-dict) and returns `Flattened(result, changes)`. It never changes its input, and returns the same
+`flatten(result, keep=False, read=None, max_text=100_000, structured="missing")` takes a
+`tools/call` result (a dict) and returns `Flattened(result, changes)`. It never changes its input, and returns the same
 object when nothing needs rewriting. Pass `read`, a function from a uri to the `contents` list
 of a `resources/read` result (or `None`), to put linked resources inline. `links(result)` lists
 the uris to read.
@@ -115,6 +117,23 @@ echo '{"content": [{"type": "resource_link", "uri": "file:///r.txt", "name": "re
 - Binary resources other than images are not decoded (a PDF stays a note with its size).
 - The proxy speaks stdio. For a remote server, put a stdio bridge such as `mcp-remote` behind it.
 
+### Summary text, data in `structuredContent`
+
+Many servers put the data in `structuredContent` and only a summary in the text block, for a
+UI widget to render. Clients that pass only text blocks to the model (claude.ai, Gemini CLI,
+n8n's MCP Client Tool, several agent frameworks) leave the model with "11 items returned" and
+no items. `--structured always` puts the JSON after the summary:
+
+```bash
+echo '{"content": [{"type": "text", "text": "2 items returned."}],
+       "structuredContent": {"items": ["/a.txt", "/b.txt"]}}' \
+  | flatresult check --structured always
+```
+
+```text
+rewrote structuredContent: structuredContent -> text block (31 chars)
+```
+
 ## Why this exists
 
 The spec says a tool that returns `structuredContent` SHOULD also return the JSON as text, and
@@ -130,6 +149,11 @@ one client lose the data another client shows:
 - [anthropics/claude-ai-mcp#1086](https://github.com/anthropics/claude-ai-mcp/issues/1086) and
   [anthropics/claude-code#93946](https://github.com/anthropics/claude-code/issues/93946): blobs in
   embedded-resource results are dropped or rejected.
+- [mxpf/kdrive-connector#5](https://github.com/mxpf/kdrive-connector/issues/5),
+  [agentscope-ai/agentscope#3436](https://github.com/agentscope-ai/agentscope/issues/3436),
+  [google-gemini/gemini-cli#30545](https://github.com/google-gemini/gemini-cli/issues/30545):
+  the text block is only a summary and the data in `structuredContent` never reaches the model
+  (`--structured always`).
 - [charmbracelet/crush#3846](https://github.com/charmbracelet/crush/issues/3846): embedded
   resources render as a raw Go struct pointer.
 - [microsoft/copilot-sdk#2816](https://github.com/microsoft/copilot-sdk/issues/2816),

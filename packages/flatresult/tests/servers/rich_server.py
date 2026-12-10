@@ -17,6 +17,9 @@ RESOURCES = {
 
 RESULTS = {
     "structured_only": {"content": [], "structuredContent": {"temp": 21.5, "unit": "C"}},
+    "summary_only": {"content": [{"type": "text", "text": "2 items returned. Details are in "
+                                                          "structuredContent."}],
+                     "structuredContent": {"items": ["/a.txt", "/b.txt"], "hasMore": False}},
     "links": {"content": [
         {"type": "resource_link", "uri": "file:///design/frame-1.json", "name": "frame-1",
          "mimeType": "application/json"},

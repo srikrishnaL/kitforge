@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0 (2026-12-10)
+
+- `--structured always` (proxy and check) and `flatten(..., structured="always")`: also add the
+  JSON of `structuredContent` when the result's text block only summarises it ("11 items
+  returned. Details are in structuredContent."), so clients that show the model only text
+  blocks see the data. Nothing is added when a text block already holds the same JSON
+  (compared as parsed JSON, and the SDKs' `{"result": ...}` wrapper is seen through), so
+  SDK servers that already mirror their output don't get it twice.
+- `--structured off` / `structured="off"`: never add `structuredContent` text, for clients that
+  read `structuredContent` but fail on resource links or embedded resources.
+- The default, `missing`, works as before: the JSON is added only when there is no text block.
+
 ## 0.1.0 (2026-11-27)
 
 First release.

@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from flatresult import flatten, links, needs_flattening
 
 PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
@@ -137,3 +139,66 @@ def test_links_lists_resource_link_uris():
                               {"type": "resource_link", "uri": 3},
                               {"type": "resource_link", "uri": "b"}]}) == ["a", "b"]
     assert links(None) == [] and links({"content": "x"}) == []
+
+
+SUMMARY = {"content": [{"type": "text", "text": "11 items returned. Details are in "
+                                                "structuredContent."}],
+           "structuredContent": {"items": [{"path": "/a.txt", "size": 3}], "hasMore": True}}
+
+
+def test_summary_text_is_left_alone_by_default():
+    assert flatten(SUMMARY).result is SUMMARY
+    assert not needs_flattening(SUMMARY)
+    assert needs_flattening(SUMMARY, structured="always")
+
+
+def test_structured_always_adds_the_json_after_a_summary_text():
+    flat = flatten(SUMMARY, structured="always")
+    assert flat.result["content"][0] == SUMMARY["content"][0]
+    assert json.loads(flat.result["content"][1]["text"]) == SUMMARY["structuredContent"]
+    assert flat.result["structuredContent"] == SUMMARY["structuredContent"]
+    assert [c.index for c in flat.changes] == [-1]
+    assert SUMMARY["content"] == [SUMMARY["content"][0]]  # input not changed
+
+
+def test_structured_always_skips_a_text_block_that_already_holds_the_json():
+    # other spacing, key order and escaping still count as the same data
+    for text in ['{"b": [1, 2], "a": "Zürich"}', '{"a":"Z\\u00fcrich","b":[1,2]}']:
+        result = {"content": [{"type": "text", "text": "summary"}, {"type": "text", "text": text}],
+                  "structuredContent": {"a": "Zürich", "b": [1, 2]}}
+        assert flatten(result, structured="always").result is result
+    # SDKs wrap non-object outputs as {"result": ...} in structuredContent only
+    result = {"content": [{"type": "text", "text": "[1, 2]"}],
+              "structuredContent": {"result": [1, 2]}}
+    assert flatten(result, structured="always").result is result
+    # a text block with other JSON doesn't count
+    result = {"content": [{"type": "text", "text": '{"a": 1}'}], "structuredContent": {"a": 2}}
+    assert len(flatten(result, structured="always").result["content"]) == 2
+
+
+def test_structured_always_with_errors_and_other_blocks():
+    result = {"isError": True, "content": [{"type": "text", "text": "Tool failed"}],
+              "structuredContent": {"error": {"code": "INVALID_QUERY", "message": "Use one word"}}}
+    flat = flatten(result, structured="always")
+    assert flat.result["isError"] is True
+    assert "INVALID_QUERY" in flat.result["content"][1]["text"]
+    link = {"content": [{"type": "text", "text": "see link"},
+                        {"type": "resource_link", "uri": "file:///r.txt"}],
+            "structuredContent": {"n": 1}}
+    flat = flatten(link, structured="always")
+    assert [b["type"] for b in flat.result["content"]] == ["text", "text", "text"]
+    assert [c.kind for c in flat.changes] == ["resource_link", "structuredContent"]
+
+
+def test_structured_off_never_adds_json_but_still_converts_blocks():
+    only = {"content": [], "structuredContent": {"n": 1}}
+    assert flatten(only, structured="off").result is only
+    link = {"content": [{"type": "resource_link", "uri": "file:///r.txt"}],
+            "structuredContent": {"n": 1}}
+    flat = flatten(link, structured="off")
+    assert [c.kind for c in flat.changes] == ["resource_link"]
+
+
+def test_unknown_structured_mode_is_an_error():
+    with pytest.raises(ValueError, match="structured must be one of"):
+        flatten({"content": []}, structured="sometimes")

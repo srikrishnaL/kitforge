@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "flatresult"
-version = "0.1.0"
+version = "0.2.0"
 description = "Fix MCP tool results that clients show as empty or reject (\"Unsupported response item type: resource_link\"): turns structuredContent-only results, resource_link blocks, embedded resources and audio into text and image blocks every client reads, as a stdio proxy for any MCP server or one function"
 readme = "README.md"
 license = "MIT"

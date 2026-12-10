@@ -30,3 +30,13 @@ def test_readme_binary_note():
         "uri": "file:///r.pdf", "mimeType": "application/pdf", "blob": "A" * 69484}}]})
     assert flat.result["content"][0]["text"] == \
         "[binary resource file:///r.pdf: application/pdf, 52,113 bytes, not shown]"
+
+
+def test_readme_structured_always_command():
+    res = subprocess.run([sys.executable, "-m", "flatresult", "check", "--structured", "always"],
+                         input='{"content": [{"type": "text", "text": "2 items returned."}],\n'
+                               '       "structuredContent": {"items": ["/a.txt", "/b.txt"]}}',
+                         capture_output=True, text=True)
+    assert res.returncode == 2
+    assert res.stderr == "rewrote structuredContent: structuredContent -> text block (31 chars)\n"
+    assert json.loads(res.stdout)["content"][1]["text"] == '{"items": ["/a.txt", "/b.txt"]}'

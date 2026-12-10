@@ -9,7 +9,7 @@ import sys
 from typing import Any, List, Optional
 
 from . import __version__
-from .core import DEFAULT_MAX_TEXT, flatten
+from .core import DEFAULT_MAX_TEXT, STRUCTURED_MODES, flatten
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -71,7 +71,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         return run(command, keep=args.keep, inline=not args.no_inline,
                    max_links=args.max_links, max_text=args.max_text, timeout=args.timeout,
-                   quiet=args.quiet, log=log)
+                   quiet=args.quiet, structured=args.structured, log=log)
     finally:
         if log is not None:
             log.close()
@@ -84,6 +84,11 @@ def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--max-text", type=int, default=DEFAULT_MAX_TEXT, metavar="CHARS",
                    help=f"cut resource text put inline after CHARS characters "
                         f"(default {DEFAULT_MAX_TEXT:,})")
+    p.add_argument("--structured", choices=STRUCTURED_MODES, default="missing",
+                   help="when to add the JSON of structuredContent as a text block: missing "
+                        "(default) when the result has no text block; always also after a "
+                        "text block that only summarises it, unless a text block already "
+                        "holds the same JSON; off never")
 
 
 def _check(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
@@ -101,7 +106,8 @@ def _check(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
         parser.error(f"input is not JSON: {exc}")
     if isinstance(doc, dict) and isinstance(doc.get("result"), dict) and "jsonrpc" in doc:
         doc = doc["result"]
-    flat = flatten(doc, keep=args.keep, max_text=args.max_text)
+    flat = flatten(doc, keep=args.keep, max_text=args.max_text,
+                   structured=args.structured)
     for change in flat.changes:
         print(f"rewrote {change}", file=sys.stderr)
     print(json.dumps(flat.result, ensure_ascii=False, indent=2))

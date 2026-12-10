@@ -81,6 +81,26 @@ def test_structured_content_gets_text(session):
     assert "structuredContent -> text block" in s.close()
 
 
+def test_summary_text_is_left_alone_by_default(session):
+    s = session()
+    assert len(s.call("summary_only")["content"]) == 1
+    assert "structuredContent" not in s.close()
+
+
+def test_structured_always_adds_the_data_after_a_summary(session):
+    s = session("--structured", "always")
+    content = s.call("summary_only")["content"]
+    assert content[0]["text"].startswith("2 items returned.")
+    assert json.loads(content[1]["text"]) == {"items": ["/a.txt", "/b.txt"], "hasMore": False}
+    assert "structuredContent -> text block" in s.close()
+
+
+def test_structured_off_leaves_structured_only_results(session):
+    s = session("--structured", "off")
+    assert s.call("structured_only")["content"] == []
+    s.close()
+
+
 def test_links_are_read_from_the_server_and_put_inline(session):
     s = session()
     content = s.call("links")["content"]
@@ -127,7 +147,7 @@ def test_keep_and_embedded_resources(session):
 def test_plain_results_and_other_messages_pass_unchanged(session):
     s = session()
     assert s.call("plain") == {"content": [{"type": "text", "text": "ok"}]}
-    assert len(s.send("tools/list")["tools"]) == 4
+    assert len(s.send("tools/list")["tools"]) == 5
     assert s.close() == ""
 
 

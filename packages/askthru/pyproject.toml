@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "askthru"
+version = "0.1.0"
+description = "Fix MCP elicitation in clients that don't support it or decline it without asking (Claude Desktop, claude.ai, Codex, LibreChat, Cursor): a stdio proxy that passes the server's questions (confirmations, missing values, sign-in links) to the user through the model and sends the answers back, for session-based and 2026-07-28 (input_required) servers"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Sri Krishna Lingamaneni" }]
+keywords = [
+  "mcp", "model context protocol", "mcp server", "mcp proxy", "elicitation", "elicitation/create",
+  "elicitation not supported", "input_required", "human in the loop", "confirmation", "user input",
+  "url elicitation", "tool calling", "claude desktop", "claude code", "cursor", "codex", "librechat",
+  "llm", "agents",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Libraries",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7", "mcp>=1.10; python_version >= '3.10'"]
+
+[project.scripts]
+askthru = "askthru.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/srikrishnaL/kitforge/tree/main/packages/askthru"
+Source = "https://github.com/srikrishnaL/kitforge"
+Issues = "https://github.com/srikrishnaL/kitforge/issues"
+Changelog = "https://github.com/srikrishnaL/kitforge/blob/main/packages/askthru/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/askthru"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

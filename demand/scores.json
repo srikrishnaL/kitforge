@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T07:40:52Z",
+  "generated": "2026-12-11T07:40:03Z",
   "method": "score = 55% demand (open requests, top upvotes) + 45% gap (best existing project's stars, staleness)",
   "ideas": [
     {
@@ -49,6 +49,53 @@
         "existing": "stay point detection"
       },
       "reason": "2026-11-08: movingpandas (TrajectoryStopDetector/StopSplitter, 1k+ stars, maintained) and scikit-mobility already detect stays and split trips; the search matches were noise."
+    },
+    {
+      "id": "mcp-elicitation-bridge",
+      "title": "Let MCP servers ask questions in clients that drop or decline elicitation",
+      "status": "shipped",
+      "score": 84,
+      "demand": 0.815,
+      "gap": 0.864,
+      "open_requests": 996,
+      "top_requests": [
+        {
+          "title": "[Feature Request]: Add support for MCP Elicitation",
+          "url": "https://github.com/anthropics/claude-code/issues/2799",
+          "reactions": 158
+        },
+        {
+          "title": "[BUG] MCP elicitation: capability is declared but requests are auto-declined (\"print mode\") in interactive VSCode sessions",
+          "url": "https://github.com/anthropics/claude-code/issues/98256",
+          "reactions": 31
+        },
+        {
+          "title": "[FEATURE]: MCP elicitation support",
+          "url": "https://github.com/anomalyco/opencode/issues/23066",
+          "reactions": 24
+        },
+        {
+          "title": "MCP Elicitation support",
+          "url": "https://github.com/langchain-ai/langchain-mcp-adapters/issues/268",
+          "reactions": 20
+        },
+        {
+          "title": "[Enhancement]: Support for MCP Elicitation feature",
+          "url": "https://github.com/LibreChat-AI/LibreChat/issues/11526",
+          "reactions": 18
+        }
+      ],
+      "best_existing": {
+        "repo": "MohibShaikh/mcp-uplift",
+        "url": "https://github.com/MohibShaikh/mcp-uplift",
+        "stars": 2,
+        "months_since_push": 3.8
+      },
+      "existing_projects": 5,
+      "queries": {
+        "requests": "elicitation in:title is:issue mcp",
+        "existing": "mcp elicitation proxy"
+      }
     },
     {
       "id": "mcp-confirm",
@@ -1051,7 +1098,7 @@
     {
       "id": "mcp-list-pagination",
       "title": "Make MCP clients that ignore nextCursor see every tool, prompt and resource of a paginated server",
-      "status": "idea",
+      "status": "shipped",
       "score": 62,
       "demand": 0.373,
       "gap": 0.914,
@@ -1627,6 +1674,53 @@
       }
     },
     {
+      "id": "mcp-shared-stdio",
+      "title": "Share one stdio MCP server process across many agent sessions",
+      "status": "idea",
+      "score": 47,
+      "demand": 0.217,
+      "gap": 0.778,
+      "open_requests": 17,
+      "top_requests": [
+        {
+          "title": "Feature: Share MCP server processes across multiple Pi sessions",
+          "url": "https://github.com/nicobailon/pi-mcp-adapter/issues/76",
+          "reactions": 1
+        },
+        {
+          "title": "Explore: MCP servers shared across sessions",
+          "url": "https://github.com/Umbra-Productions-Development/Orca/issues/105",
+          "reactions": 0
+        },
+        {
+          "title": "codex: optionally share one app-server across same-group unsandboxed sessions (per-thread MCP identity verified)",
+          "url": "https://github.com/ironpark/mako/issues/186",
+          "reactions": 0
+        },
+        {
+          "title": "ACP: share or lazily start MCP servers across sessions",
+          "url": "https://github.com/whykusanagi/celeste-cli/issues/311",
+          "reactions": 0
+        },
+        {
+          "title": "MCP OAuth sessions are shared across context servers with the same URL",
+          "url": "https://github.com/zed-industries/zed/issues/63564",
+          "reactions": 0
+        }
+      ],
+      "best_existing": {
+        "repo": "vetcoders/rmcp-mux",
+        "url": "https://github.com/vetcoders/rmcp-mux",
+        "stars": 5,
+        "months_since_push": 5.4
+      },
+      "existing_projects": 6,
+      "queries": {
+        "requests": "share mcp server across sessions in:title is:issue",
+        "existing": "mcp stdio multiplexer"
+      }
+    },
+    {
       "id": "linkding-mcp",
       "title": "MCP server for linkding bookmarks",
       "status": "idea",
@@ -1834,7 +1928,7 @@
     {
       "id": "bugsink-mcp",
       "title": "MCP server for the Bugsink error tracker",
-      "status": "idea",
+      "status": "skipped",
       "score": 39,
       "demand": 0.207,
       "gap": 0.616,

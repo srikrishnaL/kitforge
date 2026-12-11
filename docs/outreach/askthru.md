@@ -1,0 +1,69 @@
+# askthru outreach drafts
+
+Drafts for Sri to post, or not. Nothing here has been posted. Post only after askthru 0.1.0 is
+on PyPI (https://pypi.org/project/askthru/). The issues below were open on 2026-12-11; check
+again before posting, and skip any where the client already shipped elicitation. Each offers a
+workaround until the client supports elicitation itself, not a replacement for it, and says
+plainly that the model relays the question.
+
+## openai/codex#13405 (Elicitation support, 9 upvotes)
+
+https://github.com/openai/codex/issues/13405
+
+> Until Codex shows elicitation itself, a workaround that needs no change to the server: I
+> wrote [askthru](https://github.com/srikrishnaL/kitforge/tree/main/packages/askthru) (MIT, no
+> dependencies), a stdio proxy that tells the server the client supports elicitation and passes
+> each question to the user through the model. The question comes back as the tool's result,
+> the model asks you, and sends your answer with an `askthru_answer` tool the proxy adds; the
+> answer is checked against the server's form before it reaches the server.
+>
+> ```toml
+> [mcp_servers.billing]
+> command = "uvx"
+> args = ["askthru", "proxy", "--", "npx", "-y", "@acme/billing-mcp"]
+> ```
+>
+> It handles both `elicitation/create` (2025-11-25) and `input_required` (2026-07-28). One
+> caveat: since the model relays the question, it could answer it itself; native support is
+> still the real fix for confirmations that must come from a person.
+
+## LibreChat-AI/LibreChat#11526 (Support for MCP Elicitation, 18 upvotes)
+
+https://github.com/LibreChat-AI/LibreChat/issues/11526
+
+> For anyone who needs elicitation-based servers working in LibreChat today: a stdio proxy
+> I wrote, [askthru](https://github.com/srikrishnaL/kitforge/tree/main/packages/askthru) (MIT),
+> answers the server's questions through the model. The server sees a client that supports
+> elicitation; the question (with its fields) comes back to the chat as the tool result, the
+> assistant asks the user, and sends the answer with an added `askthru_answer` tool.
+>
+> ```yaml
+> mcpServers:
+>   billing:
+>     command: uvx
+>     args: ["askthru", "proxy", "--", "npx", "-y", "@acme/billing-mcp"]
+> ```
+>
+> It is a stopgap: a real form in the UI is better, because with the proxy the model could
+> answer on the user's behalf.
+
+## openclaw/openclaw#205466 (Google Workspace MCP strips Gmail content without form elicitation)
+
+https://github.com/openclaw/openclaw/issues/205466
+
+> Since you already bridge through `mcp-remote`, one workaround until the embedded client
+> supports form elicitation: put [askthru](https://github.com/srikrishnaL/kitforge/tree/main/packages/askthru)
+> (MIT) in front of it. It declares form and URL elicitation for the client, and relays each
+> question Google's server asks (in 2026-07-28 `input_required` results) to the user through the
+> model, then retries the call with the user's answer:
+>
+> ```json
+> "gmail": {
+>   "command": "uvx",
+>   "args": ["askthru", "proxy", "--", "npx", "-y", "mcp-remote", "https://gmailmcp.googleapis.com/mcp/v1"]
+> }
+> ```
+>
+> I haven't tested it against Google's servers themselves (only SDK servers on both protocol
+> versions), and the data-protection prompt then reaches the user through the model's reply
+> rather than a dedicated dialog, so whether that satisfies your policy is your call.

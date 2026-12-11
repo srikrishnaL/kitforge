@@ -701,5 +701,37 @@
       "https://github.com/bugsink/bugsink/issues/127"
     ],
     "reason": "2026-12-08: real but small request (bugsink#584, 6 upvotes), and the field is crowded: 12+ bugsink-mcp repos (best j-shelfwood/bugsink-mcp, 21 stars) and an upstream PR (bugsink#580) adding an MCP server with OAuth to Bugsink itself."
+  },
+  {
+    "id": "mcp-elicitation-bridge",
+    "title": "Let MCP servers ask questions in clients that drop or decline elicitation",
+    "kind": "python",
+    "problem": "Many MCP clients don't support elicitation, or advertise it and then auto-decline (Claude Desktop, Cowork, print mode, Codex, LibreChat), so servers that ask the user mid-call (confirmations, missing values, sign-in URLs) fail. A proxy could turn the question into a tool result the model shows the user, and send the answer back.",
+    "request_query": "elicitation in:title is:issue mcp",
+    "repo_query": "mcp elicitation proxy",
+    "status": "shipped",
+    "evidence": [
+      "https://github.com/anthropics/claude-ai-mcp/issues/153",
+      "https://github.com/LibreChat-AI/LibreChat/issues/11526",
+      "https://github.com/anthropics/claude-code/issues/105334",
+      "https://github.com/openai/codex/issues/13405",
+      "https://github.com/openclaw/openclaw/issues/205466"
+    ],
+    "reason": "2026-12-11: top score (84). Shipped as askthru 0.1.0 (packages/askthru): stdio proxy that claims elicitation for clients without it and relays questions through the model with an added askthru_answer tool; session-based elicitation/create and 2026-07-28 input_required. claude-ai-mcp#153 (54 upvotes, open), LibreChat#11526 (18), claude-code#105334 (17, declines while advertising), codex#13405 (9), ag-ui#231 (8); Gmail MCP reads fail on Codex/Antigravity for lack of form elicitation. Only tiny existing proxies (robertocirillo/mcp-elicitation-proxy 0 stars, asks for missing args, the opposite direction)."
+  },
+  {
+    "id": "mcp-shared-stdio",
+    "title": "Share one stdio MCP server process across many agent sessions",
+    "kind": "python",
+    "problem": "Each agent session spawns its own copy of every stdio MCP server (claude-code#99831: ~1 GB each). A multiplexer could run one upstream and rewrite request ids per client.",
+    "request_query": "share mcp server across sessions in:title is:issue",
+    "repo_query": "mcp stdio multiplexer",
+    "status": "idea",
+    "evidence": [
+      "https://github.com/anthropics/claude-code/issues/99831",
+      "https://github.com/nicobailon/pi-mcp-adapter/issues/76",
+      "https://github.com/jleechanorg/agent-orchestrator-ts/issues/707"
+    ],
+    "reason": "2026-12-11: added. Real cost but few upvotes so far (claude-code#99831, 3); thebtf/mcp-mux exists (2 stars). Session-scoped server state (cwd, roots, subscriptions) makes a safe generic mux hard."
   }
 ]

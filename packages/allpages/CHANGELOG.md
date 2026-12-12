@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 (2026-12-12)
+
+- `allpages http URL [--port N] [--host ADDR] [--timeout SECONDS]`: a local reverse proxy for
+  remote (Streamable HTTP) MCP servers, for clients and agent platforms that connect by URL
+  (Onyx, AutoGPT, RAGFlow, Langflow, ...). Follow-up page requests carry the client's own
+  headers (session id, credentials); the joined reply keeps the server's format, JSON or SSE.
+  Needs the new `http` extra (httpx, uvicorn).
+- `allpages.remote.AllPages`: the same as ASGI middleware for any Streamable HTTP server app,
+  with no dependencies.
+
 ## 0.1.0 (2026-12-08)
 
 First release.

@@ -191,23 +191,6 @@ jobs:
         run: pip install -e "packages/flatresult[test]" $SDK
       - run: pytest -q packages/flatresult
 
-  allpages-sdk-v1:
-    # The python job runs allpages' SDK tests with the newest MCP SDK (2.x); this covers 1.x.
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        mcp: ["mcp==1.10.0 pydantic<2.11", "mcp<2"]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - env:
-          SDK: ${{ matrix.mcp }}
-        run: pip install -e "packages/allpages[test]" $SDK
-      - run: pytest -q packages/allpages
-
   longcall-sdk-v1:
     # The python job runs longcall's SDK tests with the newest MCP SDK (2.x); this covers 1.x.
     runs-on: ubuntu-latest

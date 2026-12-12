@@ -4,15 +4,15 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcp-allpages"
-version = "0.1.0"
-description = "Fix MCP clients that ignore nextCursor (Codex and others see only the first page of tools/list): a stdio proxy that follows the pages and gives the client every tool, prompt and resource in one reply, plus a check that shows what a client misses"
+version = "0.2.0"
+description = "Fix MCP clients that ignore nextCursor (Codex and others see only the first page of tools/list): a stdio or local HTTP proxy that follows the pages and gives the client every tool, prompt and resource in one reply, plus a check that shows what a client misses"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.9"
 authors = [{ name = "Sri Krishna Lingamaneni" }]
 keywords = [
-  "mcp", "model context protocol", "mcp server", "mcp proxy", "mcp gateway", "pagination",
+  "mcp", "model context protocol", "mcp server", "mcp proxy", "mcp gateway", "streamable http", "remote mcp", "pagination",
   "nextCursor", "cursor", "tools/list", "missing tools", "tool discovery",
   "codex", "claude code", "claude desktop", "cursor ide", "kiro", "llm", "agents",
 ]
@@ -28,7 +28,8 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-test = ["pytest>=7", "mcp>=1.10; python_version >= '3.10'"]
+http = ["httpx>=0.24", "uvicorn>=0.20"]
+test = ["pytest>=7", "httpx>=0.24", "uvicorn>=0.20", "mcp>=1.10; python_version >= '3.10'"]
 
 [project.scripts]
 allpages = "allpages.cli:main"

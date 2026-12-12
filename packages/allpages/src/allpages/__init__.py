@@ -2,6 +2,6 @@
 
 from .pager import LISTS, Pager
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = ["LISTS", "Pager", "__version__"]

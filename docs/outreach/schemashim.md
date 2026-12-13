@@ -87,3 +87,57 @@ schemashim 0.3.0 is on PyPI)
 Checked and not drafted (2026-11-28): microsoft/powerplatform-build-tools#1483 also has
 property keys over 64 characters, which schemashim doesn't rename yet, so the proxy alone
 would not fix that session. decolua/9router#5761 asks for the feature inside the gateway.
+
+## Property names Claude rejects (added 2026-12-13, schemashim 0.4.0)
+
+Post only after schemashim 0.4.0 is on PyPI (`pip index versions schemashim`). Status on
+2026-12-13 (GitHub search): all six issues below are open; twilio-labs/mcp#42 has 8 reactions.
+GitHub search finds 73 issues with the error text "Property keys should match pattern".
+
+### twilio-labs/mcp#42 (Claude Code: `Property keys should match pattern`)
+
+https://github.com/twilio-labs/mcp/issues/42 (same cause: #49, #53, #55, #56, #58)
+
+> Until the generator sanitizes `StartTime<` / `DateCreated>` style names (#55), a workaround
+> that needs no change here: wrap the server in
+> [schemashim](https://github.com/srikrishnaL/kitforge/tree/main/packages/schemashim)'s proxy,
+> which renames the property names Claude rejects and maps the arguments back on each call:
+>
+> ```bash
+> claude mcp add twilio -- uvx schemashim proxy --fix-keys -- npx -y @twilio-alpha/mcp ACCOUNT_SID/API_KEY:API_SECRET
+> ```
+>
+> `StartTime<` reaches Claude as `StartTime_lt`, `StartTime>` as `StartTime_gt`, so the two
+> filters stay distinct. Disclosure: I wrote it.
+
+### etnperlong/firefly-iii-mcp#6 (v1.4.0: `accounts[]` keys rejected)
+
+https://github.com/etnperlong/firefly-iii-mcp/issues/6
+
+> Workaround while this is open: run the server behind
+> `uvx schemashim proxy --fix-keys -- npx -y @firefly-iii-mcp/local` (keep your env block).
+> It renames `accounts[]`, `budgets[]`... to `accounts`, `budgets` for the model and sends the
+> original names to the server on each call.
+> [schemashim](https://github.com/srikrishnaL/kitforge/tree/main/packages/schemashim), MIT,
+> no dependencies; I wrote it.
+
+### Vizioz/Teamwork-MCP#8 and JanGoebel/G-AI#4
+
+https://github.com/Vizioz/Teamwork-MCP/issues/8, https://github.com/JanGoebel/G-AI/issues/4
+
+> To see exactly which tool and property break the request:
+> `mcptest tools -- <server command> | schemashim check - --target anthropic`. Until the names
+> are fixed in the server, `schemashim proxy --fix-keys -- <server command>` renames them for
+> Claude and maps the arguments back.
+
+### NousResearch/hermes-agent#40232 (schema sanitizer should rename invalid property keys)
+
+https://github.com/NousResearch/hermes-agent/issues/40232
+
+> For reference, the mapping I settled on in
+> [schemashim](https://github.com/srikrishnaL/kitforge/tree/main/packages/schemashim)
+> (`fix_keys` / `KeyShim.restore`): drop leading and trailing invalid runs (`$filter` ->
+> `filter`, `accounts[]` -> `accounts`), keep a trailing comparison (`StartTime<` ->
+> `StartTime_lt`), add an 8-character hash only on a clash with a real key or past 64 chars,
+> and restore the arguments by walking the original schema (nested, `anyOf`, recursive
+> `$defs`). Happy to help port it if useful.

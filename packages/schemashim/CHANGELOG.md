@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 (2026-12-13)
+
+- `schemashim proxy --fix-keys`: renames tool property names the Anthropic API rejects
+  (anything outside `^[a-zA-Z0-9_.-]{1,64}$`, such as `accounts[]`, `StartTime<`, `$filter`,
+  `@odata.type`), which otherwise fail every Claude request with `Property keys should match
+  pattern` (twilio-labs/mcp#42, etnperlong/firefly-iii-mcp#6), and maps each `tools/call`'s
+  arguments back to the real names. Covers nested objects, array items, `anyOf` branches and
+  recursive `$defs`; `required` follows. New names are readable (`accounts`, `filter`,
+  `StartTime_lt`, `StartTime_gte`), stable, and never clash with a real property. Works alone or
+  with `--target` and `--max-name-length`.
+- `schemashim check` and `fix` take `--target anthropic`; `check` with the default `--target all`
+  now reports these property names too.
+- Library: `fix_keys(schema)` (`.schema`, `.renamed`, `.restore(args)`) and `check_keys(schema)`.
+
 ## 0.3.0 (2026-11-28)
 
 - `schemashim proxy --max-name-length N`: shortens tool names longer than N characters (12 to

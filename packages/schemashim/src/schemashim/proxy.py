@@ -4,7 +4,8 @@ The proxy starts the server, rewrites every tool's ``inputSchema`` in ``tools/li
 results into the subset the target provider accepts, and maps the arguments of each
 ``tools/call`` back to what the server expects. With ``max_name_length`` it also shortens
 tool names that are too long (or have characters the target rejects) and maps each call's
-name back. Everything else passes through unchanged.
+name back. With ``fix_keys`` it renames property names Anthropic rejects (``accounts[]``,
+``$filter``...) and maps the arguments back. Everything else passes through unchanged.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from typing import Any, BinaryIO, Dict, List, Optional, Tuple
 
 from ._relay import Relay
 from .core import Shim, adapt
+from .keys import KeyShim, fix_keys
 from .names import MAX_LEN, tool_name, unique_name
 
 
@@ -23,16 +25,18 @@ class SchemaProxy:
     """The message hooks, kept apart from the process handling so they are easy to test."""
 
     def __init__(self, target: Optional[str] = None, *, quiet: bool = False,
-                 max_name_length: Optional[int] = None) -> None:
-        if target is None and max_name_length is None:
-            raise ValueError("give a target, a max_name_length, or both")
+                 max_name_length: Optional[int] = None, fix_keys: bool = False) -> None:
+        if target is None and max_name_length is None and not fix_keys:
+            raise ValueError("give a target, a max_name_length, fix_keys, or a mix")
         if target is not None:
             adapt({"type": "object"}, target)  # raises ValueError for an unknown target
         tool_name("x", target, MAX_LEN if max_name_length is None else max_name_length)
         self.target = target
         self.quiet = quiet
         self.max_name_length = max_name_length
+        self.fix_keys = fix_keys
         self.shims: Dict[str, Shim] = {}
+        self.key_shims: Dict[str, KeyShim] = {}
         self.names: Dict[str, str] = {}  # name the client sees -> the server's name
         self._list_ids: Dict[str, bool] = {}  # pending tools/list id -> asked for page 1
         self._lock = threading.Lock()
@@ -84,8 +88,13 @@ class SchemaProxy:
                 params = dict(params, name=original)
                 msg = dict(msg, params=params)
             shim = self.shims.get(params.get("name"))
-            if shim is not None and isinstance(params.get("arguments"), dict):
-                restored = shim.restore(params["arguments"])
+            key_shim = self.key_shims.get(params.get("name"))
+            if isinstance(params.get("arguments"), dict) and (shim or key_shim):
+                restored = params["arguments"]
+                if shim is not None:  # undo the target's changes first, then the renames
+                    restored = shim.restore(restored)
+                if key_shim is not None:
+                    restored = key_shim.restore(restored)
                 # Compare as JSON: 5 == 5.0 in Python, but not to a strict server.
                 if not _same(restored, params["arguments"]):
                     return dict(msg, params=dict(params, arguments=restored)), []
@@ -121,24 +130,36 @@ class SchemaProxy:
                 changed += 1
                 self._log(f"{name}: renamed to {new_name}")
             schema = tool.get("inputSchema")
-            if self.target is None or schema is None:
-                tools.append(out)
-                continue
-            shim = adapt(schema, self.target)
-            self.shims[name] = shim
-            if shim.ok:
-                tools.append(out)
-                continue
-            if new_name == name:
+            self.shims.pop(name, None)
+            self.key_shims.pop(name, None)
+            touched = False
+            if self.fix_keys and isinstance(schema, dict):
+                key_shim = fix_keys(schema)
+                if not key_shim.ok:
+                    self.key_shims[name] = key_shim
+                    schema = key_shim.schema
+                    out = dict(out, inputSchema=schema)
+                    touched = True
+                    changed += len(key_shim.renamed)
+                    for path, new in key_shim.renamed:
+                        self._log(f"{name}: property {path} renamed to {new}")
+            if self.target is not None and schema is not None:
+                shim = adapt(schema, self.target)
+                self.shims[name] = shim
+                if not shim.ok:
+                    touched = True
+                    changed += len(shim.changes)
+                    out = dict(out, inputSchema=shim.schema)
+                    for change in shim.changes:
+                        self._log(f"{name}: {change}")
+            if touched and new_name == name:
                 fixed += 1
-            changed += len(shim.changes)
-            tools.append(dict(out, inputSchema=shim.schema))
-            for change in shim.changes:
-                self._log(f"{name}: {change}")
+            tools.append(out)
         if not fixed:
             return msg, []
         what = " and ".join(x for x in (
             self.target,
+            self.fix_keys and "Anthropic property names",
             self.max_name_length and f"names of up to {self.max_name_length} characters") if x)
         self._log(f"adapted {fixed} of {len(tools)} tools for {what} ({changed} changes)")
         return dict(msg, result=dict(result, tools=tools)), []
@@ -153,9 +174,10 @@ def _key(value: Any) -> str:
 
 
 def run(command: List[str], target: Optional[str] = None, *, quiet: bool = False,
-        max_name_length: Optional[int] = None,
+        max_name_length: Optional[int] = None, fix_keys: bool = False,
         stdin: Optional[BinaryIO] = None, stdout: Optional[BinaryIO] = None) -> int:
-    proxy = SchemaProxy(target, quiet=quiet, max_name_length=max_name_length)
+    proxy = SchemaProxy(target, quiet=quiet, max_name_length=max_name_length,
+                        fix_keys=fix_keys)
     relay = Relay(command, to_server=proxy.to_server, to_client=proxy.to_client,
                   stdin=stdin, stdout=stdout, name="schemashim proxy")
     return relay.run()

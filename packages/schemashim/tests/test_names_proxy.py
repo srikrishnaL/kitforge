@@ -114,7 +114,7 @@ def test_unknown_names_and_untouched_lists_pass_through():
 
 
 @pytest.mark.parametrize("argv, message", [
-    (["proxy", "--", "x"], "needs --target, --max-name-length, or both"),
+    (["proxy", "--", "x"], "needs --target, --max-name-length, --fix-keys, or a mix"),
     (["proxy", "--max-name-length", "8", "--", "x"], "must be from 12 to 64"),
     (["proxy", "--max-name-length", "65", "--", "x"], "must be from 12 to 64"),
 ])

@@ -1,14 +1,15 @@
 # schemashim
 
-Make MCP and agent tool schemas work on Gemini and OpenAI strict mode, then turn the model's
-arguments back into what the tool expects. Use it as a library, a CI check, or a proxy that
+Make MCP and agent tool schemas work on Gemini, OpenAI strict mode and Claude, then turn the
+model's arguments back into what the tool expects. Use it as a library, a CI check, or a proxy that
 fixes any MCP server without touching its code.
 
 Gemini and OpenAI's `strict: true` function calling accept only a subset of JSON Schema, so one
 ordinary tool (a pydantic `$ref`, `Optional[int]`, an array without `items`, an `enum` with `""`,
 an untyped field) makes **every** request fail with `400 INVALID_ARGUMENT` or `Invalid schema`.
 schemashim rewrites a schema into the subset each provider accepts, says what it changed, and
-undoes the changes on the arguments the model sends back.
+undoes the changes on the arguments the model sends back. Claude rejects property names like
+`accounts[]` or `StartTime<`, and schemashim renames those too.
 
 ```bash
 pip install schemashim
@@ -72,6 +73,54 @@ tool keeps the same short name every time the server starts. Names that already 
 alone. `--max-name-length` works with or without `--target`; with `--target`, names that
 provider rejects are fixed too. In the library, pass `max_name_length=` to `adapt_tools()` or
 `max_length=` to `tool_name()`.
+
+### Property names Claude rejects
+
+The Anthropic API (Claude Code, Claude Desktop, Claude on Bedrock and Vertex) rejects a tool
+whose property names don't match `^[a-zA-Z0-9_.-]{1,64}$`, and one such tool fails **every**
+request in the session:
+
+```
+API Error: 400 ... tools.53.custom.input_schema.properties: Property keys should match pattern '^[a-zA-Z0-9_.-]{1,64}$'
+```
+
+Servers generated from OpenAPI specs hit this all the time: `accounts[]`, `StartTime<`,
+`$filter`, `@odata.type`, `<from>`. `--fix-keys` renames them and maps the model's arguments
+back to the real names on every call:
+
+```bash
+claude mcp add twilio -- uvx schemashim proxy --fix-keys -- npx -y @twilio-alpha/mcp ACCOUNT_SID/API_KEY:API_SECRET
+```
+
+or in any client's JSON config:
+
+```json
+{
+  "mcpServers": {
+    "firefly": {
+      "command": "uvx",
+      "args": ["schemashim", "proxy", "--fix-keys", "--", "npx", "-y", "@firefly-iii-mcp/local"]
+    }
+  }
+}
+```
+
+Keep the `env` block your server already had. The new names stay readable: `accounts[]` becomes `accounts`, `$filter` becomes `filter`,
+`@odata.type` becomes `odata.type`, `StartTime<` and `StartTime>=` become `StartTime_lt` and
+`StartTime_gte`. A name that would clash with a real property, or one over 64 characters, gets
+a short hash, so two properties never merge. Nested objects, array items, `anyOf` branches and
+`$defs` (recursive ones too) are covered, and `required` follows the new names. Combine it with
+`--target` or `--max-name-length` when a client needs those as well.
+
+To find the bad names in CI, or to fix a saved tool list, use the `anthropic` target:
+
+```bash
+schemashim check tools.json --target anthropic
+schemashim fix tools.json --target anthropic > tools.fixed.json
+```
+
+In Python, `fix_keys(schema)` returns `.schema` with valid names, `.renamed` (original path,
+new name) and `.restore(args)`.
 
 ## Fix one schema
 
@@ -181,6 +230,8 @@ mcptest tools -- python my_server.py | schemashim check -
   validate which combination is valid.
 - Gemini's newer `parametersJsonSchema` field accepts more of JSON Schema. schemashim targets the
   classic `parameters` field that most clients and SDKs send, and its output is valid there too.
+- `--fix-keys` renames only property names; it does not change anything else about the schema,
+  since the Anthropic API accepts the rest of JSON Schema.
 - Only local `#/$defs/...` and `#/definitions/...` references are followed; remote ones become
   JSON-string fields.
 - Provider rules change. If a schema still gets rejected, open an issue with the error text.
@@ -197,6 +248,7 @@ writes its own partial sanitizer. A few of the reports:
 - [langchain-ai/langchain-google#535](https://github.com/langchain-ai/langchain-google/issues/535): "should be non-empty for OBJECT type"
 - [BerriAI/litellm#18442](https://github.com/BerriAI/litellm/issues/18442): "functionDeclaration parameters schema should be of type OBJECT"
 - [Kilo-Org/kilocode#15512](https://github.com/Kilo-Org/kilocode/issues/15512), [cline/cline#11162](https://github.com/cline/cline/issues/11162), [CherryHQ/cherry-studio#18890](https://github.com/CherryHQ/cherry-studio/issues/18890), [anomalyco/opencode#48073](https://github.com/anomalyco/opencode/issues/48073): empty enums, undefined required properties, arrays without items, nullable arrays
+- [twilio-labs/mcp#42](https://github.com/twilio-labs/mcp/issues/42), [twilio-labs/mcp#53](https://github.com/twilio-labs/mcp/issues/53), [etnperlong/firefly-iii-mcp#6](https://github.com/etnperlong/firefly-iii-mcp/issues/6), [Vizioz/Teamwork-MCP#8](https://github.com/Vizioz/Teamwork-MCP/issues/8), [JanGoebel/G-AI#4](https://github.com/JanGoebel/G-AI/issues/4), [NousResearch/hermes-agent#40232](https://github.com/NousResearch/hermes-agent/issues/40232): property names like `StartTime<` or `accounts[]` make Claude answer `Property keys should match pattern` on every request
 - [morluto/rea#12387](https://github.com/morluto/rea/issues/12387), [CherryHQ/cherry-studio#24524](https://github.com/CherryHQ/cherry-studio/issues/24524), [yetone/magpie#6827](https://github.com/yetone/magpie/issues/6827): a `\u` escape in one tool's `pattern` makes OpenAI-compatible APIs (OpenAI, DeepSeek) answer `is not a "regex"` on every request
 - [openclaw/openclaw#166877](https://github.com/openclaw/openclaw/issues/166877), [NousResearch/hermes-agent#104796](https://github.com/NousResearch/hermes-agent/issues/104796), [cloudflare/mcp-server-cloudflare#378](https://github.com/cloudflare/mcp-server-cloudflare/issues/378): one MCP tool breaks every strict-mode request
 

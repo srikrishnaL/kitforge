@@ -32,6 +32,14 @@ if "--long-names" in sys.argv:  # tool names like the ones in awslabs/mcp#2395
          "inputSchema": {"type": "object", "properties": {"days": {"type": "integer"}}}},
     ]
 
+if "--bad-keys" in sys.argv:  # property names like firefly-iii-mcp#6 and twilio-labs/mcp#53
+    TOOLS = TOOLS + [
+        {"name": "list_transactions", "description": "OpenAPI-generated",
+         "inputSchema": {"type": "object", "properties": {
+             "accounts[]": {"type": "array", "items": {"type": "integer"}},
+             "<from>": {"type": "string"}}, "required": ["<from>"]}},
+    ]
+
 for line in sys.stdin:
     msg = json.loads(line)
     if "id" not in msg:

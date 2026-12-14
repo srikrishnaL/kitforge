@@ -3,7 +3,7 @@
 from .bridge import ANSWER_TOOL, Bridge, client_modes
 from .forms import check, describe
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["ANSWER_TOOL", "Bridge", "check", "client_modes", "describe", "run", "__version__"]
 
 

@@ -73,4 +73,12 @@ if SDK2:
 
 
 if __name__ == "__main__":
-    srv.run()
+    import sys
+
+    if len(sys.argv) > 2 and sys.argv[1] == "--http":  # Streamable HTTP on 127.0.0.1:<port>
+        import uvicorn
+
+        app = srv.streamable_http_app()
+        uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[2]), log_level="warning")
+    else:
+        srv.run()

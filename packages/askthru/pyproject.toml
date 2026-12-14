@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "askthru"
-version = "0.1.0"
-description = "Fix MCP elicitation in clients that don't support it or decline it without asking (Claude Desktop, claude.ai, Codex, LibreChat, Cursor): a stdio proxy that passes the server's questions (confirmations, missing values, sign-in links) to the user through the model and sends the answers back, for session-based and 2026-07-28 (input_required) servers"
+version = "0.2.0"
+description = "Fix MCP elicitation in clients that don't support it or decline it without asking (Claude Desktop, claude.ai, Codex, LibreChat, Cursor): a proxy for any stdio or remote (Streamable HTTP) MCP server that passes the server's questions (confirmations, missing values, sign-in links) to the user through the model and sends the answers back, for session-based and 2026-07-28 (input_required) servers"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -14,7 +14,7 @@ authors = [{ name = "Sri Krishna Lingamaneni" }]
 keywords = [
   "mcp", "model context protocol", "mcp server", "mcp proxy", "elicitation", "elicitation/create",
   "elicitation not supported", "input_required", "human in the loop", "confirmation", "user input",
-  "url elicitation", "tool calling", "claude desktop", "claude code", "cursor", "codex", "librechat",
+  "url elicitation", "streamable http", "remote mcp", "tool calling", "claude desktop", "claude code", "cursor", "codex", "librechat",
   "llm", "agents",
 ]
 classifiers = [
@@ -29,7 +29,8 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-test = ["pytest>=7", "mcp>=1.10; python_version >= '3.10'"]
+http = ["httpx>=0.24", "uvicorn>=0.20"]
+test = ["pytest>=7", "httpx>=0.24", "uvicorn>=0.20", "mcp>=1.10; python_version >= '3.10'"]
 
 [project.scripts]
 askthru = "askthru.cli:main"

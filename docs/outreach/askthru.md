@@ -67,3 +67,48 @@ https://github.com/openclaw/openclaw/issues/205466
 > I haven't tested it against Google's servers themselves (only SDK servers on both protocol
 > versions), and the data-protection prompt then reaches the user through the model's reply
 > rather than a dedicated dialog, so whether that satisfies your policy is your call.
+
+## Added 2026-12-14 (askthru 0.2.0: `askthru http` for remote servers)
+
+Post only after askthru 0.2.0 is on PyPI (https://pypi.org/project/askthru/0.2.0/). Status on
+2026-12-14: claude-code#116464 open (0 comments), antigravity-cli#2191 open (2 comments).
+anthropics/claude-code#98256 was closed as fixed on 2026-12-09, so nothing goes there.
+
+### anthropics/claude-code#116464 (form elicitation from an HTTP server answered cancel)
+
+https://github.com/anthropics/claude-code/issues/116464
+
+> Until this is fixed, a workaround that needs no change to the server: I wrote
+> [askthru](https://github.com/srikrishnaL/kitforge/tree/main/packages/askthru) (MIT), a proxy
+> that relays the server's question through the model instead of a dialog. For an HTTP server:
+>
+> ```bash
+> pip install "askthru[http]"
+> askthru http http://127.0.0.1:<port>/mcp --port 8080 --always
+> ```
+>
+> and point `.mcp.json` at `http://127.0.0.1:8080/mcp`. With `--always`, Claude Code's own
+> elicitation handling is bypassed: the question (with its fields) comes back as the tool's
+> result, Claude asks you in the chat, and sends your answer with an added `askthru_answer`
+> tool. The answer is checked against the form before it reaches the server. Caveat for a
+> typed hard-delete confirmation like yours: the model relays it, so in principle it could
+> answer itself; a real dialog is still the right fix.
+
+### google-antigravity/antigravity-cli#2191 (1.5.23 cancels form elicitation at once)
+
+https://github.com/google-antigravity/antigravity-cli/issues/2191
+
+> A stopgap while 1.5.23 cancels these: put
+> [askthru](https://github.com/srikrishnaL/kitforge/tree/main/packages/askthru) (MIT) between
+> `agy` and the Streamable HTTP server:
+>
+> ```bash
+> pip install "askthru[http]"
+> askthru http https://your-server.example/mcp --port 8080 --always
+> ```
+>
+> and set `serverUrl` to `http://127.0.0.1:8080/mcp`. The proxy answers `elicitation/create`
+> itself: the question comes back to the agent as the tool's result, the agent asks you, and
+> your answer goes to the server through an added `askthru_answer` tool, so the form never
+> depends on `agy`'s handler. It relays through the model rather than showing a modal, so
+> treat it as a workaround for lab use, not a replacement for the fix.

@@ -16,6 +16,15 @@ def test_readme_mentions_every_proxy_option():
         assert f"`{flag}" in README
 
 
+def test_readme_mentions_every_http_option():
+    res = subprocess.run([sys.executable, "-m", "askthru", "http", "--help"],
+                         capture_output=True, text=True)
+    for flag in ("--host", "--port", "--always", "--expire"):
+        assert flag in res.stdout
+        assert f"`{flag}" in README
+    assert "askthru http https://mcp.example.com/mcp" in README
+
+
 def test_readme_question_text_matches_the_proxy():
     from askthru import Bridge
 

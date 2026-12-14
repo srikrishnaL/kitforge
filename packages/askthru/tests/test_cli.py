@@ -24,6 +24,13 @@ def test_bad_options_are_refused():
     assert run("proxy", "--answer-tool", " ", "--", "x").returncode == 2
 
 
+def test_http_wants_a_url_and_no_command():
+    res = run("http", "https://mcp.example.com/mcp", "--", "npx", "x")
+    assert res.returncode == 2 and "not a command after --" in res.stderr
+    res = run("http", "mcp.example.com")
+    assert res.returncode == 2 and "not an http(s) URL" in res.stderr
+
+
 def test_version():
     from askthru import __version__
 

@@ -6,7 +6,8 @@ questions, or say they can and then decline every one without asking (Claude Des
 tab, claude.ai, Codex, LibreChat and more), so the tool fails or acts on a refusal the user
 never gave.
 
-askthru is a proxy that sits in front of any stdio MCP server and passes those questions to the
+askthru is a proxy that sits in front of any MCP server, local (stdio) or remote (Streamable
+HTTP), and passes those questions to the
 user through the model: the question comes back as the tool's result, the model asks the user,
 and sends the answer with an `askthru_answer` tool that the proxy adds. The answer is checked
 against the server's form, handed to the server, and the tool's own result comes back. No
@@ -34,8 +35,34 @@ Put `askthru proxy --` in front of the server command in your client's config:
 
 Or with `uvx`, nothing to install first: `"command": "uvx", "args": ["askthru", "proxy", "--", ...]`.
 
-For a remote server, wrap a stdio bridge such as `mcp-remote`:
-`"args": ["proxy", "--", "npx", "-y", "mcp-remote", "https://mcp.example.com/mcp"]`.
+## Remote servers
+
+For a server you reach by URL, run `askthru http` with the server's URL and point the client at
+the local address it prints:
+
+```bash
+pip install "askthru[http]"
+askthru http https://mcp.example.com/mcp --port 8080 --always
+# askthru: forwarding to https://mcp.example.com/mcp; point your client at http://127.0.0.1:8080/mcp
+```
+
+```json
+{
+  "mcpServers": {
+    "billing": { "type": "http", "url": "http://127.0.0.1:8080/mcp" }
+  }
+}
+```
+
+Use `--always` when the client says it supports elicitation and then answers `cancel` without
+showing anything (Claude Code with HTTP servers,
+[anthropics/claude-code#116464](https://github.com/anthropics/claude-code/issues/116464);
+Antigravity CLI 1.5.23,
+[google-antigravity/antigravity-cli#2191](https://github.com/google-antigravity/antigravity-cli/issues/2191)).
+Headers such as `Authorization` pass through, so tokens and OAuth sign-in work as before. All
+the options of `proxy` work here too, plus `--host` (default `127.0.0.1`) and `--port`
+(default 8080). From Python, `askthru.remote.AskThru(url, always=True)` is the same thing as an
+ASGI app.
 
 What the model sees when `signup` asks for an email and a plan:
 
@@ -93,7 +120,7 @@ askthru: signup: question q-3f9a1c answered (accept)
 
 ## Options
 
-`askthru proxy [options] -- <server command>`
+`askthru proxy [options] -- <server command>` or `askthru http URL [--host H] [--port P] [options]`
 
 | Option | Default | What it does |
 | --- | --- | --- |
@@ -126,7 +153,10 @@ From Python, `askthru.Bridge` holds the same logic as two message hooks (`to_ser
   unchanged; only the client can answer those.
 * Tools with an `outputSchema` get the question as an error result (with the same text), since
   a result without `structuredContent` would fail the client's check.
-* stdio servers only. Remote servers work through a stdio bridge such as `mcp-remote`.
+* `askthru http` speaks Streamable HTTP, not the older HTTP+SSE transport (put `askthru proxy`
+  in front of `mcp-remote` for those). A question a server sends on its standalone GET stream
+  instead of the tool call's own stream reaches the client unchanged; MCP SDKs send them on
+  the call's stream.
 
 ## Why this exists
 
@@ -135,7 +165,9 @@ it break in them:
 
 * [anthropics/claude-ai-mcp#153](https://github.com/anthropics/claude-ai-mcp/issues/153): elicitation support in claude.ai, Claude Desktop and Cowork (54 upvotes).
 * [anthropics/claude-code#105334](https://github.com/anthropics/claude-code/issues/105334): the desktop app's Code tab declines elicitation requests without showing them, while advertising support.
-* [anthropics/claude-code#98256](https://github.com/anthropics/claude-code/issues/98256): capability declared but requests auto-declined in VS Code sessions (31 upvotes).
+* [anthropics/claude-code#116464](https://github.com/anthropics/claude-code/issues/116464): form questions from an HTTP server are never shown in the terminal and answered `cancel`.
+* [google-antigravity/antigravity-cli#2191](https://github.com/google-antigravity/antigravity-cli/issues/2191): since 1.5.23, form questions from Streamable HTTP servers are cancelled about 100 ms after they are sent.
+* [anthropics/claude-code#98256](https://github.com/anthropics/claude-code/issues/98256): capability declared but requests auto-declined in VS Code sessions (31 upvotes; closed as fixed on 2026-12-09).
 * [LibreChat-AI/LibreChat#11526](https://github.com/LibreChat-AI/LibreChat/issues/11526) and [openai/codex#13405](https://github.com/openai/codex/issues/13405): requests for elicitation support.
 * [openclaw/openclaw#205466](https://github.com/openclaw/openclaw/issues/205466): Google Workspace MCP servers strip Gmail content or refuse writes for clients without form elicitation.
 

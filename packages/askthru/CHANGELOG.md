@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 (2026-12-14)
+
+- `askthru http URL [--host H] [--port P] [same options as proxy]`: a local reverse proxy for
+  remote (Streamable HTTP) MCP servers, so servers that ask over HTTP work in clients that
+  can't show their questions, or that advertise elicitation and cancel without asking
+  (`--always`). Each `Mcp-Session-Id` gets its own bridge; 2026-07-28 requests share one.
+  Questions on the server's SSE stream end the client's tool call early; the user's answer
+  goes back as a POST with the client's own headers, and the tool's result comes back from
+  `askthru_answer`. GET streams, DELETE and other paths are forwarded untouched.
+- Messages the proxy sends upstream itself carry matching `Mcp-Method`/`Mcp-Name` headers
+  (2026-07-28 servers reject a retry of `transfer` sent with `Mcp-Name: askthru_answer`).
+- New `http` extra (httpx, uvicorn); `askthru.remote.AskThru` is the ASGI app.
+
 ## 0.1.0 (2026-12-11)
 
 First release.

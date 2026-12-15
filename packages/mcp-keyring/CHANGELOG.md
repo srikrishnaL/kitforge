@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.1.0 (2026-12-15)
+
+First release.
+
+- `mcp-keyring run [--env-file FILE] [--override] [--no-expand] [--no-exec] [--quiet] -- CMD ARGS`:
+  starts an MCP server (or any command) with `keyring:NAME` env values, `${keyring:NAME}`
+  inside values and arguments, and `${VAR}` / `${VAR:-default}` resolved; secrets come from the
+  OS keyring through `keyring`. Missing entries stop the launch with the `set` command to run.
+- `mcp-keyring set | get | delete NAME`, `--service` / `$MCP_KEYRING_SERVICE`.
+- `mcp-keyring scan [PATH...] [--json]`: plaintext keys (by name and by token shape) in env
+  blocks, arguments, remote headers and URLs of Claude Desktop, Claude Code, Cursor, VS Code,
+  Windsurf, Gemini CLI, Kiro, opencode, Zed and Codex configs.
+- `mcp-keyring migrate PATH [--server NAME] [--dry-run] [--launcher CMD]`: moves them into the
+  keyring, checks the read-back, rewrites the JSON config to start servers through
+  `mcp-keyring run` and keeps a `.bak` copy.

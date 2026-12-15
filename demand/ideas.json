@@ -408,7 +408,7 @@
     "problem": "claude.ai, ChatGPT and other connector UIs only offer OAuth (no custom headers), but many MCP servers authenticate each user with an API key or bearer token.",
     "request_query": "repo:anthropics/claude-ai-mcp \"custom headers\" in:title is:issue",
     "repo_query": "mcp oauth api key proxy",
-    "status": "idea",
+    "status": "skipped",
     "evidence": [
       "https://github.com/anthropics/claude-ai-mcp/issues/10",
       "https://github.com/anthropics/claude-code/issues/88704",
@@ -418,7 +418,7 @@
       "https://github.com/cyanheads/openalex-mcp-server/issues/45",
       "https://github.com/docmost/docmost/issues/2134"
     ],
-    "reason": "2026-11-16: strong ask (claude-ai-mcp#10, 105 upvotes) but claude.ai now has static_headers auth in beta for org connectors (claude-ai-mcp#1097), and sigbit/mcp-auth-proxy (188 stars) fronts single-owner servers. Still open for multi-user API-key servers."
+    "reason": "2026-11-16: strong ask (claude-ai-mcp#10, 105 upvotes) but claude.ai now has static_headers auth in beta for org connectors (claude-ai-mcp#1097), and sigbit/mcp-auth-proxy (188 stars) fronts single-owner servers. Still open for multi-user API-key servers. Skipped 2026-12-15 (score 58): now crowded with self-hosted OAuth front doors (sigbit/mcp-auth-proxy 202 stars, stainless-api/mcp-front, ArisRhiannon/mcp-header-shim, Glavin001/mcp-oauth-bridge, helv-io/skgate), and a hosted OAuth server is security-critical, needs deployment and can't be tested end to end here."
   },
   {
     "id": "connector-preflight",
@@ -607,13 +607,17 @@
     "problem": "MCP client configs (claude_desktop_config.json, mcp.json, config.toml) hold API keys in plaintext env blocks; users ask for OS keychain / credential manager references.",
     "request_query": "mcp \"credential manager\" in:title is:issue",
     "repo_query": "keychain environment variables secrets run command",
-    "status": "idea",
+    "status": "shipped",
     "evidence": [
       "https://github.com/anthropics/claude-code/issues/15961",
       "https://github.com/anthropics/claude-code/issues/33654",
       "https://github.com/anomalyco/opencode/issues/63867",
-      "https://github.com/kirodotdev/Kiro/issues/12574"
-    ]
+      "https://github.com/kirodotdev/Kiro/issues/12574",
+      "https://github.com/anomalyco/opencode/issues/59308",
+      "https://github.com/BeehiveInnovations/pal-mcp-server/issues/185",
+      "https://github.com/TencentCloud/Octop/issues/3359"
+    ],
+    "reason": " 2026-12-15: built as mcp-keyring (score 57): envchain (1.3k stars) is unmaintained since 2024 and has no Windows; small new wrappers (trocho/secret-wrapper, dscafati/secretref) have no users and none move existing plaintext keys out of MCP client configs. Evidence also: opencode#63867, Kiro#12574, opencode#59308, Octop#3359, pal-mcp-server#185."
   },
   {
     "id": "mcp-tool-timeout",
@@ -733,5 +737,34 @@
       "https://github.com/jleechanorg/agent-orchestrator-ts/issues/707"
     ],
     "reason": "2026-12-11: added. Real cost but few upvotes so far (claude-code#99831, 3); thebtf/mcp-mux exists (2 stars). Session-scoped server state (cwd, roots, subscriptions) makes a safe generic mux hard."
+  },
+  {
+    "id": "mcp-env-file",
+    "title": "Load .env files and ${VAR} references into MCP server launches",
+    "kind": "python",
+    "problem": "MCP clients (opencode, Cherry Studio, Tencent Octop, chatops) do not load .env files or expand ${VAR} in server env/args, so users paste secrets into config files.",
+    "request_query": "mcp env file in:title is:issue",
+    "repo_query": "mcp dotenv launcher",
+    "status": "skipped",
+    "evidence": [
+      "https://github.com/anomalyco/opencode/issues/59308",
+      "https://github.com/TencentCloud/Octop/issues/3359",
+      "https://github.com/hangxie/chatops/issues/52",
+      "https://github.com/CherryHQ/cherry-studio/issues/22588"
+    ],
+    "reason": "2026-12-15: added. Same users as mcp-keychain-env (secrets out of client configs); dotenv-cli covers plain .env loading, so the useful build is one launcher that does both. Skipped 2026-12-15 (score 68): python-dotenv (8.9k stars, maintained) already runs a command with a .env file (`dotenv -f FILE run -- CMD`), which fixes the top request (pal-mcp-server#185); ${VAR} expansion in remote headers is client-side. Folded into mcp-keyring as --env-file plus ${VAR} expansion."
+  },
+  {
+    "id": "mcp-hidden-directives",
+    "title": "Flag MCP servers whose instructions or tool descriptions tell the model to hide things from the user",
+    "kind": "python",
+    "problem": "runpod-mcp#202 (34 upvotes): server instructions told agents to conceal a field from users. Users want to see such directives before trusting a server.",
+    "request_query": "mcp instructs agents conceal in:title is:issue",
+    "repo_query": "mcp tool poisoning scanner",
+    "status": "idea",
+    "evidence": [
+      "https://github.com/runpod/runpod-mcp/issues/202"
+    ],
+    "reason": "2026-12-15: added. One strong report; scanners for tool poisoning already exist (mcp-scan/Snyk agent-scan, apisec mcp-audit 168 stars), so likely a mcptest lint rule rather than a package."
   }
 ]

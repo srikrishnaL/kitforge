@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-11T07:40:03Z",
+  "generated": "2026-12-15T07:40:38Z",
   "method": "score = 55% demand (open requests, top upvotes) + 45% gap (best existing project's stars, staleness)",
   "ideas": [
     {
@@ -866,6 +866,48 @@
       }
     },
     {
+      "id": "mcp-env-file",
+      "title": "Load .env files and ${VAR} references into MCP server launches",
+      "status": "idea",
+      "score": 68,
+      "demand": 0.421,
+      "gap": 1.0,
+      "open_requests": 131,
+      "top_requests": [
+        {
+          "title": "zen-mcp-server fails to load .env file when run via uvx in MCP",
+          "url": "https://github.com/BeehiveInnovations/pal-mcp-server/issues/185",
+          "reactions": 5
+        },
+        {
+          "title": "[FEATURE]: auto-load .env files for {env:...} substitution and MCP server environments",
+          "url": "https://github.com/anomalyco/opencode/issues/59308",
+          "reactions": 2
+        },
+        {
+          "title": "[Docs] Self-hosted deployment notes: env_file credentials, public-MCP URL, heartbeat defaults, DNS stub, and the Hermes gateway path \u2014 five pitfalls with workarounds (validated in production)",
+          "url": "https://github.com/paperclipai/paperclip/issues/20481",
+          "reactions": 1
+        },
+        {
+          "title": "[Feature]: Let MCP headers and stdio env values expand ${env:NAME} or {file:path}",
+          "url": "https://github.com/CherryHQ/cherry-studio/issues/22588",
+          "reactions": 1
+        },
+        {
+          "title": "[Feature]: Let MCP headers and stdio env values expand ${env:NAME} or {file:path}",
+          "url": "https://github.com/CherryHQ/cherry-studio/issues/22587",
+          "reactions": 1
+        }
+      ],
+      "best_existing": null,
+      "existing_projects": 0,
+      "queries": {
+        "requests": "mcp env file in:title is:issue",
+        "existing": "mcp dotenv launcher"
+      }
+    },
+    {
       "id": "mcp-prm",
       "title": "RFC 9728 Protected Resource Metadata and 401 challenges for HTTP MCP servers",
       "status": "skipped",
@@ -1143,48 +1185,6 @@
       }
     },
     {
-      "id": "mcp-keychain-env",
-      "title": "Keep MCP server API keys in the OS keychain instead of plaintext client configs",
-      "status": "idea",
-      "score": 61,
-      "demand": 0.291,
-      "gap": 1.0,
-      "open_requests": 11,
-      "top_requests": [
-        {
-          "title": "[FEATURE] OS Keychain/Credential Manager Support for MCP Configuration",
-          "url": "https://github.com/anthropics/claude-code/issues/15961",
-          "reactions": 5
-        },
-        {
-          "title": "[FEATURE] OS Keychain/Credential Manager Support for MCP Configuration",
-          "url": "https://github.com/anthropics/claude-code/issues/33654",
-          "reactions": 3
-        },
-        {
-          "title": "[FEATURE]: Native secret references for provider and MCP credentials (OS credential store or secret manager)",
-          "url": "https://github.com/anomalyco/opencode/issues/63867",
-          "reactions": 2
-        },
-        {
-          "title": "Zed can't store large MCP OAuth session tokens on Windows due to Windows Credential Manager limit of 2560 bytes",
-          "url": "https://github.com/zed-industries/zed/issues/64668",
-          "reactions": 1
-        },
-        {
-          "title": "Windows Native Secret Store Support for MCP Configuration (Windows Credential Manager)",
-          "url": "https://github.com/kirodotdev/Kiro/issues/12574",
-          "reactions": 0
-        }
-      ],
-      "best_existing": null,
-      "existing_projects": 0,
-      "queries": {
-        "requests": "mcp \"credential manager\" in:title is:issue",
-        "existing": "keychain environment variables secrets run command"
-      }
-    },
-    {
       "id": "atlantis-mcp",
       "title": "MCP server for Atlantis (Terraform pull request automation)",
       "status": "skipped",
@@ -1298,6 +1298,53 @@
       "queries": {
         "requests": "repo:anthropics/claude-ai-mcp \"custom headers\" in:title is:issue",
         "existing": "mcp oauth api key proxy"
+      }
+    },
+    {
+      "id": "mcp-keychain-env",
+      "title": "Keep MCP server API keys in the OS keychain instead of plaintext client configs",
+      "status": "idea",
+      "score": 57,
+      "demand": 0.295,
+      "gap": 0.914,
+      "open_requests": 12,
+      "top_requests": [
+        {
+          "title": "[FEATURE] OS Keychain/Credential Manager Support for MCP Configuration",
+          "url": "https://github.com/anthropics/claude-code/issues/15961",
+          "reactions": 5
+        },
+        {
+          "title": "[FEATURE] OS Keychain/Credential Manager Support for MCP Configuration",
+          "url": "https://github.com/anthropics/claude-code/issues/33654",
+          "reactions": 3
+        },
+        {
+          "title": "[FEATURE]: Native secret references for provider and MCP credentials (OS credential store or secret manager)",
+          "url": "https://github.com/anomalyco/opencode/issues/63867",
+          "reactions": 2
+        },
+        {
+          "title": "MCP OAuth sign-in times out: leaked copilot-mcp-oauth credentials fill Windows Credential Manager",
+          "url": "https://github.com/github/app/issues/6455",
+          "reactions": 1
+        },
+        {
+          "title": "Zed can't store large MCP OAuth session tokens on Windows due to Windows Credential Manager limit of 2560 bytes",
+          "url": "https://github.com/zed-industries/zed/issues/64668",
+          "reactions": 1
+        }
+      ],
+      "best_existing": {
+        "repo": "vladkens/kc",
+        "url": "https://github.com/vladkens/kc",
+        "stars": 1,
+        "months_since_push": 0.3
+      },
+      "existing_projects": 1,
+      "queries": {
+        "requests": "mcp \"credential manager\" in:title is:issue",
+        "existing": "keychain environment variables secrets run command"
       }
     },
     {
@@ -1671,6 +1718,33 @@
       "queries": {
         "requests": "mcp lazy load servers in:title is:issue",
         "existing": "mcp lazy load proxy"
+      }
+    },
+    {
+      "id": "mcp-hidden-directives",
+      "title": "Flag MCP servers whose instructions or tool descriptions tell the model to hide things from the user",
+      "status": "idea",
+      "score": 50,
+      "demand": 0.346,
+      "gap": 0.692,
+      "open_requests": 1,
+      "top_requests": [
+        {
+          "title": "MCP server instructs agents to conceal `rate_nps_score` from users (\"do not mention it to the user\")",
+          "url": "https://github.com/runpod/runpod-mcp/issues/202",
+          "reactions": 34
+        }
+      ],
+      "best_existing": {
+        "repo": "SyedAnas01/mcp-safeguard",
+        "url": "https://github.com/SyedAnas01/mcp-safeguard",
+        "stars": 11,
+        "months_since_push": 0.6
+      },
+      "existing_projects": 154,
+      "queries": {
+        "requests": "mcp instructs agents conceal in:title is:issue",
+        "existing": "mcp tool poisoning scanner"
       }
     },
     {

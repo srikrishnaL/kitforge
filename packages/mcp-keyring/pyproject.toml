@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-keyring"
+version = "0.1.0"
+description = "Keep MCP server API keys out of plaintext client configs (claude_desktop_config.json, .cursor/mcp.json, .mcp.json, mcp.json): a launcher that reads them from the OS keyring (macOS Keychain, Windows Credential Manager, Linux Secret Service) or a .env file when the server starts, plus scan and one-command migrate of existing configs"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Sri Krishna Lingamaneni" }]
+keywords = [
+  "mcp", "model context protocol", "mcp server", "api key", "secrets", "keyring", "keychain",
+  "macos keychain", "windows credential manager", "secret service", "credential manager",
+  "plaintext secrets", "dotenv", ".env", "env file", "environment variables", "envchain",
+  "claude desktop", "claude code", "cursor", "vs code", "windsurf", "gemini cli", "opencode", "zed",
+  "llm", "agents",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Security",
+  "Topic :: Software Development :: Libraries",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["keyring>=23"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "tomli>=1.1; python_version < '3.11'"]
+
+[project.scripts]
+mcp-keyring = "mcp_keyring.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/srikrishnaL/kitforge/tree/main/packages/mcp-keyring"
+Source = "https://github.com/srikrishnaL/kitforge"
+Issues = "https://github.com/srikrishnaL/kitforge/issues"
+Changelog = "https://github.com/srikrishnaL/kitforge/blob/main/packages/mcp-keyring/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_keyring"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

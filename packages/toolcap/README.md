@@ -63,6 +63,35 @@ instead. `outputSchema` is removed from the tool list, because a page can't matc
 and other non-text content stay on the first page. No `uv`? `pip install toolcap` and use
 `"command": "toolcap"`.
 
+## Remote (Streamable HTTP) servers
+
+For a server you reach by URL (a hosted MCP server, Storybook's `/mcp`, a company gateway),
+run `toolcap http` and point your client at the local URL instead:
+
+```bash
+pip install "toolcap[http]"
+toolcap http http://localhost:6006/mcp --port 8080 --max-tokens 20000
+# toolcap: forwarding to http://localhost:6006/mcp, ...; point your client at http://127.0.0.1:8080/mcp
+claude mcp add --transport http storybook http://127.0.0.1:8080/mcp
+```
+
+It does the same as `toolcap proxy`: tools get the optional `cursor` parameter, long results
+come back in pages, and later pages are served from memory. Headers go through unchanged, so
+the client's own sign-in (`Authorization`, OAuth) still reaches the server. SSE streams are
+passed on event by event, so progress notifications are not held back. Each MCP session (or,
+without one, each `Authorization` value) has its own memory of results, so one client's pages
+are never served to another. `--max-tokens`, `--trim`, `--tool` and `--cursor-param` work as
+above; `--timeout SECONDS` gives up on a slow upstream, `--log FILE` writes reports to a file,
+and `--host` sets the address to listen on (default `127.0.0.1`).
+
+If you run the server yourself in Python, wrap its ASGI app instead, with no extra packages:
+
+```python
+from toolcap.remote import ToolCap
+
+app = ToolCap(mcp.streamable_http_app(), max_tokens=20_000, tools={"export": None})
+```
+
 ## In your own server
 
 ```python

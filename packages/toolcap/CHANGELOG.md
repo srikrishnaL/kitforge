@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 (2026-12-16)
+
+- `toolcap http URL`: a local HTTP proxy in front of a remote (Streamable HTTP) MCP server,
+  for servers you reach by URL, such as Storybook's `/mcp` or a hosted server. Same paging,
+  `--max-tokens`, `--trim`, `--tool` and `--cursor-param` as `toolcap proxy`, plus `--port`,
+  `--host`, `--timeout` and `--log`. JSON and SSE replies both work; SSE events are passed on
+  as they arrive. Needs the new `http` extra (`pip install "toolcap[http]"`).
+- `toolcap.remote.ToolCap`: the same as ASGI middleware around your own server's app, with
+  no dependencies. Each MCP session keeps its own memory of results.
+- Later pages served from memory, and cursor errors, now carry `resultType: "complete"` when
+  the client speaks MCP 2026-07-28 or later, which those clients require on every result.
+
 ## 0.3.0 (2026-11-21)
 
 - `toolcap proxy --tool NAME=TOKENS`: a budget for one tool that overrides `--max-tokens`, used

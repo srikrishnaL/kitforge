@@ -186,3 +186,19 @@ def test_bad_tool_spec(spec, capsys):
         main(["proxy", "--tool", spec, "--", "true"])
     err = capsys.readouterr().err
     assert "--tool" in err or "max_tokens must be at least" in err
+
+
+def test_later_pages_from_memory_name_their_result_type_on_new_protocol(session):
+    meta = {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}}
+    session.send("tools/list", meta)
+    first = session.send("tools/call", {"name": "rows", "arguments": {"n": 100}, **meta})
+    cursor = json.loads(text(first))["page"]["next_cursor"]
+    second = session.send("tools/call", {"name": "rows", "arguments": {"n": 100, "cursor": cursor},
+                                         **meta})
+    assert second["resultType"] == "complete"
+    bad = session.send("tools/call", {"name": "rows", "arguments": {"n": 100, "cursor": "x"},
+                                      **meta})
+    assert bad["isError"] is True and bad["resultType"] == "complete"
+    old = session.call("rows", n=100, cursor=cursor)  # older clients get no resultType
+    assert "resultType" not in old
+    session.close()

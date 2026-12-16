@@ -14,7 +14,7 @@ import json
 import sys
 import threading
 from collections import OrderedDict
-from typing import Any, BinaryIO, Dict, List, Optional, Tuple
+from typing import Any, BinaryIO, Dict, List, Optional, TextIO, Tuple
 
 from ._relay import Relay
 from .core import Cap, _fingerprint, decode_cursor, jsonable
@@ -23,12 +23,20 @@ from .errors import CursorError
 #: How many full results the proxy keeps for paging.
 CACHE_SIZE = 16
 
+#: What to do with a reply: ("list",) or ("call", tool, cursor; None to trim, "" first page).
+Pending = Tuple[Any, ...]
+
+#: The first protocol revision where every result needs a ``resultType``.
+STATELESS_REVISION = "2026-07-28"
+
 
 class CapProxy:
     """The message hooks, kept apart from the process handling so they are easy to test."""
 
     def __init__(self, cap: Optional[Cap] = None, *, trim: bool = False, quiet: bool = False,
-                 tools: Optional[Dict[str, Optional[Cap]]] = None) -> None:
+                 tools: Optional[Dict[str, Optional[Cap]]] = None,
+                 log: Optional[TextIO] = None) -> None:
+        self.log = log
         self.cap = cap or Cap()
         # Per-tool settings: a Cap with its own budget, or None to leave the tool alone.
         self.tools: Dict[str, Optional[Cap]] = dict(tools or {})
@@ -36,41 +44,50 @@ class CapProxy:
         self.quiet = quiet
         self.param = self.cap.cursor_param
         self.paged: set = set()  # tools we added the cursor parameter to
-        self._list_ids: set = set()
-        self._calls: Dict[str, Tuple[str, Optional[str]]] = {}  # id -> (tool, cursor or None to trim)
+        self._pending: Dict[str, Pending] = {}  # request id -> what to do with its reply
         self._cache: "OrderedDict[str, Any]" = OrderedDict()
         self._lock = threading.Lock()
 
     # ------------------------------------------------------------ client -> server
 
     def to_server(self, msg: dict) -> Tuple[Optional[dict], List[dict]]:
+        out, replies, pending = self.prepare(msg)
+        if pending is not None:
+            with self._lock:
+                self._pending[_key(msg["id"])] = pending
+        return out, replies
+
+    def prepare(self, msg: dict) -> Tuple[Optional[dict], List[dict], Optional[Pending]]:
+        """Look at a client request: ``(request to send on, replies to send back, pending)``.
+
+        ``pending`` says what :meth:`finish` must do with the server's reply to this request
+        (``None``: nothing). The stdio proxy keeps it by request id; the HTTP middleware keeps
+        it with the HTTP request, so ids from different clients can't mix.
+        """
         method = msg.get("method")
         if "id" not in msg:
-            return msg, []
+            return msg, [], None
         if method == "tools/list":
-            with self._lock:
-                self._list_ids.add(_key(msg["id"]))
-            return msg, []
+            return msg, [], ("list",)
         if method != "tools/call" or not isinstance(msg.get("params"), dict):
-            return msg, []
+            return msg, [], None
         params = msg["params"]
         name = params.get("name")
         if not isinstance(name, str) or self._off(name):
-            return msg, []
+            return msg, [], None
         cap = self._cap(name)
         if name not in self.paged:
-            with self._lock:
-                self._calls[_key(msg["id"])] = (name, None)
-            return msg, []
+            return msg, [], ("call", name, None)
         args = params.get("arguments")
         args = dict(args) if isinstance(args, dict) else {}
         cursor = args.pop(self.param, "")
         cursor = cursor if isinstance(cursor, str) else ""
         if cursor:
+            stateless = _stateless_era(params)
             try:
                 _, fp = decode_cursor(cursor)
             except CursorError as exc:
-                return None, [_result(msg["id"], str(exc), error=True)]
+                return None, [_result(msg["id"], str(exc), error=True, stateless=stateless)], None
             with self._lock:
                 data = self._cache.get(fp)
                 if data is not None:
@@ -79,29 +96,30 @@ class CapProxy:
                 try:
                     page = cap.page(data, cursor)
                 except (CursorError, ValueError) as exc:
-                    return None, [_result(msg["id"], str(exc), error=True)]
-                return None, [_result(msg["id"], page)]
-        with self._lock:
-            self._calls[_key(msg["id"])] = (name, cursor)
+                    return None, [_result(msg["id"], str(exc), error=True,
+                                          stateless=stateless)], None
+                return None, [_result(msg["id"], page, stateless=stateless)], None
+        pending: Pending = ("call", name, cursor)
         if self.param not in (params.get("arguments") or {}):
-            return msg, []
-        return dict(msg, params=dict(params, arguments=args)), []
+            return msg, [], pending
+        return dict(msg, params=dict(params, arguments=args)), [], pending
 
     # ------------------------------------------------------------ server -> client
 
     def to_client(self, msg: dict) -> Tuple[Optional[dict], List[dict]]:
         if "method" in msg or "id" not in msg:  # a request or notification from the server
             return msg, []
-        key = _key(msg["id"])
         with self._lock:
-            listing = key in self._list_ids
-            self._list_ids.discard(key)
-            call = self._calls.pop(key, None)
-        if listing:
-            return self._tools(msg), []
-        if call is not None:
-            return self._result(msg, *call), []
-        return msg, []
+            pending = self._pending.pop(_key(msg["id"]), None)
+        return self.finish(msg, pending), []
+
+    def finish(self, msg: dict, pending: Optional[Pending]) -> dict:
+        """The server's reply to a request that :meth:`prepare` returned ``pending`` for."""
+        if pending is None:
+            return msg
+        if pending[0] == "list":
+            return self._tools(msg)
+        return self._result(msg, pending[1], pending[2])
 
     def _tools(self, msg: dict) -> dict:
         result = msg.get("result")
@@ -178,7 +196,7 @@ class CapProxy:
         if not self.quiet and not cursor:
             print(f"toolcap: {name}: result of about {cap.count(text):,} tokens "
                   f"{'cut' if cursor is None or self.trim else 'paged'} to fit "
-                  f"{cap.max_tokens:,}", file=sys.stderr)
+                  f"{cap.max_tokens:,}", file=self.log or sys.stderr, flush=True)
         others = [b for b in blocks if not (isinstance(b, dict) and b.get("type") == "text")]
         new = {k: v for k, v in result.items() if k not in ("content", "structuredContent")}
         new["content"] = (others if not cursor else []) + [{"type": "text", "text": out}]
@@ -203,10 +221,19 @@ def _key(value: Any) -> str:
     return repr(value)  # ids may be numbers or strings; 1 and "1" are different requests
 
 
-def _result(id_: Any, text: str, *, error: bool = False) -> dict:
+def _stateless_era(params: Any) -> bool:
+    """True if the request names protocol 2026-07-28 or later in ``_meta``."""
+    meta = params.get("_meta") if isinstance(params, dict) else None
+    version = meta.get("io.modelcontextprotocol/protocolVersion") if isinstance(meta, dict) else None
+    return isinstance(version, str) and version >= STATELESS_REVISION
+
+
+def _result(id_: Any, text: str, *, error: bool = False, stateless: bool = False) -> dict:
     result: Dict[str, Any] = {"content": [{"type": "text", "text": text}]}
     if error:
         result["isError"] = True
+    if stateless:
+        result["resultType"] = "complete"  # required on every result since 2026-07-28
     return {"jsonrpc": "2.0", "id": id_, "result": result}
 
 

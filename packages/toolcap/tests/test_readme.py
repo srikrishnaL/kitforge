@@ -36,3 +36,17 @@ def test_example_pages_as_described():
 def test_readme_names_the_real_settings():
     for name in ["max_tokens=None", "count=None", "indent=None", 'cursor_param="cursor"', "TOOLCAP_MAX_TOKENS"]:
         assert name in README
+
+
+def test_readme_http_section_names_real_options():
+    from toolcap.cli import main
+
+    import pytest
+
+    for flag in ["--port", "--host", "--timeout", "--log", "--max-tokens", "--trim", "--tool"]:
+        assert flag in README
+    with pytest.raises(SystemExit) as exc:
+        main(["http", "--help"])
+    assert exc.value.code == 0
+    assert 'pip install "toolcap[http]"' in README
+    assert "from toolcap.remote import ToolCap" in README

@@ -58,3 +58,20 @@ https://github.com/MysterionRise/pubchem-finder/issues/201 (Python MCP server, o
 > response past the 1 MiB SSE limit over HTTP). `Cap(max_tokens=100_000, count=len)` counts
 > characters instead of tokens, so pages match the declared 100,000-character limit exactly. For users today, `toolcap proxy -- <command>` does the same
 > from outside the server over stdio.
+
+## storybookjs/storybook#37596 (docs-list output exceeds agent tool-result limits)
+
+https://github.com/storybookjs/storybook/issues/37596 (open, 2026-11-19; `@storybook/mcp` in
+multi-source mode, `docs-list` returns 101,756 characters for 43 Storybooks and the client
+rejects it). Post after toolcap 0.4.0 is on PyPI.
+
+> Until `docs-list` gets a filter or paging, a workaround that needs no change to the handler:
+> [toolcap](https://github.com/srikrishnaL/kitforge/tree/main/packages/toolcap) (MIT, I maintain
+> it) has a local HTTP proxy for Streamable HTTP MCP servers.
+> `pip install "toolcap[http]"`, then `toolcap http https://your-host/mcp --port 8080
+> --max-tokens 20000`, and point the client at `http://127.0.0.1:8080/mcp`. Every tool gets an
+> optional `cursor` argument; a result over the budget comes back as a page of whole entries
+> with a `next_cursor`, and later pages are served from the proxy's memory, so `docs-list`
+> runs once. Headers (and your auth) pass through unchanged. It's a stopgap: a `storybookId`
+> or `query` input as you suggest is the better fix, since it lets the agent ask for less
+> instead of paging through everything.

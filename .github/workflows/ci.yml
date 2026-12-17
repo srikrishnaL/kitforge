@@ -175,7 +175,8 @@ jobs:
       - run: pytest -q packages/askthru
 
   flatresult-sdk-v1:
-    # The python job runs flatresult's SDK tests with the newest MCP SDK (2.x); this covers 1.x.
+    # The python job runs flatresult's SDK tests with the newest MCP SDK (2.x); this covers 1.x,
+    # flatresult http included.
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

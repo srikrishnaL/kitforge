@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 (2026-12-17)
+
+- `flatresult http URL`: a local reverse proxy for remote (Streamable HTTP) MCP servers, for
+  clients and agent platforms that connect by URL and can't run a stdio command. Same options
+  as `flatresult proxy`, plus `--host`, `--port` and `--upstream-timeout`. Needs the new `http`
+  extra (`pip install "flatresult[http]"`: httpx and uvicorn).
+- `flatresult.remote.FlatResult`: ASGI middleware doing the same for your own Streamable HTTP
+  server (no dependencies). Linked resources are read with the calling client's headers
+  (session, authorization), with the 2026-07-28 `_meta` envelope and `Mcp-Method`/`Mcp-Name`
+  headers set for `resources/read`. JSON and SSE replies are both handled; SSE events before
+  the result are passed on as they arrive.
+
 ## 0.2.0 (2026-12-10)
 
 - `--structured always` (proxy and check) and `flatten(..., structured="always")`: also add the

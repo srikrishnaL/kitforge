@@ -36,7 +36,7 @@ def test_a_missing_server_command_reports_127():
 
 
 def test_version():
-    assert run("--version").stdout.startswith("flatresult 0.2.0")
+    assert run("--version").stdout.startswith("flatresult 0.3.0")
 
 
 def test_check_structured_always_and_bad_mode():
@@ -48,3 +48,22 @@ def test_check_structured_always_and_bad_mode():
     assert json.loads(json.loads(res.stdout)["content"][1]["text"]) == {"rows": [1]}
     res = run("check", "--structured", "sometimes", stdin=doc)
     assert res.returncode == 2 and "invalid choice" in res.stderr
+
+
+def test_http_needs_an_http_url():
+    res = run("http", "mcp.example.com/mcp")
+    assert res.returncode == 2 and "not an http(s) URL" in res.stderr
+
+
+def test_http_takes_no_command():
+    res = run("http", "https://mcp.example.com/mcp", "--", "node", "server.js")
+    assert res.returncode == 2 and "takes the server's URL" in res.stderr
+
+
+def test_build_app_wraps_a_forward():
+    from flatresult.cli import build_app
+    from flatresult.forward import Forward
+
+    app = build_app("https://mcp.example.com/mcp", structured="always", max_links=2)
+    assert app.path == "/mcp" and app.structured == "always" and app.max_links == 2
+    assert isinstance(app.app, Forward) and app.app.upstream == "https://mcp.example.com"

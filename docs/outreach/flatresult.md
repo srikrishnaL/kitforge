@@ -99,11 +99,23 @@ https://github.com/agentscope-ai/agentscope/issues/3436
 
 https://github.com/n8n-io/n8n/issues/46488
 
-> For anyone hitting this with a stdio server before the fix lands:
-> [flatresult](https://github.com/srikrishnaL/kitforge/tree/main/packages/flatresult)
-> (`uvx flatresult proxy -- <server command>`) adds the `structuredContent` JSON as a text block
-> when `content` is empty, `isError` included, so `INVALID_QUERY` / `Use one word` reach the
-> agent. For a remote server, put `npx -y mcp-remote <url>` after the `--`.
+Still open on 2026-12-17. Updated for flatresult 0.3.0: the MCP Client Tool connects by URL, so
+the reply now uses `flatresult http` instead of a stdio command. Post only after 0.3.0 is on
+PyPI.
 
-Check first: whether n8n's MCP Client Tool can launch a stdio command in the user's setup
-(self-hosted only); skip the post if it can't.
+> A workaround until the MCP Client Tool reads `structuredContent`:
+> [flatresult](https://github.com/srikrishnaL/kitforge/tree/main/packages/flatresult) (MIT) has
+> a small local HTTP proxy that adds the `structuredContent` JSON as a text block when
+> `content` is empty, `isError` included, so `INVALID_QUERY` / `Use one word` reach the agent:
+>
+> ```bash
+> pip install "flatresult[http]"
+> flatresult http https://your-mcp-server.example.com/mcp --host 0.0.0.0 --port 8080
+> ```
+>
+> Then set the MCP Client Tool's endpoint to `http://<that machine>:8080/mcp`. Headers
+> (credentials included) pass through unchanged; add `--structured always` if some tools also
+> return only a summary in text.
+
+Check first: that the n8n instance can reach the machine running the proxy (self-hosted n8n on
+the same network or host); skip the post if the reporter uses n8n Cloud.

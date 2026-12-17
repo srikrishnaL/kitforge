@@ -6,7 +6,7 @@ import argparse
 import json
 import os
 import sys
-from typing import Any, List, Optional
+from typing import Any, List, Optional, TextIO
 
 from . import __version__
 from .core import DEFAULT_MAX_TEXT, STRUCTURED_MODES, flatten
@@ -34,15 +34,24 @@ def main(argv: Optional[List[str]] = None) -> int:
                     "inline. Example: flatresult proxy -- npx -y mcp-remote "
                     "https://mcp.example.com/mcp")
     _common(p)
-    p.add_argument("--no-inline", action="store_true",
-                   help="don't read linked resources; turn each link into a text line")
-    p.add_argument("--max-links", type=int, default=5, metavar="N",
-                   help="read at most N linked resources per result (default 5)")
-    p.add_argument("--timeout", type=float, default=10.0, metavar="SECONDS",
-                   help="send the result without link contents if the server has not "
-                        "answered resources/read by then (default 10)")
-    p.add_argument("--quiet", action="store_true", help="don't report rewrites on stderr")
-    p.add_argument("--log", metavar="FILE", help="append rewrite reports to FILE, not stderr")
+    _proxy_common(p)
+
+    h = sub.add_parser(
+        "http", help="run a local HTTP proxy that flattens a remote (Streamable HTTP) MCP "
+                     "server's tool results",
+        description="Forward a local URL to a remote MCP server's URL and flatten the result "
+                    "of every tool call, for clients and agent platforms that connect by URL. "
+                    "Linked resources are read from the server with the client's own headers. "
+                    "Needs: pip install \"flatresult[http]\". "
+                    "Example: flatresult http https://mcp.example.com/mcp --port 8080")
+    h.add_argument("url", help="the server's MCP endpoint, e.g. https://mcp.example.com/mcp")
+    h.add_argument("--port", type=int, default=8080, help="local port (default 8080)")
+    h.add_argument("--host", default="127.0.0.1",
+                   help="local address to listen on (default 127.0.0.1)")
+    h.add_argument("--upstream-timeout", type=float, default=None, metavar="SECONDS",
+                   help="give up on an upstream response after this long (default: no limit)")
+    _common(h)
+    _proxy_common(h)
 
     c = sub.add_parser(
         "check", help="flatten one tool result (JSON) and print it",
@@ -55,19 +64,18 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     if args.command == "check":
         return _check(args, parser)
+    if args.max_links < 0:
+        parser.error("--max-links must be 0 or more")
+    if args.command == "http":
+        if command:
+            parser.error("http takes the server's URL, not a command after --")
+        return _http(args, parser)
     if not command:
         parser.error("proxy needs the server command after --, e.g. "
                      "flatresult proxy -- npx -y @acme/server")
-    if args.max_links < 0:
-        parser.error("--max-links must be 0 or more")
     from .proxy import run
 
-    log = None
-    if args.log:
-        try:
-            log = open(os.path.expanduser(args.log), "a", encoding="utf-8", buffering=1)
-        except OSError as exc:
-            parser.error(f"can't open {args.log}: {exc.strerror}")
+    log = _open_log(args, parser)
     try:
         return run(command, keep=args.keep, inline=not args.no_inline,
                    max_links=args.max_links, max_text=args.max_text, timeout=args.timeout,
@@ -75,6 +83,72 @@ def main(argv: Optional[List[str]] = None) -> int:
     finally:
         if log is not None:
             log.close()
+
+
+def _proxy_common(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--no-inline", action="store_true",
+                   help="don't read linked resources; turn each link into a text line")
+    p.add_argument("--max-links", type=int, default=5, metavar="N",
+                   help="read at most N linked resources per result (default 5)")
+    p.add_argument("--timeout", type=float, default=10.0, metavar="SECONDS",
+                   help="send the result without link contents if the server has not "
+                        "answered resources/read by then (default 10)")
+    p.add_argument("--quiet", action="store_true", help="don't report rewrites on stderr")
+    p.add_argument("--log", metavar="FILE", help="append rewrite reports to FILE, not stderr")
+
+
+def _open_log(args: argparse.Namespace, parser: argparse.ArgumentParser) -> Optional[TextIO]:
+    if not args.log:
+        return None
+    try:
+        return open(os.path.expanduser(args.log), "a", encoding="utf-8", buffering=1)
+    except OSError as exc:
+        parser.error(f"can't open {args.log}: {exc.strerror}")
+    return None
+
+
+def build_app(url: str, *, keep: bool = False, inline: bool = True, max_links: int = 5,
+              max_text: int = DEFAULT_MAX_TEXT, structured: str = "missing",
+              timeout: float = 10.0, quiet: bool = False, log: Optional[TextIO] = None,
+              upstream_timeout: Optional[float] = None, client: Any = None) -> Any:
+    """The ``flatresult http`` app: :class:`FlatResult` around a :class:`Forward` to ``url``."""
+    from .forward import Forward, split_url
+    from .remote import FlatResult
+
+    origin, path = split_url(url)
+    return FlatResult(Forward(origin, client=client, timeout=upstream_timeout), keep=keep,
+                      inline=inline, max_links=max_links, max_text=max_text,
+                      structured=structured, timeout=timeout, path=path, quiet=quiet, log=log)
+
+
+def _http(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    from .forward import split_url
+
+    try:
+        _, path = split_url(args.url)
+    except ValueError as exc:
+        parser.error(str(exc))
+    try:
+        import httpx  # noqa: F401
+        import uvicorn
+    except ImportError:
+        print('flatresult http needs extra packages: pip install "flatresult[http]"',
+              file=sys.stderr)
+        return 2
+    log = _open_log(args, parser)
+    host = f"[{args.host}]" if ":" in args.host else args.host
+    print(f"flatresult: forwarding to {args.url}; point your client at "
+          f"http://{host}:{args.port}{path}", file=sys.stderr, flush=True)
+    app = build_app(args.url, keep=args.keep, inline=not args.no_inline,
+                    max_links=args.max_links, max_text=args.max_text,
+                    structured=args.structured, timeout=args.timeout, quiet=args.quiet,
+                    log=log, upstream_timeout=args.upstream_timeout)
+    try:
+        uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+    finally:
+        if log is not None:
+            log.close()
+    return 0
 
 
 def _common(p: argparse.ArgumentParser) -> None:

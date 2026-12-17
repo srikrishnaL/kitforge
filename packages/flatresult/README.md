@@ -8,8 +8,9 @@ empty, gets dropped, prints as a raw struct, or fails the whole call with
 flatresult rewrites tool results into text and image blocks every client reads. It puts the
 JSON of `structuredContent` in a text block when the server sent none, reads linked resources
 from the server and puts their contents inline, and turns embedded resources into text (or an
-image). Use it as a stdio proxy around any MCP server (no code changes, any language) or as one
-function. No dependencies.
+image). Use it as a stdio proxy around any MCP server (no code changes, any language), as a
+local HTTP proxy in front of a remote server (`flatresult http URL`), as ASGI middleware, or as
+one function. No dependencies (the `http` extra adds httpx and uvicorn).
 
 ```bash
 pip install flatresult
@@ -32,7 +33,8 @@ Put `flatresult proxy --` in front of the server command in your client's config
 
 Or with `uvx`, nothing to install first: `"command": "uvx", "args": ["flatresult", "proxy", "--", ...]`.
 
-For a remote (HTTP) server, wrap a stdio bridge such as `mcp-remote`:
+For a remote (HTTP) server in a client that only takes stdio commands, wrap a stdio bridge
+such as `mcp-remote`:
 
 ```json
 {
@@ -68,6 +70,42 @@ Only the results of the client's own `tools/call` requests are touched. Everythi
 through byte for byte. Linked resources are read with the server's own `resources/read`, so
 the proxy needs no credentials of its own; the client never sees those requests. If the server
 says it has no `resources` capability, links become text lines.
+
+## Remote servers, for clients that connect by URL: `flatresult http`
+
+Agent platforms and clients that add MCP servers by URL (n8n's MCP Client Tool, agent
+frameworks, Cursor or VS Code with `"url"`) can't run a stdio command. `flatresult http` is a
+local reverse proxy: point it at the server's MCP endpoint and give the client the local URL.
+
+```bash
+pip install "flatresult[http]"
+flatresult http https://mcp.example.com/mcp --port 8080
+# flatresult: forwarding to https://mcp.example.com/mcp; point your client at http://127.0.0.1:8080/mcp
+```
+
+```json
+{ "mcpServers": { "example": { "url": "http://127.0.0.1:8080/mcp" } } }
+```
+
+Every header the client sends (`Authorization`, `Mcp-Session-Id`...) goes to the server
+unchanged, and linked resources are read with those same headers, so they are read as that
+client. Replies come back as JSON or as an SSE stream, whichever the server sent, and
+progress notifications are not held back. It works with session-based servers and with
+2026-07-28 servers (no sessions, `Mcp-Method`/`Mcp-Name` headers). It takes the proxy options
+above, plus `--host`, `--port` and `--upstream-timeout SECONDS`. Point the platform at a
+machine it can reach (use `--host 0.0.0.0` only on a private network).
+
+### Your own remote server: ASGI middleware
+
+```python
+from flatresult.remote import FlatResult
+
+app = FlatResult(mcp.streamable_http_app())          # FastMCP / MCPServer, or any ASGI app
+# FlatResult(app, structured="always", max_links=5, timeout=10, path="/mcp")
+```
+
+Only `POST` requests carrying a `tools/call` are touched; everything else goes to your app
+untouched.
 
 ## What gets rewritten
 
@@ -115,7 +153,8 @@ echo '{"content": [{"type": "resource_link", "uri": "file:///r.txt", "name": "re
 - Links are read only from the server behind the proxy. An `https://` link the server can't
   read stays a text line; the proxy never fetches URLs itself.
 - Binary resources other than images are not decoded (a PDF stays a note with its size).
-- The proxy speaks stdio. For a remote server, put a stdio bridge such as `mcp-remote` behind it.
+- `flatresult http` reads a server without the `resources` capability once per link and turns the
+  link into a text line when the read fails; use `--no-inline` for such servers.
 
 ### Summary text, data in `structuredContent`
 

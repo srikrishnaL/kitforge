@@ -766,5 +766,49 @@
       "https://github.com/runpod/runpod-mcp/issues/202"
     ],
     "reason": "2026-12-15: added. One strong report; scanners for tool poisoning already exist (mcp-scan/Snyk agent-scan, apisec mcp-audit 168 stars), so likely a mcptest lint rule rather than a package."
+  },
+  {
+    "id": "mcp-lazy-start",
+    "title": "Start stdio MCP servers on first tool call and stop them when idle",
+    "kind": "python",
+    "problem": "Clients start every configured stdio MCP server per session and keep it running (claude-code#112705: 346 MB per chat for three idle servers). A launcher could answer initialize and the list methods from a cache, spawn the real server on the first call, and stop it after an idle timeout.",
+    "request_query": "idle stdio mcp servers in:title is:issue",
+    "repo_query": "mcp stdio proxy idle shutdown",
+    "status": "shipped",
+    "evidence": [
+      "https://github.com/anthropics/claude-code/issues/112705",
+      "https://github.com/jmfederico/pi-web/issues/577",
+      "https://github.com/smart-mcp-proxy/mcpproxy-go/issues/2098",
+      "https://github.com/openclaw/openclaw/issues/207360"
+    ],
+    "reason": "2026-12-18: added. Different from the skipped mcp-lazy-gateway (context size): this is process memory, and tool lists stay visible. Existing: per-server one-offs (kucharskill/mcp-nlm, mcp-basic-memory), tkukushkin/lazy-mcp (1 star), Prof-bilal/claude-lean (Claude Code plugin, Linux), milind-soni/mcpd (host daemon, 10 stars). Shipped 2026-12-18 as mcp-ondemand (packages/ondemand): cache-served initialize/lists, start on first call, --idle stop, list_changed on change, --watch/SIGHUP reload."
+  },
+  {
+    "id": "mcp-hot-reload",
+    "title": "Restart a stdio MCP server in place when its code or config changes",
+    "kind": "python",
+    "problem": "After rebuilding a server or rotating its token, clients need a new session to pick it up (claude-code#108202, #115984). A supervisor could restart the child, replay initialize and send tools/list_changed.",
+    "request_query": "reload mcp server without restarting session in:title is:issue",
+    "repo_query": "mcp hot reload proxy",
+    "status": "idea",
+    "evidence": [
+      "https://github.com/anthropics/claude-code/issues/108202",
+      "https://github.com/anthropics/claude-code/issues/115984"
+    ],
+    "reason": "2026-12-18: added. cameroncooke/reloaderoo (127 stars) last pushed 2026-02; 0xHayd3n/mcp-reloader new (0 stars). Natural follow-up feature for the mcp-lazy-start launcher (it already owns the child). 2026-12-18: --watch and SIGHUP shipped inside mcp-ondemand; keep as idea only if a standalone reload tool gets its own demand."
+  },
+  {
+    "id": "mcp-code-mode",
+    "title": "Code Mode for any MCP server (tools as functions called from code)",
+    "kind": "python",
+    "problem": "Users ask clients to let the model call MCP tools from code (claude-code#109679, open-webui#34531).",
+    "request_query": "\"code mode\" mcp in:title is:issue",
+    "repo_query": "mcp code mode",
+    "status": "skipped",
+    "evidence": [
+      "https://github.com/anthropics/claude-code/issues/109679",
+      "https://github.com/open-webui/open-webui/issues/34531"
+    ],
+    "reason": "2026-12-18: skipped at research. universal-tool-calling-protocol/code-mode (1.8k stars) and mksglu/context-mode (42k stars) already do it, and a sandbox is client-side work."
   }
 ]

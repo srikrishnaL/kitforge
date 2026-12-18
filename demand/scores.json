@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-15T07:40:38Z",
+  "generated": "2026-12-18T07:41:45Z",
   "method": "score = 55% demand (open requests, top upvotes) + 45% gap (best existing project's stars, staleness)",
   "ideas": [
     {
@@ -868,7 +868,7 @@
     {
       "id": "mcp-env-file",
       "title": "Load .env files and ${VAR} references into MCP server launches",
-      "status": "idea",
+      "status": "skipped",
       "score": 68,
       "demand": 0.421,
       "gap": 1.0,
@@ -1256,7 +1256,7 @@
     {
       "id": "mcp-oauth-front",
       "title": "OAuth 2.1 front door for MCP servers that only take an API key",
-      "status": "idea",
+      "status": "skipped",
       "score": 58,
       "demand": 0.511,
       "gap": 0.673,
@@ -1303,7 +1303,7 @@
     {
       "id": "mcp-keychain-env",
       "title": "Keep MCP server API keys in the OS keychain instead of plaintext client configs",
-      "status": "idea",
+      "status": "shipped",
       "score": 57,
       "demand": 0.295,
       "gap": 0.914,
@@ -1506,6 +1506,53 @@
       }
     },
     {
+      "id": "mcp-lazy-start",
+      "title": "Start stdio MCP servers on first tool call and stop them when idle",
+      "status": "idea",
+      "score": 54,
+      "demand": 0.226,
+      "gap": 0.914,
+      "open_requests": 10,
+      "top_requests": [
+        {
+          "title": "[Windows] Idle local STDIO MCP servers can exhaust Tokio blocking pool and stall the app-server",
+          "url": "https://github.com/openai/codex/issues/42740",
+          "reactions": 2
+        },
+        {
+          "title": "Stdio MCP footprint is unbounded by default: idle TTL is opt-in, the 256 cap counts runtimes not servers, and startup backoff isn't shared across agents/contexts/Codex threads",
+          "url": "https://github.com/openclaw/openclaw/issues/207360",
+          "reactions": 1
+        },
+        {
+          "title": "Lazy MCP lifecycle: start stdio servers at first tool call, close after idle",
+          "url": "https://github.com/jmfederico/pi-web/issues/577",
+          "reactions": 0
+        },
+        {
+          "title": "MCP gateway: idle stdio servers should stop after a quiet period and restart on demand",
+          "url": "https://github.com/efrizalde/koko/issues/834",
+          "reactions": 0
+        },
+        {
+          "title": "Claude sessions released after 2 min idle restart stdio MCP servers, re-prompting chrome-devtools-mcp autoConnect consent",
+          "url": "https://github.com/pingdotgg/t3code/issues/44499",
+          "reactions": 0
+        }
+      ],
+      "best_existing": {
+        "repo": "kucharskill/mcp-basic-memory",
+        "url": "https://github.com/kucharskill/mcp-basic-memory",
+        "stars": 1,
+        "months_since_push": 0.1
+      },
+      "existing_projects": 2,
+      "queries": {
+        "requests": "idle stdio mcp servers in:title is:issue",
+        "existing": "mcp stdio proxy idle shutdown"
+      }
+    },
+    {
       "id": "mcp-oauth-helper",
       "title": "Drop-in OAuth 2.1 (PKCE, discovery) for HTTP MCP servers",
       "status": "idea",
@@ -1674,6 +1721,53 @@
       }
     },
     {
+      "id": "mcp-hot-reload",
+      "title": "Restart a stdio MCP server in place when its code or config changes",
+      "status": "idea",
+      "score": 51,
+      "demand": 0.218,
+      "gap": 0.864,
+      "open_requests": 5,
+      "top_requests": [
+        {
+          "title": "Feature request: hot-reload MCP servers without restarting the session",
+          "url": "https://github.com/anthropics/claude-code/issues/46426",
+          "reactions": 3
+        },
+        {
+          "title": "Feature request: hot-reload MCP servers without restarting the session",
+          "url": "https://github.com/anthropics/claude-code/issues/115984",
+          "reactions": 1
+        },
+        {
+          "title": "MCP server hot reload: pick up a newly installed binary without restarting the agent session",
+          "url": "https://github.com/alex09x/prod-code/issues/25",
+          "reactions": 0
+        },
+        {
+          "title": "Allow reloading MCP servers without restarting the session",
+          "url": "https://github.com/anthropics/claude-code/issues/40059",
+          "reactions": 0
+        },
+        {
+          "title": "Feature Request: Hot-reload MCP servers without restarting session",
+          "url": "https://github.com/anthropics/claude-code/issues/52470",
+          "reactions": 0
+        }
+      ],
+      "best_existing": {
+        "repo": "lizTheDeveloper/mcp_proxy",
+        "url": "https://github.com/lizTheDeveloper/mcp_proxy",
+        "stars": 2,
+        "months_since_push": 11.7
+      },
+      "existing_projects": 14,
+      "queries": {
+        "requests": "reload mcp server without restarting session in:title is:issue",
+        "existing": "mcp hot reload proxy"
+      }
+    },
+    {
       "id": "mcp-lazy-gateway",
       "title": "MCP gateway that loads servers only when a tool is first used",
       "status": "skipped",
@@ -1752,9 +1846,9 @@
       "title": "Share one stdio MCP server process across many agent sessions",
       "status": "idea",
       "score": 47,
-      "demand": 0.217,
+      "demand": 0.22,
       "gap": 0.778,
-      "open_requests": 17,
+      "open_requests": 18,
       "top_requests": [
         {
           "title": "Feature: Share MCP server processes across multiple Pi sessions",
@@ -1786,7 +1880,7 @@
         "repo": "vetcoders/rmcp-mux",
         "url": "https://github.com/vetcoders/rmcp-mux",
         "stars": 5,
-        "months_since_push": 5.4
+        "months_since_push": 5.7
       },
       "existing_projects": 6,
       "queries": {
@@ -1906,6 +2000,53 @@
       }
     },
     {
+      "id": "mcp-tool-eviction",
+      "title": "Keep large MCP tools from being silently dropped by client tool-count and token budgets",
+      "status": "idea",
+      "score": 41,
+      "demand": 0.406,
+      "gap": 0.406,
+      "open_requests": 52,
+      "top_requests": [
+        {
+          "title": "[Bug]: Antigravity ACP silently drops largest tools from user-configured MCP servers (e.g. cua-driver loses all 19 core interactive tools)",
+          "url": "https://github.com/pingdotgg/t3code/issues/46244",
+          "reactions": 8
+        },
+        {
+          "title": "Responses API: silently drops 'namespace' and 'web_search' tool types \u2192 Codex CLI MCP tools unreachable",
+          "url": "https://github.com/ggml-org/llama.cpp/issues/24295",
+          "reactions": 6
+        },
+        {
+          "title": "MCP toolFilter (mcp tools --include/--exclude) silently drops ALL of a server's tools when using probe's namespaced names",
+          "url": "https://github.com/openclaw/openclaw/issues/98193",
+          "reactions": 2
+        },
+        {
+          "title": "[Bug]: 2026.9.1 claude-cli creator cap silently drops configured mcp.servers tools from agent-created automations; update glob silently dropped; only operator --clear-tools restores",
+          "url": "https://github.com/openclaw/openclaw/issues/138314",
+          "reactions": 1
+        },
+        {
+          "title": "MCP OAuth (Clerk) access-token refresh fails \u2014 session silently drops to signed-out, tools stop working",
+          "url": "https://github.com/agentmail-to/agentmail-mcp/issues/50",
+          "reactions": 1
+        }
+      ],
+      "best_existing": {
+        "repo": "voicetreelab/lazy-mcp",
+        "url": "https://github.com/voicetreelab/lazy-mcp",
+        "stars": 119,
+        "months_since_push": 11.3
+      },
+      "existing_projects": 17,
+      "queries": {
+        "requests": "mcp tools silently drops in:title is:issue",
+        "existing": "mcp lazy tool loading proxy"
+      }
+    },
+    {
       "id": "mcp-guard",
       "title": "Read-only mode and tool allow/deny lists for Python MCP servers",
       "status": "shipped",
@@ -1950,53 +2091,6 @@
       "queries": {
         "requests": "mcp \"read-only mode\" in:title is:issue",
         "existing": "mcp \"read-only mode\" in:description"
-      }
-    },
-    {
-      "id": "mcp-tool-eviction",
-      "title": "Keep large MCP tools from being silently dropped by client tool-count and token budgets",
-      "status": "idea",
-      "score": 39,
-      "demand": 0.381,
-      "gap": 0.41,
-      "open_requests": 49,
-      "top_requests": [
-        {
-          "title": "[Bug]: Antigravity ACP silently drops largest tools from user-configured MCP servers (e.g. cua-driver loses all 19 core interactive tools)",
-          "url": "https://github.com/pingdotgg/t3code/issues/46244",
-          "reactions": 6
-        },
-        {
-          "title": "Responses API: silently drops 'namespace' and 'web_search' tool types \u2192 Codex CLI MCP tools unreachable",
-          "url": "https://github.com/ggml-org/llama.cpp/issues/24295",
-          "reactions": 6
-        },
-        {
-          "title": "MCP toolFilter (mcp tools --include/--exclude) silently drops ALL of a server's tools when using probe's namespaced names",
-          "url": "https://github.com/openclaw/openclaw/issues/98193",
-          "reactions": 2
-        },
-        {
-          "title": "[Bug]: antigravity-acp silently drops larger MCP tools past eager schema budget instead of lazy-loading them",
-          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2282",
-          "reactions": 1
-        },
-        {
-          "title": "MCP OAuth (Clerk) access-token refresh fails \u2014 session silently drops to signed-out, tools stop working",
-          "url": "https://github.com/agentmail-to/agentmail-mcp/issues/50",
-          "reactions": 1
-        }
-      ],
-      "best_existing": {
-        "repo": "voicetreelab/lazy-mcp",
-        "url": "https://github.com/voicetreelab/lazy-mcp",
-        "stars": 115,
-        "months_since_push": 11.0
-      },
-      "existing_projects": 15,
-      "queries": {
-        "requests": "mcp tools silently drops in:title is:issue",
-        "existing": "mcp lazy tool loading proxy"
       }
     },
     {
@@ -2192,6 +2286,53 @@
       "queries": {
         "requests": "mcp \"audit log\" in:title is:issue",
         "existing": "mcp audit log tool calls in:name,description"
+      }
+    },
+    {
+      "id": "mcp-code-mode",
+      "title": "Code Mode for any MCP server (tools as functions called from code)",
+      "status": "skipped",
+      "score": 28,
+      "demand": 0.509,
+      "gap": 0.0,
+      "open_requests": 522,
+      "top_requests": [
+        {
+          "title": "GPT-5.6 Code Mode omits tool_search from exec, degrading deferred MCP discovery",
+          "url": "https://github.com/openai/codex/issues/32101",
+          "reactions": 6
+        },
+        {
+          "title": "[FEATURE] Code Mode (generate + run code to orchestrate tool/MCP calls)",
+          "url": "https://github.com/mastra-ai/mastra/issues/11036",
+          "reactions": 6
+        },
+        {
+          "title": "Clarify MCP Apps behavior with code mode",
+          "url": "https://github.com/modelcontextprotocol/ext-apps/issues/668",
+          "reactions": 4
+        },
+        {
+          "title": "Code Mode: Tool Injection for mcp-run-python: Enable Python code to call back to agent tools with request/response flow",
+          "url": "https://github.com/pydantic/pydantic-ai/issues/2037",
+          "reactions": 4
+        },
+        {
+          "title": "[BUG] Claude Code v2.1.237 does not advertise URL-mode elicitation on MCP 2026-07-28 (InputRequiredResult cannot be fulfilled)",
+          "url": "https://github.com/anthropics/claude-code/issues/88075",
+          "reactions": 3
+        }
+      ],
+      "best_existing": {
+        "repo": "mksglu/context-mode",
+        "url": "https://github.com/mksglu/context-mode",
+        "stars": 42254,
+        "months_since_push": 0.0
+      },
+      "existing_projects": 1199,
+      "queries": {
+        "requests": "\"code mode\" mcp in:title is:issue",
+        "existing": "mcp code mode"
       }
     },
     {

@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-ondemand"
+version = "0.1.0"
+description = "Start stdio MCP servers on the first tool call instead of at client start-up, and stop them when idle: tools are listed from a cache, so idle servers use no memory, and --watch restarts a server you are developing"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Sri Krishna Lingamaneni" }]
+keywords = [
+  "mcp", "model context protocol", "mcp server", "mcp proxy", "stdio", "lazy start", "lazy loading",
+  "on demand", "idle timeout", "memory", "process manager", "hot reload", "restart",
+  "tools/list", "list_changed", "claude code", "claude desktop", "codex", "cursor", "llm", "agents",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Libraries",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7", "mcp>=1.10; python_version >= '3.10'"]
+
+[project.scripts]
+mcp-ondemand = "ondemand.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/srikrishnaL/kitforge/tree/main/packages/ondemand"
+Source = "https://github.com/srikrishnaL/kitforge"
+Issues = "https://github.com/srikrishnaL/kitforge/issues"
+Changelog = "https://github.com/srikrishnaL/kitforge/blob/main/packages/ondemand/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ondemand"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

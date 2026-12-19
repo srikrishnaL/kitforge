@@ -80,7 +80,7 @@ def test_output_schema_must_be_object():
 
 
 def test_every_rule_documented():
-    assert len(RULES) == 21
+    assert len(RULES) == 22
 
 
 def test_missing_annotations_are_info():
@@ -158,3 +158,81 @@ def test_invalid_name_is_only_mcp001():
     # A name the spec rejects is reported once, as MCP001, not also as MCP020.
     found = lint_tools([tool(name="x" * 129)], ignore=["MCP016"])
     assert codes(found) == ["MCP001"]
+
+
+def schema(properties, **kw):
+    return {"type": "object", "properties": properties, **kw}
+
+
+def typed(**kw):
+    return {"type": "string", "description": "A parameter.", **kw}
+
+
+@pytest.mark.parametrize(
+    "key",
+    ["accounts[]", "StartTime<", "$filter", "@odata.type", "has space", "k" * 65, "naïve", ""],
+)
+def test_property_key_claude_rejects(key):
+    found = lint_tools([tool(inputSchema=schema({key: typed()}))])
+    assert [(f.code, f.severity) for f in found] == [("MCP022", "warning")]
+    assert repr(key) in found[0].message
+    assert "schemashim proxy --fix-keys" in found[0].message
+    with pytest.raises(AssertionError):
+        assert_lint_clean([tool(inputSchema=schema({key: typed()}))], fail_on="warning")
+
+
+@pytest.mark.parametrize("key", ["a", "user.id", "x-api-version", "snake_case_9", "k" * 64])
+def test_property_key_claude_accepts(key):
+    assert lint_tools([tool(inputSchema=schema({key: typed()}))]) == []
+
+
+def test_property_keys_checked_at_any_depth():
+    nested = schema(
+        {
+            "filter": {
+                "type": "object",
+                "description": "OData query options.",
+                "properties": {"$top": {"type": "integer"}},
+            },
+            "rows": {
+                "type": "array",
+                "description": "Rows to insert.",
+                "items": {"type": "object", "properties": {"<from>": {"type": "string"}}},
+            },
+            "choice": {
+                "description": "Either.",
+                "anyOf": [{"type": "object", "properties": {"a b": {"type": "string"}}},
+                          {"type": "string"}],
+            },
+            "tuple": {
+                "type": "array",
+                "description": "Old tuple form.",
+                "items": [{"type": "object", "properties": {"t#1": {"type": "string"}}}],
+            },
+            "ref": {"$ref": "#/$defs/Thing", "description": "A thing."},
+        },
+        **{"$defs": {"Thing": {"type": "object", "properties": {"@id": {"type": "string"}}}}},
+    )
+    found = lint_tools([tool(inputSchema=nested)])
+    assert codes(found) == ["MCP022"]
+    msg = found[0].message
+    for path in ["filter.$top", "rows[].<from>", "choice.a b", "tuple[].t#1", "$defs.Thing.@id"]:
+        assert repr(path) in msg
+
+
+def test_property_keys_one_finding_per_tool_and_capped():
+    props = {f"k{i}[]": typed() for i in range(8)}
+    found = lint_tools([tool(inputSchema=schema(props))])
+    assert len(found) == 1
+    assert "and 3 more" in found[0].message
+
+
+def test_property_key_rule_can_be_ignored():
+    bad = schema({"bad key": typed()})
+    assert codes(lint_tools([tool(inputSchema=bad)])) == ["MCP022"]
+    assert lint_tools([tool(inputSchema=bad)], ignore=["MCP022"]) == []
+
+
+def test_pattern_properties_keys_are_not_names():
+    s = schema({}, patternProperties={"^x-.*$": {"type": "string"}})
+    assert lint_tools([tool(inputSchema=s)]) == []

@@ -22,6 +22,16 @@ PORTABLE_NAME_RE = re.compile(r"^[A-Za-z0-9_\-]{1,64}$")
 PORTABLE_NAME_MAX = 64
 # Room a client prefix such as "mcp__<server>__" typically takes.
 CLIENT_PREFIX_ROOM = 20
+# Anthropic (Claude, Claude Code, Claude Desktop, Bedrock/Vertex for Claude) rejects a tool whose
+# input_schema has a property name outside this pattern, at any depth, and the error fails every
+# request in the session, not just calls to that tool.
+PROPERTY_KEY_RE = re.compile(r"^[a-zA-Z0-9_.\-]{1,64}$")
+# Schema keywords whose value is one subschema, a list of them, or a name -> subschema map.
+_SUBSCHEMA_ONE = ("items", "additionalProperties", "not", "if", "then", "else", "contains",
+                  "propertyNames", "unevaluatedProperties", "unevaluatedItems")
+_SUBSCHEMA_LIST = ("anyOf", "oneOf", "allOf", "prefixItems")
+_SUBSCHEMA_MAP = ("$defs", "definitions", "dependentSchemas")
+_MAX_KEYS_SHOWN = 5
 
 MIN_DESCRIPTION = 20
 MAX_DESCRIPTION = 1024
@@ -99,6 +109,7 @@ RULES: Dict[str, str] = {
     "MCP019": "Tool is marked read-only but its name says it changes something",
     "MCP020": "Tool name is valid MCP but too long or has a '.' for common model APIs (1-64 of A-Z a-z 0-9 _ -)",
     "MCP021": "Tool name leaves little room for a client prefix such as mcp__<server>__",
+    "MCP022": "inputSchema has a property name Claude rejects (not 1-64 of A-Z a-z 0-9 _ . -)",
 }
 
 _SEVERITY = {
@@ -123,6 +134,7 @@ _SEVERITY = {
     "MCP019": "warning",
     "MCP020": "warning",
     "MCP021": "info",
+    "MCP022": "warning",
 }
 
 
@@ -239,6 +251,19 @@ def _check_input_schema(tool: Dict[str, Any], name: str, add) -> None:
         for r in required:
             if r not in props:
                 add("MCP008", name, f"required parameter {r!r} is not in properties")
+    bad_keys = _bad_property_keys(schema)
+    if bad_keys:
+        shown = ", ".join(repr(k) for k in bad_keys[:_MAX_KEYS_SHOWN])
+        more = len(bad_keys) - _MAX_KEYS_SHOWN
+        if more > 0:
+            shown += f" and {more} more"
+        add(
+            "MCP022",
+            name,
+            f"property names {shown} are not 1-64 characters of A-Z a-z 0-9 _ . -; Claude-based "
+            "clients fail every request with 'Property keys should match pattern'. Rename them, "
+            "or run the server behind `schemashim proxy --fix-keys`",
+        )
     for pname, pschema in props.items():
         if not isinstance(pschema, dict):
             continue
@@ -251,6 +276,44 @@ def _check_input_schema(tool: Dict[str, Any], name: str, add) -> None:
             _check_text_safety(pdesc, name, f"parameter {pname!r} description", add)
         if "type" not in pschema and not any(k in pschema for k in _TYPELESS_OK):
             add("MCP009", name, f"parameter {pname!r} has no type")
+
+
+def _bad_property_keys(schema: Any) -> List[str]:
+    """Paths (``filter.$top``, ``items[].<from>``) of property names Anthropic rejects."""
+    found: List[str] = []
+    seen: set = set()
+
+    def walk(node: Any, path: str) -> None:
+        if isinstance(node, list):  # draft-04 tuple form of "items"
+            for sub in node:
+                walk(sub, path)
+            return
+        if not isinstance(node, dict) or id(node) in seen:
+            return
+        seen.add(id(node))
+        props = node.get("properties")
+        if isinstance(props, dict):
+            for key, sub in props.items():
+                key = str(key)
+                where = f"{path}.{key}" if path else key
+                if not PROPERTY_KEY_RE.match(key):
+                    found.append(where)
+                walk(sub, where)
+        for kw in _SUBSCHEMA_ONE:
+            walk(node.get(kw), f"{path}[]" if kw == "items" else path)
+        for kw in _SUBSCHEMA_LIST:
+            subs = node.get(kw)
+            if isinstance(subs, list):
+                for sub in subs:
+                    walk(sub, f"{path}[]" if kw == "prefixItems" else path)
+        for kw in _SUBSCHEMA_MAP:
+            subs = node.get(kw)
+            if isinstance(subs, dict):
+                for def_name, sub in subs.items():
+                    walk(sub, f"{kw}.{def_name}")
+
+    walk(schema, "")
+    return found
 
 
 def _first_word(name: str) -> str:

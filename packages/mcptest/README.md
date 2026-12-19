@@ -7,7 +7,7 @@ that run in CI: start the server, call its tools, check what an agent will actua
 the build when a change would break the agents and clients that depend on it.
 
 - **pytest plugin**: an `mcp` fixture connected to your server, plus schema snapshots.
-- **Linter**: 21 rules for tool names, descriptions, schemas and annotations, including hidden
+- **Linter**: 22 rules for tool names, descriptions, schemas and annotations, including hidden
   instructions aimed at the model ("tool poisoning") and missing or wrong `readOnlyHint` /
   `destructiveHint`.
 - **Breaking-change diff**: removed tools, new required parameters, narrowed types, removed
@@ -158,6 +158,7 @@ Pass `allow_compatible=True` to fail only on breaking changes.
 | MCP019 | warning | `readOnlyHint: true` on a tool whose name starts with a write verb (`delete_file`, `sendEmail`, `github.create_issue`) |
 | MCP020 | warning | Name is valid MCP but over 64 characters or contains `.`, which OpenAI function names and Claude-based clients reject |
 | MCP021 | info | Name is over 44 characters, so a client prefix such as `mcp__<server>__` can push it past 64 |
+| MCP022 | warning | A property name anywhere in `inputSchema` (`accounts[]`, `$filter`, `StartTime<`) is not 1-64 characters of `A-Z a-z 0-9 _ . -`, which Claude rejects |
 
 ### Tool names that clients reject
 
@@ -168,6 +169,17 @@ fail to load, or the client silently renames the tool. MCP020 flags names that a
 that limit. MCP021 (info) flags names over 44 characters, because clients add a prefix of
 about 20 characters (`mcp__my-server__`) before the limit is checked. If you can't rename the
 tools, [schemashim](../schemashim/)'s `--max-name-length` shortens them in a proxy.
+
+### Property names that Claude rejects
+
+Claude (the API, Claude Code, Claude Desktop, and Claude on Bedrock or Vertex) only accepts
+property names of 1-64 characters of `A-Z a-z 0-9 _ . -` in a tool's input schema, at any
+depth. One bad name, common in servers generated from OpenAPI specs (`accounts[]`, `$filter`,
+`@odata.type`, `StartTime<`), fails every request in the session with
+`tools.N.custom.input_schema.properties: Property keys should match pattern`, not only calls
+to that tool. MCP022 lists those names with their path (`filter.$top`, `rows[].<from>`), once
+per tool. If you can't rename them, `schemashim proxy --fix-keys` renames them in a proxy and
+maps the arguments back.
 
 ### Tool annotations
 

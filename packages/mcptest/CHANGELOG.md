@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 (2026-12-19)
+
+- New lint rule MCP022 (warning): a property name in `inputSchema` that Claude rejects
+  (not 1-64 characters of `A-Z a-z 0-9 _ . -`, e.g. `accounts[]`, `$filter`, `StartTime<`).
+  One such name fails every Claude request in the session with `Property keys should match
+  pattern`. Checked at any depth: nested objects, array `items`, `anyOf`/`oneOf`/`allOf`
+  branches and `$defs`. One finding per tool, with the path of each name.
+- Servers with such names that run `--fail-on warning` will see a new finding; add
+  `--ignore MCP022` to keep the old result.
+
 ## 0.4.0 (2026-12-07)
 
 - Two lint rules for tool names that are valid MCP but that model APIs reject:

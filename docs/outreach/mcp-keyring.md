@@ -67,3 +67,26 @@ https://github.com/kirodotdev/Kiro/issues/12574
 
 Not drafted: anthropics/claude-code#15961 and #33654 (closed), BeehiveInnovations/pal-mcp-server#185
 (closed).
+
+## openai/codex#43669 (`codex mcp add` can't persist env_vars, so secrets land in config.toml)
+
+https://github.com/openai/codex/issues/43669
+
+Added 2026-12-20. Post only after mcp-keyring 0.2.0 is on PyPI (it adds `migrate` for
+`config.toml`). Check the issue is still open and `codex mcp add` still has no `--env-var` flag.
+
+> Until `codex mcp add` can write `env_vars`, a workaround that keeps the value out of
+> `config.toml` for stdio servers:
+> [mcp-keyring](https://github.com/srikrishnaL/kitforge/tree/main/packages/mcp-keyring) (MIT)
+> stores the token in the OS keychain and resolves `keyring:NAME` when Codex starts the server:
+>
+> ```bash
+> uv tool install mcp-keyring && mcp-keyring set my-token
+> codex mcp add my-server --env MY_BEARER_TOKEN=keyring:my-token -- \
+>   mcp-keyring run -- npx -y mcp-remote https://example.com/mcp --transport http-only \
+>   --header 'Authorization:Bearer ${MY_BEARER_TOKEN}'
+> ```
+>
+> For servers already added with a plaintext `--env`, `mcp-keyring migrate ~/.codex/config.toml`
+> moves the values into the keychain and edits only those lines (comments and other settings
+> stay; a `.bak` is kept).

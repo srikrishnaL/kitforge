@@ -7,19 +7,21 @@ Understands the config shapes of the common clients:
 * ``servers`` (VS Code ``mcp.json``);
 * ``context_servers`` (Zed);
 * ``mcp`` with a ``command`` list and ``environment`` (opencode);
-* ``[mcp_servers.NAME]`` tables in Codex ``config.toml`` (scan only).
+* ``[mcp_servers.NAME]`` tables in Codex ``config.toml`` (migrate edits them in place, so
+  comments and other settings stay).
 """
 
+import copy
 import json
 import os
 import re
-import shlex
 import shutil
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 
+from . import tomledit
 from .expand import PREFIX, refers_to_keyring
 
 SECRET_NAME = re.compile(
@@ -103,6 +105,8 @@ class Server:
 
     def headers(self) -> Dict[str, Any]:
         h = self.data.get("headers")
+        if not isinstance(h, dict):
+            h = self.data.get("http_headers")   # Codex
         return h if isinstance(h, dict) else {}
 
     def url(self) -> Optional[str]:
@@ -159,18 +163,22 @@ def strip_jsonc(text: str) -> Tuple[str, bool]:
     return no_trailing, changed or no_trailing != cleaned
 
 
+def _toml_loads(text: str) -> Any:
+    try:
+        import tomllib  # type: ignore[import-not-found]
+    except ImportError:  # Python < 3.11
+        try:
+            import tomli as tomllib  # type: ignore[import-not-found,no-redef]
+        except ImportError:
+            raise ValueError("reading TOML needs Python 3.11+ (or `pip install tomli`)") from None
+    return tomllib.loads(text)
+
+
 def load(path: Path) -> Tuple[Any, bool]:
     """Load a JSON/JSONC or TOML config. Returns (data, had_comments)."""
     text = path.read_text(encoding="utf-8-sig")
     if path.suffix == ".toml":
-        try:
-            import tomllib  # type: ignore[import-not-found]
-        except ImportError:  # Python < 3.11
-            try:
-                import tomli as tomllib  # type: ignore[import-not-found,no-redef]
-            except ImportError:
-                raise ValueError("reading TOML needs Python 3.11+ (or `pip install tomli`)")
-        return tomllib.loads(text), False
+        return _toml_loads(text), False
     try:
         return json.loads(text), False
     except json.JSONDecodeError:
@@ -316,6 +324,7 @@ class Plan:
     wrapped: List[str] = field(default_factory=list)
     skipped: List[Finding] = field(default_factory=list)
     data: Any = None
+    text: Optional[str] = None   # TOML only: the edited file, comments and all
 
 
 def plan_migration(path: Path, only: Optional[List[str]] = None,
@@ -325,10 +334,8 @@ def plan_migration(path: Path, only: Optional[List[str]] = None,
 
     With ``store=None`` nothing is stored (dry run) but the plan is the same.
     """
-    if path.suffix == ".toml":
-        raise ValueError(f"{path}: migrate edits JSON configs only; for Codex config.toml run "
-                         "`mcp-keyring scan` and follow its instructions")
     data, had_comments = load(path)
+    original = copy.deepcopy(data)
     if had_comments:
         raise ValueError(f"{path}: has comments or trailing commas that rewriting would drop; "
                          "remove them first, or move the secrets by hand with `mcp-keyring set`")
@@ -372,11 +379,33 @@ def plan_migration(path: Path, only: Optional[List[str]] = None,
         elif moved:
             srv.set_command(cmd, args)
         for f in scan_data({"mcpServers": {srv.name: {k: v for k, v in srv.data.items()
-                                                      if k in ("headers", "url", "serverUrl",
-                                                               "httpUrl")}}}, str(path)):
+                                                      if k in ("headers", "http_headers", "url",
+                                                               "serverUrl", "httpUrl")}}}, str(path)):
             f.server = label
             plan.skipped.append(f)
+    if path.suffix == ".toml" and plan.moves:
+        plan.text = toml_text(path, original, data)
     return plan
+
+
+def toml_text(path: Path, original: Dict[str, Any], data: Dict[str, Any]) -> str:
+    """The TOML file with only the migrated values replaced, checked by parsing it again."""
+    text = path.read_text(encoding="utf-8-sig")
+    try:
+        new = tomledit.rewrite_servers(text, original.get("mcp_servers") or {},
+                                       data.get("mcp_servers") or {})
+    except tomledit.TomlEditError as e:
+        raise ValueError(f"{path}: can't edit this TOML in place ({e}); move the secrets by "
+                         "hand with `mcp-keyring set`") from None
+    try:
+        reparsed = _toml_loads(new)
+    except Exception:
+        reparsed = None
+    if reparsed != data:
+        raise ValueError(f"{path}: editing this TOML in place would not give the expected "
+                         "result; nothing was changed. Move the secrets by hand with "
+                         "`mcp-keyring set`")
+    return new
 
 
 def write_back(plan: Plan) -> Path:
@@ -393,7 +422,10 @@ def write_back(plan: Plan) -> Path:
         os.chmod(backup, 0o600)
     except OSError:
         pass
-    text = json.dumps(plan.data, indent=2, ensure_ascii=False) + "\n"
+    if plan.text is not None:
+        text = plan.text
+    else:
+        text = json.dumps(plan.data, indent=2, ensure_ascii=False) + "\n"
     tmp = path.with_name(path.name + ".mcp-keyring.tmp")
     tmp.write_text(text, encoding="utf-8")
     try:
@@ -439,11 +471,3 @@ def known_paths(cwd: Optional[Path] = None) -> List[Path]:
             seen.add(key)
             out.append(p)
     return out
-
-
-def toml_hint(f: Finding) -> str:
-    """What to write in config.toml instead of the plaintext secret."""
-    entry = entry_name(f.server, f.name)
-    return (f"mcp-keyring set {shlex.quote(entry)}   # then in [mcp_servers.{f.server}]: "
-            f"command = \"mcp-keyring\", args = [\"run\", \"--\", <old command>, <old args>...], "
-            f"env.{f.name} = \"{PREFIX}{entry}\"")

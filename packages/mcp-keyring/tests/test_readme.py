@@ -58,3 +58,17 @@ def test_readme_example_config_is_valid_json():
         srv = cfg["mcpServers"]["github"]
         assert srv["args"][:2] == ["run", "--"]
         assert srv["env"]["GITHUB_PERSONAL_ACCESS_TOKEN"] == "keyring:github"
+
+
+def test_readme_codex_example_matches(tmp_path):
+    import pytest
+
+    pytest.importorskip("tomllib" if sys.version_info >= (3, 11) else "tomli")
+    from mcp_keyring import configs
+
+    before, after = re.findall(r"```toml\n(.*?)```", README, re.S)
+    p = tmp_path / "config.toml"
+    p.write_text(before)
+    plan = configs.plan_migration(p, launcher=["/Users/ann/.local/bin/mcp-keyring"],
+                                  store=lambda e, s: None)
+    assert plan.text == after

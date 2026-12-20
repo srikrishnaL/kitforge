@@ -148,13 +148,20 @@ def test_scan_defaults_to_known_configs(tmp_path, monkeypatch, capsys):
     assert str(tmp_path / ".cursor" / "mcp.json") in capsys.readouterr().out
 
 
-def test_scan_toml_prints_manual_fix(tmp_path, capsys):
+def test_scan_then_migrate_codex_toml(fake_keyring, tmp_path, capsys):
     pytest.importorskip("tomllib" if sys.version_info >= (3, 11) else "tomli")
     p = tmp_path / "config.toml"
-    p.write_text('[mcp_servers.github]\ncommand = "npx"\nenv = { GITHUB_TOKEN = "abc123" }\n')
+    text = '# mine\n[mcp_servers.github]\ncommand = "npx"\nenv = { GITHUB_TOKEN = "abc123" }\n'
+    p.write_text(text)
     assert main(["scan", str(p)]) == 1
-    out = capsys.readouterr().out
-    assert "fix by hand" in out and "mcp-keyring set github/GITHUB_TOKEN" in out
+    assert f"fix: mcp-keyring migrate {p}" in capsys.readouterr().out
+    assert main(["migrate", str(p), "--launcher", "/opt/mcp-keyring"]) == 0
+    assert "Moved 1 secret(s)" in capsys.readouterr().out
+    assert p.read_text() == ('# mine\n[mcp_servers.github]\ncommand = "/opt/mcp-keyring"\n'
+                             'args = ["run", "--", "npx"]\n'
+                             'env = { GITHUB_TOKEN = "keyring:github/GITHUB_TOKEN" }\n')
+    assert fake_keyring.all()
+    assert (tmp_path / "config.toml.bak").read_text() == text
 
 
 def test_migrate_end_to_end_then_run(fake_keyring, tmp_path, capsys):

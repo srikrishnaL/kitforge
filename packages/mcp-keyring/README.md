@@ -1,7 +1,7 @@
 # mcp-keyring
 
 MCP client configs (`claude_desktop_config.json`, `.cursor/mcp.json`, `.mcp.json`, VS Code
-`mcp.json`, `~/.claude.json`...) keep every server's API key in plaintext, where backups,
+`mcp.json`, `~/.claude.json`, Codex `~/.codex/config.toml`...) keep every server's API key in plaintext, where backups,
 dotfile repos, screen shares and other tools can read it. Most clients can't read a key from
 the OS keychain or a `.env` file, so there is nowhere better to put it.
 
@@ -68,8 +68,32 @@ rewrites the config (keeping a `.bak` copy). It finds keys in `env` blocks (by n
 
 `scan` knows the configs of Claude Desktop, Claude Code (`~/.claude.json` including
 per-project servers, `.mcp.json`), Cursor, VS Code, Windsurf, Gemini CLI, Kiro, opencode, Zed
-and Codex (`~/.codex/config.toml`, scan only: it prints the lines to change by hand). Pass
-paths to scan other files; `--json` for CI or pre-commit.
+and Codex (`~/.codex/config.toml`). Pass paths to scan other files; `--json` for CI or
+pre-commit.
+
+### Codex `config.toml`
+
+`migrate ~/.codex/config.toml` edits the file in place: it replaces only the `command`, `args`
+and secret `env` values of the servers it moves, so your comments, profiles and other settings
+stay exactly as they were. It reads the result back and refuses to write if it doesn't parse
+to the expected config. Before and after:
+
+```toml
+[mcp_servers.github]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-github"]
+env = { GITHUB_PERSONAL_ACCESS_TOKEN = "ghp_..." }
+```
+
+```toml
+[mcp_servers.github]
+command = "/Users/ann/.local/bin/mcp-keyring"
+args = ["run", "--", "npx", "-y", "@modelcontextprotocol/server-github"]
+env = { GITHUB_PERSONAL_ACCESS_TOKEN = "keyring:github/GITHUB_PERSONAL_ACCESS_TOKEN" }
+```
+
+`[mcp_servers.NAME.env]` tables and `env.KEY = "..."` keys work too. Reading TOML needs
+Python 3.11+, or `tomli` installed on older Pythons.
 
 ## References
 
@@ -110,7 +134,7 @@ by the client win unless you pass `--override`.
 | `mcp-keyring get NAME [--masked]` | print it |
 | `mcp-keyring delete NAME` | remove it |
 | `mcp-keyring scan [PATH...] [--json]` | list plaintext keys in client configs, masked; exit 1 if any |
-| `mcp-keyring migrate PATH [--server NAME] [--dry-run] [--launcher CMD]` | move them into the keyring and rewrite the config |
+| `mcp-keyring migrate PATH [--server NAME] [--dry-run] [--launcher CMD]` | move them into the keyring and rewrite the config (JSON, or Codex `config.toml` in place) |
 
 On macOS and Linux `run` replaces itself with the server (same process id, signals and exit
 code); `--no-exec` keeps it as a parent process instead, which is what Windows always does.
@@ -124,8 +148,8 @@ separate sets, e.g. per profile.
 - Only stdio servers: a launcher can't set the headers a client sends to a remote (HTTP)
   server. `scan` reports keys in remote servers' `headers` and URLs, and `migrate` leaves them in
   place; use the client's own variable support there if it has one.
-- `migrate` edits JSON configs only, and refuses files with comments or trailing commas
-  (rewriting would drop them). Close Claude Code before migrating `~/.claude.json`, which it
+- `migrate` refuses JSON configs with comments or trailing commas (rewriting would drop
+  them). Codex `config.toml` is edited in place, so its comments are kept. Close Claude Code before migrating `~/.claude.json`, which it
   rewrites while running.
 - The secret still reaches the server as an environment variable, as before: this keeps keys
   out of config files, not away from the server process.
@@ -144,6 +168,9 @@ client would have to build it:
 - [anthropics/claude-code#15961](https://github.com/anthropics/claude-code/issues/15961) and
   [#33654](https://github.com/anthropics/claude-code/issues/33654): OS Keychain/Credential
   Manager support for MCP configuration
+- [openai/codex#43669](https://github.com/openai/codex/issues/43669) and
+  [#22029](https://github.com/openai/codex/issues/22029): `codex mcp add` puts secrets into
+  `config.toml` as plaintext; a local secret store for credentials
 - [anomalyco/opencode#63867](https://github.com/anomalyco/opencode/issues/63867): native secret
   references for MCP credentials (OS credential store)
 - [kirodotdev/Kiro#12574](https://github.com/kirodotdev/Kiro/issues/12574): Windows Credential

@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcp-keyring"
-version = "0.1.0"
-description = "Keep MCP server API keys out of plaintext client configs (claude_desktop_config.json, .cursor/mcp.json, .mcp.json, mcp.json): a launcher that reads them from the OS keyring (macOS Keychain, Windows Credential Manager, Linux Secret Service) or a .env file when the server starts, plus scan and one-command migrate of existing configs"
+version = "0.2.0"
+description = "Keep MCP server API keys out of plaintext client configs (claude_desktop_config.json, .cursor/mcp.json, .mcp.json, mcp.json, Codex config.toml): a launcher that reads them from the OS keyring (macOS Keychain, Windows Credential Manager, Linux Secret Service) or a .env file when the server starts, plus scan and one-command migrate of existing configs"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -15,7 +15,7 @@ keywords = [
   "mcp", "model context protocol", "mcp server", "api key", "secrets", "keyring", "keychain",
   "macos keychain", "windows credential manager", "secret service", "credential manager",
   "plaintext secrets", "dotenv", ".env", "env file", "environment variables", "envchain",
-  "claude desktop", "claude code", "cursor", "vs code", "windsurf", "gemini cli", "opencode", "zed",
+  "claude desktop", "claude code", "cursor", "vs code", "windsurf", "gemini cli", "opencode", "zed", "codex", "config.toml",
   "llm", "agents",
 ]
 classifiers = [

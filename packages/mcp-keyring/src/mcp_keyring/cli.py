@@ -168,12 +168,7 @@ def cmd_scan(ns: argparse.Namespace) -> int:
             for f in fs:
                 note = f"  ({f.note})" if f.note else ""
                 print(f"  {f.server}: {f.where} {f.name} = {f.masked}{note}")
-            if path.endswith(".toml"):
-                print("  fix by hand (migrate edits JSON configs only):")
-                for f in fs:
-                    if f.where == "env":
-                        print("    " + configs.toml_hint(f))
-            elif any(f.fixable for f in fs):
+            if any(f.fixable for f in fs):
                 print(f"  fix: {PROG} migrate {shlex.quote(path)}")
         n = len(findings)
         if paths:
@@ -275,8 +270,9 @@ def parser() -> argparse.ArgumentParser:
     sc.add_argument("--json", action="store_true", help="machine-readable output")
     sc.set_defaults(func=cmd_scan)
 
-    m = sub.add_parser("migrate", help="move plaintext secrets of a JSON config into the keyring")
-    m.add_argument("path", help="client config, e.g. claude_desktop_config.json or .cursor/mcp.json")
+    m = sub.add_parser("migrate", help="move plaintext secrets of a client config into the keyring")
+    m.add_argument("path", help="client config, e.g. claude_desktop_config.json, .cursor/mcp.json "
+                                "or ~/.codex/config.toml")
     m.add_argument("--server", action="append", metavar="NAME", help="only this server (repeatable)")
     m.add_argument("--dry-run", action="store_true", help="show what would change; change nothing")
     m.add_argument("--launcher", metavar="CMD",

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 (2026-12-20)
+
+- `mcp-keyring migrate ~/.codex/config.toml` now moves Codex keys too. The file is edited in
+  place: only the `command`, `args` and secret `env` values of the migrated servers change, so
+  comments, profiles and other settings stay. Works with `env = { ... }`, `[mcp_servers.NAME.env]`
+  tables and dotted `env.KEY` keys. The result is parsed again and must equal the planned config
+  before anything is written. `scan` now points Codex users to `migrate` instead of printing
+  manual steps.
+- `scan` reports keys in Codex remote servers' `http_headers`.
+
 ## 0.1.0 (2026-12-15)
 
 First release.

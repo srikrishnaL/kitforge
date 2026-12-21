@@ -23,6 +23,20 @@ def test_cache_name_depends_on_command_and_folder(tmp_path):
     assert cache_name([r"C:\Program Files\node.exe"], "/w").startswith("node.exe-")
 
 
+def test_key_env_changes_the_name_only_when_given():
+    cmd = ["npx", "-y", "@acme/server"]
+    plain = cache_name(cmd, "/w")
+    assert cache_name(cmd, "/w", [], {"TOKEN": "a"}) == plain  # same name as 0.1.0
+    a = cache_name(cmd, "/w", ["TOKEN"], {"TOKEN": "a"})
+    assert a != plain and a.startswith("npx-")
+    assert a == cache_name(cmd, "/w", ["TOKEN", "TOKEN"], {"TOKEN": "a", "OTHER": "x"})
+    assert a != cache_name(cmd, "/w", ["TOKEN"], {"TOKEN": "b"})
+    unset = cache_name(cmd, "/w", ["TOKEN"], {})
+    assert unset != cache_name(cmd, "/w", ["TOKEN"], {"TOKEN": ""}) != plain
+    assert cache_name(cmd, "/w", ["A", "B"], {"A": "1", "B": "2"}) == cache_name(
+        cmd, "/w", ["B", "A"], {"A": "1", "B": "2"})
+
+
 def test_put_reports_changes_but_ignores_meta(tmp_path):
     c = Cache(tmp_path / "s.json")
     assert c.put("tools/list v", {"tools": [1]})

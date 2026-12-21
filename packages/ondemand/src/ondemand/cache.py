@@ -3,7 +3,9 @@
 One JSON file per server, under the user's cache folder. It keeps the server's results for
 ``initialize``, ``server/discover`` and the four list methods, keyed by method, protocol
 version and cursor, so a client that asks again gets exactly what the server said last time.
-Nothing the client sends is stored, and no environment variables are read into it.
+Nothing the client sends is stored. Environment variables named with ``--key-env`` only
+change the file name (their values are hashed into it); the file holds their names, never
+their values.
 """
 
 from __future__ import annotations
@@ -49,9 +51,30 @@ def default_dir() -> Path:
     return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "mcp-ondemand"
 
 
-def cache_name(command: List[str], cwd: Optional[str] = None) -> str:
-    """A stable file name for a server: its command line and working folder, hashed."""
-    raw = json.dumps({"command": list(command), "cwd": cwd or os.getcwd()}, sort_keys=True)
+def env_fingerprint(names: List[str], environ: Optional[Dict[str, str]] = None
+                    ) -> Dict[str, Optional[str]]:
+    """SHA-256 of each named variable's value (None when it is not set), by name."""
+    env = os.environ if environ is None else environ
+    out: Dict[str, Optional[str]] = {}
+    for name in names:
+        value = env.get(name)
+        out[name] = None if value is None else hashlib.sha256(value.encode()).hexdigest()
+    return out
+
+
+def cache_name(command: List[str], cwd: Optional[str] = None,
+               key_env: Optional[List[str]] = None,
+               environ: Optional[Dict[str, str]] = None) -> str:
+    """A stable file name for a server: its command line and working folder, hashed.
+
+    ``key_env`` names environment variables whose values also pick the file, for one command
+    run with different settings (a token per account, a toolset list). Without it the name
+    is the same as in 0.1.0.
+    """
+    data: Dict[str, Any] = {"command": list(command), "cwd": cwd or os.getcwd()}
+    if key_env:
+        data["env"] = env_fingerprint(sorted(set(key_env)), environ)
+    raw = json.dumps(data, sort_keys=True)
     head = re.split(r"[\\/]", command[0])[-1] if command else "server"
     safe = "".join(c if c.isalnum() or c in "-_." else "-" for c in head)[:40] or "server"
     return f"{safe}-{hashlib.sha256(raw.encode()).hexdigest()[:12]}"
@@ -91,18 +114,22 @@ def with_list_changed(result: dict) -> dict:
 
 
 class Cache:
-    def __init__(self, path: Path, command: Optional[List[str]] = None) -> None:
+    def __init__(self, path: Path, command: Optional[List[str]] = None,
+                 key_env: Optional[List[str]] = None) -> None:
         self.path = Path(path)
         self.command = list(command or [])
+        self.key_env = sorted(set(key_env or []))
         self.entries: Dict[str, Any] = {}
         self.saved: Optional[float] = None
         self._load()
 
     @classmethod
     def for_server(cls, command: List[str], folder: Optional[Path] = None,
-                   name: Optional[str] = None) -> "Cache":
+                   name: Optional[str] = None,
+                   key_env: Optional[List[str]] = None) -> "Cache":
         folder = Path(folder) if folder else default_dir()
-        return cls(folder / f"{name or cache_name(command)}.json", command)
+        return cls(folder / f"{name or cache_name(command, key_env=key_env)}.json", command,
+                   key_env)
 
     def _load(self) -> None:
         try:
@@ -115,6 +142,8 @@ class Cache:
             self.saved = data.get("saved")
             if not self.command and isinstance(data.get("command"), list):
                 self.command = data["command"]
+            if not self.key_env and isinstance(data.get("key_env"), list):
+                self.key_env = [str(n) for n in data["key_env"]]
 
     def get(self, k: str) -> Optional[Any]:
         value = self.entries.get(k)
@@ -143,8 +172,10 @@ class Cache:
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.saved = time.time()
-        data = {"format": FORMAT, "command": self.command, "saved": self.saved,
-                "entries": self.entries}
+        data: Dict[str, Any] = {"format": FORMAT, "command": self.command,
+                                "saved": self.saved, "entries": self.entries}
+        if self.key_env:
+            data["key_env"] = self.key_env
         fd, tmp = tempfile.mkstemp(prefix=".tmp-", dir=str(self.path.parent))
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as f:
@@ -175,6 +206,7 @@ class Cache:
                 info = value.get("serverInfo") or {}
                 name = name or " ".join(str(x) for x in (info.get("name"), info.get("version"))
                                         if x)
-        return {"file": str(self.path), "command": self.command, "server": name,
+        return {"file": str(self.path), "command": self.command, "key_env": self.key_env,
+                "server": name,
                 "saved": self.saved, "versions": sorted(versions - {"-"}),
                 "tools": max(tools.values()) if tools else 0}

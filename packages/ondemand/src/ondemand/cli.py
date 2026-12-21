@@ -67,6 +67,8 @@ def _status(folder: Path, as_json: bool) -> int:
         print(f"- {Path(r['file']).stem}: {r['server'] or 'unknown server'}, {r['tools']} tools, "
               f"protocol {', '.join(r['versions']) or '?'}, saved {when}")
         print(f"    {' '.join(r['command'])}")
+        if r["key_env"]:
+            print(f"    keyed by {', '.join(r['key_env'])}")
     return 0
 
 
@@ -97,6 +99,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                         "client if its tools changed (repeatable)")
     r.add_argument("--name", metavar="NAME",
                    help="cache file name (default: made from the command and folder)")
+    r.add_argument("--key-env", action="append", default=[], metavar="VAR",
+                   help="also pick the cache by this environment variable's value, for one "
+                        "command run with different settings (repeatable; values are only "
+                        "hashed, never stored)")
     r.add_argument("--cache-dir", metavar="DIR",
                    help=f"where cache files go (default {default_dir()}, or $MCP_ONDEMAND_CACHE)")
     r.add_argument("--start-timeout", type=_positive, default=60.0, metavar="SECONDS",
@@ -115,6 +121,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                                    "then starts the server at initialize again.")
     c.add_argument("--name", metavar="NAME", help="the cache file name shown by status")
     c.add_argument("--all", action="store_true", help="delete every cache file")
+    c.add_argument("--key-env", action="append", default=[], metavar="VAR",
+                   help="with a command after --: the --key-env names given to run, read from "
+                        "this environment")
     c.add_argument("--cache-dir", metavar="DIR", help="cache folder")
     args = parser.parse_args(argv)
     folder = Path(args.cache_dir) if args.cache_dir else default_dir()
@@ -126,7 +135,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.all:
             files = sorted(folder.glob("*.json")) if folder.is_dir() else []
         elif args.name or command:
-            files = [Cache.for_server(command, folder, args.name).path]
+            files = [Cache.for_server(command, folder, args.name, args.key_env).path]
         else:
             parser.error("forget needs --name NAME, --all, or the server command after --")
         gone = 0
@@ -143,7 +152,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         parser.error("run needs the server command after --, e.g. "
                      "mcp-ondemand run -- npx -y @acme/server")
     log = _logger(args.quiet, args.log)
-    cache = Cache.for_server(command, folder, args.name)
+    if args.name and args.key_env:
+        parser.error("--key-env picks the cache name, so it can't be used with --name")
+    cache = Cache.for_server(command, folder, args.name, args.key_env)
     sup_box = []
 
     def on_hup(signum, frame):

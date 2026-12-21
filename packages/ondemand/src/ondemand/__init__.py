@@ -3,6 +3,6 @@
 from .cache import Cache
 from .supervisor import Supervisor, serve
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = ["Cache", "Supervisor", "serve", "__version__"]

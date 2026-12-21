@@ -9,9 +9,9 @@ README = (Path(__file__).parent.parent / "README.md").read_text()
 
 def test_readme_mentions_every_option():
     for cmd, flags in (("run", ("--idle", "--watch", "--name", "--cache-dir", "--start-timeout",
-                                "--quiet", "--log")),
+                                "--quiet", "--log", "--key-env")),
                        ("status", ("--json",)),
-                       ("forget", ("--name", "--all"))):
+                       ("forget", ("--name", "--all", "--key-env"))):
         res = subprocess.run([sys.executable, "-m", "ondemand", cmd, "--help"],
                              capture_output=True, text=True)
         for flag in flags:

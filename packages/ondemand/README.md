@@ -89,6 +89,10 @@ example after a token rotation.
   `node_modules`, `__pycache__` and hidden folders are skipped).
 - `--name NAME`: the cache file name. By default it is made from the command line and the
   working folder, so two configs of the same server get separate caches.
+- `--key-env VAR`: also pick the cache by the value of environment variable VAR
+  (repeatable). Use it when one command runs with different settings that change its tools,
+  for example a token per account or a toolset list (see below). Values are hashed into the
+  file name and never stored.
 - `--cache-dir DIR`: where cache files go. Default: `~/.cache/mcp-ondemand` (Linux),
   `~/Library/Caches/mcp-ondemand` (macOS), `%LOCALAPPDATA%\mcp-ondemand\cache` (Windows), or
   `$MCP_ONDEMAND_CACHE`.
@@ -97,8 +101,36 @@ example after a token rotation.
 - `--quiet`: no log lines on stderr. `--log FILE`: also append them to FILE.
 
 `mcp-ondemand status` lists the cached servers (`--json` for a script). `mcp-ondemand forget --name NAME`
-(or `--all`, or `forget -- <server command>`) deletes a cache, so the next session starts the
-server at `initialize` again.
+(or `--all`, or `forget [--key-env VAR] -- <server command>`) deletes a cache, so the next
+session starts the server at `initialize` again.
+
+## One server, several settings: `--key-env`
+
+The cache is picked by the command line and the working folder. Two configs that run the
+same command with different environment variables share it, so if those variables change
+the tools, the second config is first shown the other one's list. Name the variables that
+matter:
+
+```json
+{
+  "mcpServers": {
+    "github-work": {
+      "command": "mcp-ondemand",
+      "args": ["run", "--key-env", "GITHUB_TOOLSETS", "--", "npx", "-y", "@acme/github-mcp"],
+      "env": {"GITHUB_TOOLSETS": "repos,issues,pull_requests"}
+    },
+    "github-readonly": {
+      "command": "mcp-ondemand",
+      "args": ["run", "--key-env", "GITHUB_TOOLSETS", "--", "npx", "-y", "@acme/github-mcp"],
+      "env": {"GITHUB_TOOLSETS": "repos"}
+    }
+  }
+}
+```
+
+Each value gets its own cache file. Only a SHA-256 of each value goes into the file name;
+the file itself holds the variable names (shown by `mcp-ondemand status`), not the values,
+so it is safe to key by a token. A variable that is not set counts as its own value.
 
 ## What it does with each message
 
@@ -127,9 +159,10 @@ server at `initialize` again.
 - State kept inside the server process (an open browser, a login made through a tool, an
   in-memory database) is lost when it is stopped. Use `--idle off` for such servers; you keep
   the cached tool list and `--watch`.
-- The cache key is the command line and folder, not the environment. If you give the same
-  command different environment variables that change its tools, set `--name` per config.
-  A stale list is corrected (with `list_changed`) the next time the server starts.
+- The cache key is the command line and folder, plus only the variables named with
+  `--key-env`. If you give the same command other environment variables that change its
+  tools, add them with `--key-env` (or set `--name` per config). A stale list is corrected
+  (with `list_changed`) the next time the server starts.
 - The cache holds the server's own answers (tool names, descriptions, schemas, instructions)
   in a file readable only by you. Nothing the client sends is saved.
 - stdio servers only. For remote servers there is no process to save.

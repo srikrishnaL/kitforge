@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcp-ondemand"
-version = "0.1.0"
+version = "0.2.0"
 description = "Start stdio MCP servers on the first tool call instead of at client start-up, and stop them when idle: tools are listed from a cache, so idle servers use no memory, and --watch restarts a server you are developing"
 readme = "README.md"
 license = "MIT"

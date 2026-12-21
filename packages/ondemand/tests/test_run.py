@@ -8,6 +8,8 @@ import time
 
 import pytest
 
+from conftest import Client
+
 
 def warm(env, *flags):
     """A first session: fills the cache, then ends."""
@@ -260,3 +262,31 @@ def test_cancel_of_a_queued_request_drops_it(env):
              "params": {"requestId": rid}})
     assert c.send("ping")["id"] == rid + 1
     c.close()
+
+
+def test_key_env_keeps_one_cache_per_setting(env, tmp_path):
+    other = tmp_path / "other-tools.txt"
+    other.write_text("search\n")
+    warm(env, "--key-env", "FAKE_TOOLS")
+    second = dict(env.env, FAKE_TOOLS=str(other))
+    c = Client(second, "--key-env", "FAKE_TOOLS")
+    env.clients.append(c)
+    c.init()
+    assert env.starts() == 2  # a new setting: not answered from the first cache
+    assert c.tools() == ["search"]
+    c.close()
+    assert len(list(env.cache.glob("*.json"))) == 2
+    assert env.wait_for(lambda: env.events().count("exit") == env.starts())
+
+    # each setting is now served from its own cache, without starting the server
+    for e, tools in ((env.env, ["echo", "slow", "crash", "ask"]), (second, ["search"])):
+        c = Client(e, "--key-env", "FAKE_TOOLS")
+        env.clients.append(c)
+        c.init()
+        assert c.tools() == tools
+        c.close()
+    assert env.starts() == 2
+    for f in env.cache.glob("*.json"):
+        data = json.loads(f.read_text())
+        assert data["key_env"] == ["FAKE_TOOLS"]
+        assert str(other) not in f.read_text() and str(env.tools_file) not in f.read_text()

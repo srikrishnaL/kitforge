@@ -52,6 +52,29 @@ def test_forget_by_command_and_all(tmp_path):
     assert "deleted 2 cache files" in cli("forget", "--cache-dir", str(folder), "--all").stdout
 
 
+def test_key_env_with_status_and_forget(tmp_path, monkeypatch):
+    import os
+    folder = tmp_path / "c"
+    monkeypatch.setenv("ACME_TOKEN", "secret-1")
+    c = Cache.for_server(["a"], folder, key_env=["ACME_TOKEN"])
+    c.put("k", {})
+    c.save()
+    assert "secret" not in c.path.read_text()
+    assert "keyed by ACME_TOKEN" in cli("status", "--cache-dir", str(folder)).stdout
+    args = [sys.executable, "-m", "ondemand", "forget", "--cache-dir", str(folder),
+            "--key-env", "ACME_TOKEN", "--", "a"]
+    other = dict(os.environ, ACME_TOKEN="secret-2")
+    res = subprocess.run(args, capture_output=True, text=True, env=other)
+    assert "deleted 0 cache files" in res.stdout  # another token, another cache
+    res = subprocess.run(args, capture_output=True, text=True, env=dict(os.environ))
+    assert "deleted 1 cache file in" in res.stdout and not c.path.exists()
+
+
+def test_key_env_and_name_together_is_an_error():
+    res = cli("run", "--name", "x", "--key-env", "T", "--", "srv")
+    assert res.returncode == 2 and "can't be used with --name" in res.stderr
+
+
 def test_forget_needs_a_target():
     res = cli("forget")
     assert res.returncode == 2

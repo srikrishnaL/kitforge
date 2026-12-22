@@ -810,5 +810,50 @@
       "https://github.com/open-webui/open-webui/issues/34531"
     ],
     "reason": "2026-12-18: skipped at research. universal-tool-calling-protocol/code-mode (1.8k stars) and mksglu/context-mode (42k stars) already do it, and a sandbox is client-side work."
+  },
+  {
+    "id": "mcp-resources-as-tools",
+    "title": "Expose an MCP server's resources and prompts as tools for clients that only support tools",
+    "kind": "python",
+    "problem": "Many MCP clients only call tools, so a server's resources (docs, schemas, resource URIs returned by tools) and prompts are invisible to the model (copilot-cli#1518, #1803; codex#5059 for prompts; amazon-q-developer-cli#1462). A proxy could add list/read tools for resources and list/get tools for prompts.",
+    "request_query": "mcp resources support in:title is:issue",
+    "repo_query": "mcp resources as tools proxy",
+    "status": "shipped",
+    "evidence": [
+      "https://github.com/github/copilot-cli/issues/1518",
+      "https://github.com/github/copilot-cli/issues/1803",
+      "https://github.com/openai/codex/issues/5059",
+      "https://github.com/aws/amazon-q-developer-cli/issues/1462"
+    ],
+    "reason": "2026-12-22: added. No proxy found that does this generically (repo search shows only servers that expose both primitives themselves). 2026-12-22: shipped as mcp-resource-tools 0.1.0 (packages/resource-tools)."
+  },
+  {
+    "id": "mcp-sampling-bridge",
+    "title": "Answer sampling/createMessage for MCP clients that don't support sampling",
+    "kind": "python",
+    "problem": "Servers that call sampling/createMessage fail in clients without sampling (claude-code#1785, 195 upvotes; langchain#40485; openai-apps-sdk-examples#172). A proxy could fulfil sampling with a configured model API or a local CLI.",
+    "request_query": "mcp sampling support in:title is:issue",
+    "repo_query": "mcp sampling proxy",
+    "status": "skipped",
+    "evidence": [
+      "https://github.com/anthropics/claude-code/issues/1785",
+      "https://github.com/langchain-ai/langchain/issues/40485",
+      "https://github.com/openai/openai-apps-sdk-examples/issues/172"
+    ],
+    "reason": "2026-12-22: added. Top request wants the subscription's own model, which a key-based proxy can't give; needs a design that calls a local agent CLI or an API key the user owns. vojtechpavlik/samplellama (0 stars) bridges to Ollama only. 2026-12-22: skipped. SEP-2577 (final 2026-12-15) deprecates sampling in the 2026-07-28 spec; SDKs are marking it for removal (kotlin-sdk#816, archie-core#76), and codex/opencode/vscode/copilot-cli already added it."
+  },
+  {
+    "id": "mcp-roots-supply",
+    "title": "Supply roots/list for MCP clients without roots support",
+    "kind": "python",
+    "problem": "Servers that scope file access by client roots get 'Roots not supported' in clients that lack roots (oh-my-tool#29, kgdiff#208, quarkus-test-suite#3130). A stdio proxy could answer roots/list from --root paths or the cwd.",
+    "request_query": "mcp roots support in:title is:issue",
+    "repo_query": "mcp roots proxy",
+    "status": "skipped",
+    "evidence": [
+      "https://github.com/oh-my-tool/oh-my-tool/issues/29",
+      "https://github.com/iiwish/kgdiff/issues/208"
+    ],
+    "reason": "2026-12-22: added. Main clients (gemini-cli, opencode, goose) already added roots; weak, mostly closed demand. 2026-12-22: skipped. SEP-2577 deprecates roots (new implementations SHOULD NOT adopt it)."
   }
 ]

@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-resource-tools"
+version = "0.1.0"
+description = "Give an MCP server's resources and prompts to clients that only call tools (GitHub Copilot CLI, agent frameworks, chat platforms): a stdio proxy that adds list_resources, read_resource, list_prompts and get_prompt tools"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Sri Krishna Lingamaneni" }]
+keywords = [
+  "mcp", "model context protocol", "mcp server", "mcp proxy", "mcp resources", "mcp prompts",
+  "resources/read", "resources/list", "prompts/get", "resource_link", "resources as tools",
+  "prompts as tools", "copilot cli", "github copilot", "codex", "kiro", "amazon q", "librechat",
+  "strands", "llm", "agents",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Libraries",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7", "pytest-mcp-server>=0.5", "mcp>=1.10; python_version >= '3.10'"]
+
+[project.scripts]
+mcp-resource-tools = "resource_tools.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/srikrishnaL/kitforge/tree/main/packages/resource-tools"
+Source = "https://github.com/srikrishnaL/kitforge"
+Issues = "https://github.com/srikrishnaL/kitforge/issues"
+Changelog = "https://github.com/srikrishnaL/kitforge/blob/main/packages/resource-tools/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/resource_tools"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

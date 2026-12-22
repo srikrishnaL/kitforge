@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-18T07:41:45Z",
+  "generated": "2026-12-22T07:40:00Z",
   "method": "score = 55% demand (open requests, top upvotes) + 45% gap (best existing project's stars, staleness)",
   "ideas": [
     {
@@ -188,6 +188,53 @@
       "reason": "2026-11-08: no real requests found; matches are about OS location indicators and privacy policies, not GPS track anonymization."
     },
     {
+      "id": "mcp-sampling-bridge",
+      "title": "Answer sampling/createMessage for MCP clients that don't support sampling",
+      "status": "skipped",
+      "score": 79,
+      "demand": 0.683,
+      "gap": 0.914,
+      "open_requests": 62,
+      "top_requests": [
+        {
+          "title": "[Feature Request] Support for MCP Sampling to leverage Claude Max subscriptions and reduce API costs",
+          "url": "https://github.com/anthropics/claude-code/issues/1785",
+          "reactions": 195
+        },
+        {
+          "title": "[FEATURE] Strands MCP client should support prompts/resources/sampling",
+          "url": "https://github.com/strands-agents/harness-sdk/issues/151",
+          "reactions": 20
+        },
+        {
+          "title": "Feature Request: Add MCP Client Sampling Support to Codex",
+          "url": "https://github.com/openai/codex/issues/4929",
+          "reactions": 10
+        },
+        {
+          "title": "[FEATURE]: Add MCP sampling support (createMessage)",
+          "url": "https://github.com/anomalyco/opencode/issues/11948",
+          "reactions": 10
+        },
+        {
+          "title": "MCP Feature Request: Support Client Sampling",
+          "url": "https://github.com/google-gemini/gemini-cli/issues/10704",
+          "reactions": 10
+        }
+      ],
+      "best_existing": {
+        "repo": "vikrantjain/mcp-oauth-proxy-demo",
+        "url": "https://github.com/vikrantjain/mcp-oauth-proxy-demo",
+        "stars": 1,
+        "months_since_push": 10.3
+      },
+      "existing_projects": 6,
+      "queries": {
+        "requests": "mcp sampling support in:title is:issue",
+        "existing": "mcp sampling proxy"
+      }
+    },
+    {
       "id": "skills-over-mcp-bridge",
       "title": "Install SEP-2640 skills served by MCP servers into hosts that lack the extension",
       "status": "shipped",
@@ -274,6 +321,48 @@
       "queries": {
         "requests": "mcp \"expected array, received string\" is:issue",
         "existing": "mcp stringified arguments coerce"
+      }
+    },
+    {
+      "id": "mcp-resources-as-tools",
+      "title": "Expose an MCP server's resources and prompts as tools for clients that only support tools",
+      "status": "shipped",
+      "score": 76,
+      "demand": 0.563,
+      "gap": 1.0,
+      "open_requests": 183,
+      "top_requests": [
+        {
+          "title": "Support for MCP resources",
+          "url": "https://github.com/pydantic/pydantic-ai/issues/1783",
+          "reactions": 24
+        },
+        {
+          "title": "Support MCP resources and prompts.",
+          "url": "https://github.com/github/copilot-cli/issues/1518",
+          "reactions": 20
+        },
+        {
+          "title": "[FEATURE] Strands MCP client should support prompts/resources/sampling",
+          "url": "https://github.com/strands-agents/harness-sdk/issues/151",
+          "reactions": 20
+        },
+        {
+          "title": "[FEATURE]: Support MCP Resources (resources/read) in addition to MCP Tools",
+          "url": "https://github.com/anomalyco/opencode/issues/15535",
+          "reactions": 19
+        },
+        {
+          "title": "Add support for MCP resources",
+          "url": "https://github.com/aws/amazon-q-developer-cli/issues/1462",
+          "reactions": 15
+        }
+      ],
+      "best_existing": null,
+      "existing_projects": 0,
+      "queries": {
+        "requests": "mcp resources support in:title is:issue",
+        "existing": "mcp resources as tools proxy"
       }
     },
     {
@@ -908,6 +997,48 @@
       }
     },
     {
+      "id": "mcp-roots-supply",
+      "title": "Supply roots/list for MCP clients without roots support",
+      "status": "skipped",
+      "score": 67,
+      "demand": 0.408,
+      "gap": 1.0,
+      "open_requests": 45,
+      "top_requests": [
+        {
+          "title": "Add roots support for MCP servers",
+          "url": "https://github.com/google-gemini/gemini-cli/issues/2847",
+          "reactions": 9
+        },
+        {
+          "title": "Support MCP Roots",
+          "url": "https://github.com/anomalyco/opencode/issues/2308",
+          "reactions": 7
+        },
+        {
+          "title": "Support for MCP \"roots\"",
+          "url": "https://github.com/dagger/dagger/issues/10095",
+          "reactions": 2
+        },
+        {
+          "title": "Feature Request: Full Support for MCP Roots Protocol in Goose",
+          "url": "https://github.com/aaif-goose/goose/issues/6556",
+          "reactions": 1
+        },
+        {
+          "title": "MCP: support client roots for relative graph paths",
+          "url": "https://github.com/iiwish/kgdiff/issues/208",
+          "reactions": 0
+        }
+      ],
+      "best_existing": null,
+      "existing_projects": 0,
+      "queries": {
+        "requests": "mcp roots support in:title is:issue",
+        "existing": "mcp roots proxy"
+      }
+    },
+    {
       "id": "mcp-prm",
       "title": "RFC 9728 Protected Resource Metadata and 401 challenges for HTTP MCP servers",
       "status": "skipped",
@@ -1508,7 +1639,7 @@
     {
       "id": "mcp-lazy-start",
       "title": "Start stdio MCP servers on first tool call and stop them when idle",
-      "status": "idea",
+      "status": "shipped",
       "score": 54,
       "demand": 0.226,
       "gap": 0.914,

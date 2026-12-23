@@ -42,11 +42,12 @@ class ResultProxy:
 
     def __init__(self, *, keep: bool = False, inline: bool = True, max_links: int = 5,
                  max_text: int = DEFAULT_MAX_TEXT, timeout: float = 10.0, quiet: bool = False,
-                 structured: str = "missing",
+                 structured: str = "missing", join: bool = False,
                  log: Optional[TextIO] = None,
                  emit: Optional[Callable[[dict], None]] = None) -> None:
         self.keep = keep
         self.structured = structured
+        self.join = join
         self.inline = inline
         self.max_links = max_links
         self.max_text = max_text
@@ -162,7 +163,7 @@ class ResultProxy:
     def _flat(self, msg: dict, contents: Dict[str, Optional[List[dict]]]) -> dict:
         result = msg.get("result")
         flat = flatten(result, keep=self.keep, read=contents.get if contents else None,
-                       max_text=self.max_text, structured=self.structured)
+                       max_text=self.max_text, structured=self.structured, join=self.join)
         if not flat.changed:
             return msg
         self.flattened += 1
@@ -184,10 +185,10 @@ def _unique(items: List[str]) -> List[str]:
 
 def run(command: List[str], *, keep: bool = False, inline: bool = True, max_links: int = 5,
         max_text: int = DEFAULT_MAX_TEXT, timeout: float = 10.0, quiet: bool = False,
-        structured: str = "missing", log: Optional[TextIO] = None, stdin: Optional[BinaryIO] = None,
+        structured: str = "missing", join: bool = False, log: Optional[TextIO] = None, stdin: Optional[BinaryIO] = None,
         stdout: Optional[BinaryIO] = None) -> int:
     proxy = ResultProxy(keep=keep, inline=inline, max_links=max_links, max_text=max_text,
-                        timeout=timeout, quiet=quiet, structured=structured, log=log)
+                        timeout=timeout, quiet=quiet, structured=structured, join=join, log=log)
     relay = Relay(command, to_server=proxy.to_server, to_client=proxy.to_client,
                   stdin=stdin, stdout=stdout, name="flatresult proxy")
     proxy.emit = relay.send_to_client

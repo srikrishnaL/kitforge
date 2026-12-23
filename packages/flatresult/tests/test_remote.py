@@ -137,6 +137,12 @@ def test_structured_only_result_gets_text_without_reads():
     assert len(server.requests) == 1
 
 
+def test_join_merges_text_blocks():
+    result = {"content": [{"type": "text", "text": "a"}, {"type": "text", "text": "b"}]}
+    start, data = call(FlatResult(FakeServer(result), quiet=True, join=True), TOOLS_CALL)
+    assert messages(start, data)[0]["result"]["content"] == [{"type": "text", "text": "a\n\nb"}]
+
+
 def test_plain_result_passes_byte_for_byte():
     result = {"content": [{"type": "text", "text": "hi"}]}
     server = FakeServer(result)

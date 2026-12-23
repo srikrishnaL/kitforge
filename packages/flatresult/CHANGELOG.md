@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 (2026-12-23)
+
+- `--join` (proxy, http and check), `flatten(..., join=True)` and `FlatResult(app, join=True)`:
+  put every text block of a result into one, separated by a blank line, for clients that pass
+  only one text block to the model (Gemini's connected apps, clients that take `content[0]`).
+  Text made from resources and `structuredContent` is joined too; image blocks, and with
+  `--keep` the original blocks, stay where they were. The first block's other fields
+  (`annotations`, `_meta`) are kept. Results with one text block or none are not changed.
+
 ## 0.3.0 (2026-12-17)
 
 - `flatresult http URL`: a local reverse proxy for remote (Streamable HTTP) MCP servers, for

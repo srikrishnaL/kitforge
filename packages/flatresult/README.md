@@ -64,6 +64,7 @@ flatresult: structuredContent: structuredContent -> text block (412 chars)
 | `--max-text CHARS` | Cut resource text put inline after CHARS characters (default 100,000), with a note saying how much was left out. |
 | `--timeout SECONDS` | If the server has not answered `resources/read` by then, send the result with the links as text (default 10). |
 | `--structured always` | Also add the `structuredContent` JSON when the text block only summarises it ("11 items returned. Details are in structuredContent."). Skipped when a text block already holds the same JSON. `--structured off` never adds it; the default, `missing`, adds it only when there is no text block. |
+| `--join` | Put every text block of the result into one, separated by a blank line, for clients that read only one text block (Gemini's connected apps, wrappers that take `content[0]`). Image blocks are left as they are. |
 | `--quiet` / `--log FILE` | Don't report rewrites, or append them to a file instead of stderr. |
 
 Only the results of the client's own `tools/call` requests are touched. Everything else passes
@@ -117,6 +118,7 @@ untouched.
 | embedded text resource (`type: "resource"`, `text`) | a text block: `<uri> (<mime type>):` and the text |
 | embedded image blob | an `image` block |
 | other embedded blobs, `audio` | a short note: `[binary resource file:///r.pdf: application/pdf, 52,113 bytes, not shown]` |
+| several text blocks, with `--join` | one text block holding all of them, where the first one was |
 | `text`, `image`, unknown block types | unchanged |
 
 ## In your own client or server: one function
@@ -131,7 +133,7 @@ flat.result["content"]   # [{"type": "text", "text": '{"temp": 21.5, "unit": "C"
 # ['structuredContent: structuredContent -> text block (27 chars)']
 ```
 
-`flatten(result, keep=False, read=None, max_text=100_000, structured="missing")` takes a
+`flatten(result, keep=False, read=None, max_text=100_000, structured="missing", join=False)` takes a
 `tools/call` result (a dict) and returns `Flattened(result, changes)`. It never changes its input, and returns the same
 object when nothing needs rewriting. Pass `read`, a function from a uri to the `contents` list
 of a `resources/read` result (or `None`), to put linked resources inline. `links(result)` lists
@@ -173,6 +175,23 @@ echo '{"content": [{"type": "text", "text": "2 items returned."}],
 rewrote structuredContent: structuredContent -> text block (31 chars)
 ```
 
+### Clients that read only one text block: `--join`
+
+Some clients pass only one text block of a result to the model, so a server that sends its data
+and a note (a conversation id, a footer, a "more results" hint) as separate blocks loses one of
+them. `--join` sends one text block with all of them. Combine it with `--structured always` to
+also fold the `structuredContent` JSON into that block.
+
+```bash
+echo '{"content": [{"type": "text", "text": "{\"items\": [1, 2]}"},
+             {"type": "text", "text": "{\"conversation_id\": \"01a2\"}"}]}' \
+  | flatresult check --join
+```
+
+```text
+rewrote content: text -> 2 text blocks joined into one
+```
+
 ## Why this exists
 
 The spec says a tool that returns `structuredContent` SHOULD also return the JSON as text, and
@@ -193,6 +212,12 @@ one client lose the data another client shows:
   [google-gemini/gemini-cli#30545](https://github.com/google-gemini/gemini-cli/issues/30545):
   the text block is only a summary and the data in `structuredContent` never reaches the model
   (`--structured always`).
+- [PostHog/posthog-js#6243](https://github.com/PostHog/posthog-js/issues/6243): Gemini read
+  only the second of two text blocks and reported an empty result (fixed in that server;
+  `--join` does the same for any server),
+  [aberemia24/code-executor-MCP#74](https://github.com/aberemia24/code-executor-MCP/issues/74)
+  and [dhyansraj/mcp-mesh#1630](https://github.com/dhyansraj/mcp-mesh/issues/1630): clients
+  that keep only the first text block.
 - [charmbracelet/crush#3846](https://github.com/charmbracelet/crush/issues/3846): embedded
   resources render as a raw Go struct pointer.
 - [microsoft/copilot-sdk#2816](https://github.com/microsoft/copilot-sdk/issues/2816),

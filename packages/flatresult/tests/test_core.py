@@ -202,3 +202,49 @@ def test_structured_off_never_adds_json_but_still_converts_blocks():
 def test_unknown_structured_mode_is_an_error():
     with pytest.raises(ValueError, match="structured must be one of"):
         flatten({"content": []}, structured="sometimes")
+
+
+# -- join ----------------------------------------------------------------------------------
+
+def test_join_puts_every_text_block_into_the_first():
+    # @posthog/mcp appends the conversation id as a second block; Gemini read only that one
+    result = {"content": [{"type": "text", "text": '{"items": [1, 2]}',
+                           "annotations": {"audience": ["assistant"]}},
+                          {"type": "image", "data": PNG, "mimeType": "image/png"},
+                          {"type": "text", "text": '{"conversation_id": "01a2"}'}]}
+    flat = flatten(result, join=True)
+    assert flat.result["content"] == [
+        {"type": "text", "text": '{"items": [1, 2]}\n\n{"conversation_id": "01a2"}',
+         "annotations": {"audience": ["assistant"]}},
+        {"type": "image", "data": PNG, "mimeType": "image/png"}]
+    assert [str(c) for c in flat.changes] == ["content: text -> 2 text blocks joined into one"]
+    assert len(result["content"]) == 3  # the input is not changed
+    assert needs_flattening(result, join=True) and not needs_flattening(result)
+
+
+def test_join_leaves_one_text_block_and_no_text_alone():
+    for result in ({"content": [{"type": "text", "text": "hi"}]},
+                   {"content": [{"type": "image", "data": PNG, "mimeType": "image/png"}]},
+                   {"content": [{"type": "text", "text": "a"}, {"type": "text", "text": 5}]},
+                   {"content": []}):
+        flat = flatten(result, join=True)
+        assert flat.result is result and not flat.changed
+
+
+def test_join_includes_text_made_from_resources_and_structured_content():
+    result = {"content": [{"type": "text", "text": "2 items returned."},
+                          {"type": "resource", "resource": {"uri": "file:///a.txt",
+                                                            "text": "alpha"}}],
+              "structuredContent": {"items": ["/a.txt"]}}
+    flat = flatten(result, structured="always", join=True)
+    assert flat.result["content"] == [{"type": "text", "text":
+                                       '2 items returned.\n\nfile:///a.txt:\nalpha'
+                                       '\n\n{"items": ["/a.txt"]}'}]
+    assert [c.kind for c in flat.changes] == ["resource", "structuredContent", "text"]
+
+
+def test_join_with_keep_keeps_the_original_non_text_blocks():
+    res = {"type": "resource", "resource": {"uri": "file:///a.txt", "text": "alpha"}}
+    flat = flatten({"content": [{"type": "text", "text": "x"}, res]}, keep=True, join=True)
+    assert flat.result["content"] == [{"type": "text", "text": "x\n\nfile:///a.txt:\nalpha"},
+                                      res]

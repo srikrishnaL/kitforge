@@ -40,3 +40,14 @@ def test_readme_structured_always_command():
     assert res.returncode == 2
     assert res.stderr == "rewrote structuredContent: structuredContent -> text block (31 chars)\n"
     assert json.loads(res.stdout)["content"][1]["text"] == '{"items": ["/a.txt", "/b.txt"]}'
+
+
+def test_readme_join_command():
+    res = subprocess.run([sys.executable, "-m", "flatresult", "check", "--join"],
+                         input='{"content": [{"type": "text", "text": "{\\"items\\": [1, 2]}"},\n'
+                               '             {"type": "text", "text": "{\\"conversation_id\\": \\"01a2\\"}"}]}',
+                         capture_output=True, text=True)
+    assert res.returncode == 2
+    assert res.stderr == "rewrote content: text -> 2 text blocks joined into one\n"
+    assert json.loads(res.stdout)["content"] == [
+        {"type": "text", "text": '{"items": [1, 2]}\n\n{"conversation_id": "01a2"}'}]

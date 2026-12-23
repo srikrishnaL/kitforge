@@ -79,7 +79,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         return run(command, keep=args.keep, inline=not args.no_inline,
                    max_links=args.max_links, max_text=args.max_text, timeout=args.timeout,
-                   quiet=args.quiet, structured=args.structured, log=log)
+                   quiet=args.quiet, structured=args.structured, join=args.join, log=log)
     finally:
         if log is not None:
             log.close()
@@ -108,7 +108,7 @@ def _open_log(args: argparse.Namespace, parser: argparse.ArgumentParser) -> Opti
 
 
 def build_app(url: str, *, keep: bool = False, inline: bool = True, max_links: int = 5,
-              max_text: int = DEFAULT_MAX_TEXT, structured: str = "missing",
+              max_text: int = DEFAULT_MAX_TEXT, structured: str = "missing", join: bool = False,
               timeout: float = 10.0, quiet: bool = False, log: Optional[TextIO] = None,
               upstream_timeout: Optional[float] = None, client: Any = None) -> Any:
     """The ``flatresult http`` app: :class:`FlatResult` around a :class:`Forward` to ``url``."""
@@ -118,7 +118,7 @@ def build_app(url: str, *, keep: bool = False, inline: bool = True, max_links: i
     origin, path = split_url(url)
     return FlatResult(Forward(origin, client=client, timeout=upstream_timeout), keep=keep,
                       inline=inline, max_links=max_links, max_text=max_text,
-                      structured=structured, timeout=timeout, path=path, quiet=quiet, log=log)
+                      structured=structured, join=join, timeout=timeout, path=path, quiet=quiet, log=log)
 
 
 def _http(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
@@ -141,7 +141,8 @@ def _http(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
           f"http://{host}:{args.port}{path}", file=sys.stderr, flush=True)
     app = build_app(args.url, keep=args.keep, inline=not args.no_inline,
                     max_links=args.max_links, max_text=args.max_text,
-                    structured=args.structured, timeout=args.timeout, quiet=args.quiet,
+                    structured=args.structured, join=args.join, timeout=args.timeout,
+                    quiet=args.quiet,
                     log=log, upstream_timeout=args.upstream_timeout)
     try:
         uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
@@ -163,6 +164,9 @@ def _common(p: argparse.ArgumentParser) -> None:
                         "(default) when the result has no text block; always also after a "
                         "text block that only summarises it, unless a text block already "
                         "holds the same JSON; off never")
+    p.add_argument("--join", action="store_true",
+                   help="put all text blocks of a result into one (for clients such as "
+                        "Gemini that read only one text block)")
 
 
 def _check(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
@@ -181,7 +185,7 @@ def _check(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     if isinstance(doc, dict) and isinstance(doc.get("result"), dict) and "jsonrpc" in doc:
         doc = doc["result"]
     flat = flatten(doc, keep=args.keep, max_text=args.max_text,
-                   structured=args.structured)
+                   structured=args.structured, join=args.join)
     for change in flat.changes:
         print(f"rewrote {change}", file=sys.stderr)
     print(json.dumps(flat.result, ensure_ascii=False, indent=2))

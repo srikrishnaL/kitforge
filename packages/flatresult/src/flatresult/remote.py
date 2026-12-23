@@ -42,14 +42,14 @@ _EVENT_END = re.compile(rb"\r\n\r\n|\n\n|\r\r")
 class FlatResult:
     """Flatten the tool results of the wrapped Streamable HTTP MCP server.
 
-    ``keep``, ``inline``, ``max_links``, ``max_text``, ``structured`` and ``timeout`` work as
+    ``keep``, ``inline``, ``max_links``, ``max_text``, ``structured``, ``join`` and ``timeout`` work as
     in ``flatresult proxy``. ``path`` limits the middleware to one URL path. Reports go to
     ``log`` (default stderr) unless ``quiet``.
     """
 
     def __init__(self, app: Callable[..., Awaitable[None]], *, keep: bool = False,
                  inline: bool = True, max_links: int = 5, max_text: int = DEFAULT_MAX_TEXT,
-                 structured: str = "missing", timeout: float = 10.0,
+                 structured: str = "missing", join: bool = False, timeout: float = 10.0,
                  path: Optional[str] = None, quiet: bool = False,
                  log: Optional[TextIO] = None) -> None:
         if structured not in STRUCTURED_MODES:
@@ -60,6 +60,7 @@ class FlatResult:
         self.max_links = max_links
         self.max_text = max_text
         self.structured = structured
+        self.join = join
         self.timeout = timeout
         self.path = path.rstrip("/") if path else None
         self.quiet = quiet
@@ -101,7 +102,7 @@ class FlatResult:
             read = await asyncio.gather(*(self._read(scope, uri, meta) for uri in uris))
             contents = dict(zip(uris, read))
         flat = flatten(result, keep=self.keep, read=contents.get if contents else None,
-                       max_text=self.max_text, structured=self.structured)
+                       max_text=self.max_text, structured=self.structured, join=self.join)
         if not flat.changed:
             return reply
         self.flattened += 1

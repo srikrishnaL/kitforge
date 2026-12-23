@@ -119,3 +119,26 @@ PyPI.
 
 Check first: that the n8n instance can reach the machine running the proxy (self-hosted n8n on
 the same network or host); skip the post if the reporter uses n8n Cloud.
+
+## Added 2026-12-23 (flatresult 0.4.0): clients that read only one text block
+
+Post only after flatresult 0.4.0 is on PyPI, and only if the issue is still open. Not for
+PostHog/posthog-js#6243 (fixed in that server on 2026-12-17) or dhyansraj/mcp-mesh#1630 (the
+maintainers are changing their own Java API; a proxy is no help there).
+
+### aberemia24/code-executor-MCP#74 (`callTool()` keeps only `content[0]` text)
+
+https://github.com/aberemia24/code-executor-MCP/issues/74
+
+> Until `callTool()` reads every block, a workaround for the servers you call: I wrote
+> [flatresult](https://github.com/srikrishnaL/kitforge/tree/main/packages/flatresult) (MIT, no
+> dependencies), a stdio proxy you put in front of a server command. `--join` sends every text
+> block as one, and embedded resources and `resource_link` blocks are turned into text first,
+> so the first block holds the whole result:
+>
+> ```json
+> { "command": "uvx", "args": ["flatresult", "proxy", "--join", "--", "npx", "-y", "@acme/mcp-server"] }
+> ```
+>
+> Each rewrite is logged on stderr (`flatresult: content: text -> 3 text blocks joined into
+> one`), so it also shows which tools return more than one block.

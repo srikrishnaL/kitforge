@@ -16,7 +16,10 @@ print a raw struct, or fail the whole call ("Unsupported response item type: res
 * embedded blob resource: an ``image`` block for images, otherwise a short text note;
 * ``audio``: a short text note.
 
-``text`` and ``image`` blocks are never changed, and a result that needs nothing is returned
+With ``join=True`` all text blocks (the server's and the ones added above) become one text
+block, for clients that read only one of them (Gemini's connected apps, some SDK wrappers).
+
+Without ``join``, ``text`` and ``image`` blocks are never changed, and a result that needs nothing is returned
 as the same object.
 """
 
@@ -31,19 +34,21 @@ from typing import Any, Callable, Dict, List, Optional
 PLAIN = ("text", "image")
 DEFAULT_MAX_TEXT = 100_000  # characters of resource text put inline, per block
 STRUCTURED_MODES = ("missing", "always", "off")
+JOIN_SEPARATOR = "\n\n"
 
 
 @dataclass
 class Change:
     """One rewrite: ``index`` is the block's position in the original ``content`` (-1 for
-    the text added from ``structuredContent``)."""
+    the text added from ``structuredContent``, -2 for text blocks joined into one)."""
 
     index: int
     kind: str
     note: str
 
     def __str__(self) -> str:
-        where = "structuredContent" if self.index < 0 else f"content[{self.index}]"
+        where = ("structuredContent" if self.index == -1 else "content" if self.index < 0
+                 else f"content[{self.index}]")
         return f"{where}: {self.kind} -> {self.note}"
 
 
@@ -62,9 +67,10 @@ class Flattened:
 Reader = Callable[[str], Optional[List[dict]]]
 
 
-def needs_flattening(result: Any, *, keep: bool = False, structured: str = "missing") -> bool:
+def needs_flattening(result: Any, *, keep: bool = False, structured: str = "missing",
+                     join: bool = False) -> bool:
     """True when :func:`flatten` would change ``result``."""
-    return flatten(result, keep=keep, structured=structured).changed
+    return flatten(result, keep=keep, structured=structured, join=join).changed
 
 
 def links(result: Any) -> List[str]:
@@ -78,7 +84,8 @@ def links(result: Any) -> List[str]:
 
 
 def flatten(result: Any, *, keep: bool = False, read: Optional[Reader] = None,
-            max_text: int = DEFAULT_MAX_TEXT, structured: str = "missing") -> Flattened:
+            max_text: int = DEFAULT_MAX_TEXT, structured: str = "missing",
+            join: bool = False) -> Flattened:
     """Return ``result`` rewritten for text-only clients, and what was changed.
 
     ``keep=True`` leaves the original blocks in place and adds the text after them, for
@@ -90,6 +97,10 @@ def flatten(result: Any, *, keep: bool = False, read: Optional[Reader] = None,
     ``"missing"`` (default) only when the result has no text block; ``"always"`` also when
     the text blocks only summarise it ("11 items returned, details in structuredContent"),
     unless one of them already holds the same JSON; ``"off"`` never.
+
+    ``join=True`` puts every text block into one, where the first one was, separated by a
+    blank line (image blocks and, with ``keep``, the original blocks stay as they are). It is
+    for clients that pass only one text block of a result to the model.
     """
     if structured not in STRUCTURED_MODES:
         raise ValueError(f"structured must be one of {', '.join(STRUCTURED_MODES)}, "
@@ -125,6 +136,11 @@ def flatten(result: Any, *, keep: bool = False, read: Optional[Reader] = None,
         out.append(_text(text))
         changes.append(Change(-1, "structuredContent", f"text block ({len(text)} chars)"))
 
+    if join:
+        out, joined = _join(out)
+        if joined:
+            changes.append(Change(-2, "text", f"{joined} text blocks joined into one"))
+
     if not changes:
         return Flattened(result)
     return Flattened(dict(result, content=out), changes)
@@ -152,6 +168,20 @@ def _wants_json(content: List[Any], data: Any, mode: str) -> bool:
         except ValueError:
             continue
     return True
+
+
+def _join(blocks: List[Any]):
+    """``blocks`` with every text block put into the first one, and how many were joined."""
+    at = [i for i, b in enumerate(blocks)
+          if isinstance(b, dict) and b.get("type") == "text" and isinstance(b.get("text"), str)]
+    if len(at) < 2:
+        return blocks, 0
+    first = blocks[at[0]]
+    # keep the first block's other fields (annotations, _meta); the rest are dropped with it
+    merged = dict(first, text=JOIN_SEPARATOR.join(blocks[i]["text"] for i in at))
+    drop = set(at[1:])
+    out = [merged if i == at[0] else b for i, b in enumerate(blocks) if i not in drop]
+    return out, len(at)
 
 
 # -- block conversions -------------------------------------------------------------------

@@ -95,6 +95,15 @@ def test_structured_always_adds_the_data_after_a_summary(session):
     assert "structuredContent -> text block" in s.close()
 
 
+def test_join_gives_one_text_block(session):
+    s = session("--structured", "always", "--join")
+    content = s.call("summary_only")["content"]
+    assert len(content) == 1
+    assert content[0]["text"] == ("2 items returned. Details are in structuredContent.\n\n"
+                                  '{"items": ["/a.txt", "/b.txt"], "hasMore": false}')
+    assert "2 text blocks joined into one" in s.close()
+
+
 def test_structured_off_leaves_structured_only_results(session):
     s = session("--structured", "off")
     assert s.call("structured_only")["content"] == []

@@ -36,7 +36,7 @@ def test_a_missing_server_command_reports_127():
 
 
 def test_version():
-    assert run("--version").stdout.startswith("flatresult 0.3.0")
+    assert run("--version").stdout.startswith("flatresult 0.4.0")
 
 
 def test_check_structured_always_and_bad_mode():

@@ -55,3 +55,44 @@ https://github.com/openai/codex/issues/5059
 > command = "mcp-resource-tools"
 > args = ["proxy", "--only", "prompts", "--", "npx", "-y", "@acme/docs-server"]
 > ```
+
+## LibreChat-AI/LibreChat#8210 (Support MCP Resources)
+
+https://github.com/LibreChat-AI/LibreChat/issues/8210
+
+Post only after mcp-resource-tools 0.2.0 is on PyPI (it adds the `http` mode used here).
+Open on 2026-12-24 (5 upvotes).
+
+> Until LibreChat reads resources itself, a workaround that also works for servers you add by
+> URL: [mcp-resource-tools](https://github.com/srikrishnaL/kitforge/tree/main/packages/resource-tools)
+> (MIT) runs a small local proxy in front of the server and adds `list_resources`,
+> `read_resource`, `list_prompts` and `get_prompt` tools, answered with the server's own
+> `resources/*` and `prompts/*` methods (sent with LibreChat's headers, so the same session
+> and auth).
+>
+> ```bash
+> pip install "mcp-resource-tools[http]"
+> mcp-resource-tools http https://mcp.example.com/mcp --port 8080 --host 0.0.0.0
+> ```
+>
+> ```yaml
+> mcpServers:
+>   docs:
+>     type: streamable-http
+>     url: http://host.docker.internal:8080/mcp
+> ```
+>
+> For stdio servers, put `mcp-resource-tools proxy --` in front of the command instead.
+
+## crewAIInc/crewAI#10638 (MCP Resources and URI templates for MCPClient)
+
+https://github.com/crewAIInc/crewAI/issues/10638
+
+Post only after 0.2.0 is on PyPI. Open on 2026-12-24 (new, no replies). Keep it short: the
+issue proposes a native design, so offer this only as a stopgap.
+
+> A stopgap until this lands: [mcp-resource-tools](https://github.com/srikrishnaL/kitforge/tree/main/packages/resource-tools)
+> exposes a server's resources and URI templates as plain tools (`list_resources`,
+> `read_resource`), so `Agent(mcps=[...])` can use them with today's tool support. For a URL
+> server, run `mcp-resource-tools http https://mcp.example.com/mcp --port 8080` and give the
+> agent `http://127.0.0.1:8080/mcp`; for stdio, `mcp-resource-tools proxy -- <command>`.

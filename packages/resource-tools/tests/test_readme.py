@@ -16,6 +16,15 @@ def test_readme_mentions_every_option():
         assert f"`{flag}" in README
 
 
+def test_readme_mentions_every_http_option():
+    res = subprocess.run([sys.executable, "-m", "resource_tools", "http", "--help"],
+                         capture_output=True, text=True)
+    for flag in ("--port", "--host", "--timeout", "--only", "--prefix", "--quiet", "--log"):
+        assert flag in res.stdout
+        assert flag in README
+    assert 'pip install "mcp-resource-tools[http]"' in README
+
+
 def test_readme_example_output_matches_the_code():
     from resource_tools.render import render_resource_list
 

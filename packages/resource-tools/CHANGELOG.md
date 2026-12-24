@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 (2026-12-24)
+
+- `mcp-resource-tools http URL [--port] [--host] [--timeout]`: a local reverse proxy for
+  remote (Streamable HTTP) MCP servers that adds the same four tools. The added tools ask the
+  server with the calling client's headers (session, Authorization); everything else is
+  forwarded as is, SSE streams included. Needs the new `http` extra (httpx, uvicorn).
+- `resource_tools.remote.RemoteResourceTools`: the same as ASGI middleware around a server's
+  own app, with no dependencies. Ids of different clients can't clash; 2026-07-28 requests get
+  the client's `_meta` envelope and matching `Mcp-Method` / `Mcp-Name` headers.
+
 ## 0.1.0 (2026-12-22)
 
 First release.

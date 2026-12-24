@@ -11,7 +11,8 @@ client can use them.
 pip install mcp-resource-tools
 ```
 
-Python 3.9+, no dependencies. Works with stdio servers written in any language.
+Python 3.9+, no dependencies. Works with stdio servers written in any language, and with
+remote (Streamable HTTP) servers through `mcp-resource-tools http` (see below).
 
 ## Example
 
@@ -65,10 +66,41 @@ On stderr (or the `--log` file) the proxy says what it added:
 mcp-resource-tools: adding list_resources, read_resource, list_prompts, get_prompt for the server's prompts and resources
 ```
 
+## Remote servers (Streamable HTTP)
+
+For a server you reach by URL (a hosted MCP server, a gateway, LibreChat or an agent framework
+that connects by URL), run a local proxy and point the client at it:
+
+```bash
+pip install "mcp-resource-tools[http]"
+mcp-resource-tools http https://mcp.example.com/mcp --port 8080
+```
+
+```
+mcp-resource-tools: forwarding to https://mcp.example.com/mcp; point your client at http://127.0.0.1:8080/mcp
+```
+
+The client connects to `http://127.0.0.1:8080/mcp` instead and gets the same four tools.
+Every request and response is forwarded as is (SSE streams too), except that `tools/list`
+replies get the added tools, and calls to them are answered by sending `resources/*` and
+`prompts/*` requests to the server with the client's own headers (`Mcp-Session-Id`,
+`Authorization`), so the server sees the same session and login. Use `--host 0.0.0.0` when
+the client runs in a container. `--timeout SECONDS` (default 30) limits each request the added
+tools send.
+
+For your own Python server, wrap its ASGI app instead (no extra packages needed):
+
+```python
+from resource_tools.remote import RemoteResourceTools
+
+app = RemoteResourceTools(mcp.streamable_http_app())
+```
+
 ## Options
 
 ```
 mcp-resource-tools proxy [--only resources|prompts] [--prefix TEXT] [--quiet] [--log FILE] -- <server command>
+mcp-resource-tools http URL [--port 8080] [--host 127.0.0.1] [--timeout 30] [--only ...] [--prefix ...] [--quiet] [--log FILE]
 ```
 
 - `--only resources` or `--only prompts`: add only that pair of tools (repeatable; default both).
@@ -95,8 +127,8 @@ mcp-resource-tools proxy [--only resources|prompts] [--prefix TEXT] [--quiet] [-
 
 ## Limits
 
-- stdio servers only for now. For a remote (Streamable HTTP) server, start it through a local
-  stdio bridge such as `mcp-remote`.
+- `http` mode handles single JSON-RPC messages; batches pass through unchanged. A client that
+  goes away mid-call doesn't cancel the requests the added tool already sent.
 - Resource subscriptions (`resources/subscribe`) are not offered as tools.
 - Results are not trimmed. For very large resources, put
   [toolcap](https://github.com/srikrishnaL/kitforge/tree/main/packages/toolcap) in front as well.
@@ -115,6 +147,10 @@ Clients keep adding tools first and resources and prompts later, or never:
   upvotes).
 - [aws/amazon-q-developer-cli#1462](https://github.com/aws/amazon-q-developer-cli/issues/1462):
   Add support for MCP resources.
+- [LibreChat-AI/LibreChat#8210](https://github.com/LibreChat-AI/LibreChat/issues/8210):
+  Support MCP Resources (LibreChat connects to most servers by URL).
+- [crewAIInc/crewAI#10638](https://github.com/crewAIInc/crewAI/issues/10638): MCP resources
+  and URI templates for `Agent(mcps=[...])`.
 - [strands-agents/harness-sdk#151](https://github.com/strands-agents/harness-sdk/issues/151):
   prompts/resources for the Strands MCP client (closed as not planned).
 

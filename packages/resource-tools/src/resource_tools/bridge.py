@@ -225,6 +225,17 @@ class ResourceTools:
         new["params"]["requestId"] = job.current
         return new
 
+    def forget(self, client_id: Any) -> None:
+        """Drop what is kept for the client request ``client_id`` (its reply will not come,
+        e.g. the HTTP client went away)."""
+        key = self._key(client_id)
+        with self._lock:
+            self._handshakes.pop(key, None)
+            self._lists.pop(key, None)
+            job = self._by_client.pop(key, None)
+            if job is not None:
+                self._jobs.pop(self._key(job.current), None)
+
     # -- server -> client -----------------------------------------------------------------
 
     def to_client(self, msg: dict) -> Tuple[Optional[dict], List[dict]]:

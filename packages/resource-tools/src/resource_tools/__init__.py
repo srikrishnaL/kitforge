@@ -3,6 +3,6 @@ tools."""
 
 from .bridge import ResourceTools, tool_definitions
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = ["ResourceTools", "tool_definitions", "__version__"]

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-22T07:40:00Z",
+  "generated": "2026-12-25T07:39:56Z",
   "method": "score = 55% demand (open requests, top upvotes) + 45% gap (best existing project's stars, staleness)",
   "ideas": [
     {
@@ -49,6 +49,53 @@
         "existing": "stay point detection"
       },
       "reason": "2026-11-08: movingpandas (TrajectoryStopDetector/StopSplitter, 1k+ stars, maintained) and scikit-mobility already detect stays and split trips; the search matches were noise."
+    },
+    {
+      "id": "mcp-header-inject",
+      "title": "Add auth headers for MCP clients that send none to HTTP servers",
+      "status": "idea",
+      "score": 85,
+      "demand": 0.951,
+      "gap": 0.727,
+      "open_requests": 4078,
+      "top_requests": [
+        {
+          "title": "[BUG] Instantly hitting usage limits with Max subscription",
+          "url": "https://github.com/anthropics/claude-code/issues/16157",
+          "reactions": 729
+        },
+        {
+          "title": "[BUG] Claude Max plan session limits exhausted abnormally fast since March 23, 2026 (CLI usage)",
+          "url": "https://github.com/anthropics/claude-code/issues/38335",
+          "reactions": 546
+        },
+        {
+          "title": "Cache TTL silently regressed from 1h to 5m around early March 2026, causing quota and cost inflation",
+          "url": "https://github.com/anthropics/claude-code/issues/46829",
+          "reactions": 341
+        },
+        {
+          "title": "Support response interception",
+          "url": "https://github.com/puppeteer/puppeteer/issues/1191",
+          "reactions": 161
+        },
+        {
+          "title": "[BUG]: infinite loading of videos",
+          "url": "https://github.com/yuliskov/SmartTube/issues/6030",
+          "reactions": 98
+        }
+      ],
+      "best_existing": {
+        "repo": "YashNandwana/qubit",
+        "url": "https://github.com/YashNandwana/qubit",
+        "stars": 8,
+        "months_since_push": 5.7
+      },
+      "existing_projects": 33,
+      "queries": {
+        "requests": "mcp server \"without headers\" is:issue",
+        "existing": "mcp proxy headers"
+      }
     },
     {
       "id": "mcp-elicitation-bridge",
@@ -502,6 +549,48 @@
         "existing": "mcp tool annotations readOnlyHint in:description"
       },
       "reason": "2026-11-11: requests are per-project asks to add annotations or framework/client support (vercel/ai, fastapi_mcp); correct hints depend on each tool, so there is no reusable library to build."
+    },
+    {
+      "id": "mcp-events-run",
+      "title": "Run a command when an MCP server emits an event (SEP-3415)",
+      "status": "idea",
+      "score": 73,
+      "demand": 0.513,
+      "gap": 1.0,
+      "open_requests": 319,
+      "top_requests": [
+        {
+          "title": "[FEATURE] Claude Duet: subscribe to MCP Events from connectors and start a turn when an event arrives",
+          "url": "https://github.com/anthropics/claude-code/issues/116736",
+          "reactions": 9
+        },
+        {
+          "title": "[FEATURE] Start routines from MCP Events emitted by connectors",
+          "url": "https://github.com/anthropics/claude-code/issues/101434",
+          "reactions": 6
+        },
+        {
+          "title": "[Working Group Proposal] Agent Context and Memory",
+          "url": "https://github.com/aaif/working-group-proposals/issues/5",
+          "reactions": 5
+        },
+        {
+          "title": "Add issue status changes as MCP Events for agent subscriptions",
+          "url": "https://github.com/github/github-mcp-server/issues/3692",
+          "reactions": 4
+        },
+        {
+          "title": "[FEATURE] Start routines from MCP Events emitted by connectors",
+          "url": "https://github.com/anthropics/claude-code/issues/115001",
+          "reactions": 3
+        }
+      ],
+      "best_existing": null,
+      "existing_projects": 0,
+      "queries": {
+        "requests": "\"MCP Events\" SEP-3415 is:issue",
+        "existing": "mcp events subscribe runner"
+      }
     },
     {
       "id": "mcp-param-headers",

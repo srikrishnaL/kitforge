@@ -855,5 +855,33 @@
       "https://github.com/iiwish/kgdiff/issues/208"
     ],
     "reason": "2026-12-22: added. Main clients (gemini-cli, opencode, goose) already added roots; weak, mostly closed demand. 2026-12-22: skipped. SEP-2577 deprecates roots (new implementations SHOULD NOT adopt it)."
+  },
+  {
+    "id": "mcp-events-run",
+    "title": "Run a command when an MCP server emits an event (SEP-3415)",
+    "kind": "python",
+    "problem": "MCP Events (SEP-3415, Final) lets servers publish events, but Claude Code, Codex, Hermes and LibreChat can't start a turn from them yet (claude-code#116736, #115001, hermes-agent#130124, LibreChat#18693). A small runner could poll or stream a subscription, keep the cursor on disk, dedupe by eventId and run a command (e.g. claude -p) per event.",
+    "request_query": "\"MCP Events\" SEP-3415 is:issue",
+    "repo_query": "mcp events subscribe runner",
+    "status": "shipped",
+    "evidence": [
+      "https://github.com/anthropics/claude-code/issues/116736",
+      "https://github.com/anthropics/claude-code/issues/115001",
+      "https://github.com/NousResearch/hermes-agent/issues/130124"
+    ],
+    "reason": "2026-12-25: added. 2026-12-25: shipped as mcp-on-event (packages/on-event), score 73."
+  },
+  {
+    "id": "mcp-header-inject",
+    "title": "Add auth headers for MCP clients that send none to HTTP servers",
+    "kind": "python",
+    "problem": "Some agent platforms connect to HTTP MCP servers without letting users set headers, so authenticated servers can't be used (Paca-AI/paca#975). A local reverse proxy could add headers from env or keyring.",
+    "request_query": "mcp server \"without headers\" is:issue",
+    "repo_query": "mcp proxy headers",
+    "status": "skipped",
+    "evidence": [
+      "https://github.com/Paca-AI/paca/issues/975"
+    ],
+    "reason": "2026-12-25: added. 2026-12-25: skipped. Score 85 came from junk query matches (unrelated usage-limit issues); real demand is one issue (Paca-AI/paca#975), and punkpeye/mcp-remote (1.7k stars, active) already adds headers with --header."
   }
 ]

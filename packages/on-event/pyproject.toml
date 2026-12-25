@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-on-event"
+version = "0.1.0"
+description = "Run a command when an MCP server emits an event (MCP Events, SEP-3415): poll or stream a subscription, keep the cursor on disk, skip duplicates, and start claude -p, codex exec or any script per event"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Sri Krishna Lingamaneni" }]
+keywords = [
+  "mcp", "model context protocol", "mcp events", "sep-3415", "events/poll", "events/stream",
+  "subscriptions", "triggers", "webhooks", "automation", "background agents", "cron",
+  "claude code", "claude -p", "codex exec", "agents", "llm",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Libraries",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+mcp-on-event = "on_event.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/srikrishnaL/kitforge/tree/main/packages/on-event"
+Source = "https://github.com/srikrishnaL/kitforge"
+Issues = "https://github.com/srikrishnaL/kitforge/issues"
+Changelog = "https://github.com/srikrishnaL/kitforge/blob/main/packages/on-event/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/on_event"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

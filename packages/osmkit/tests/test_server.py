@@ -26,7 +26,7 @@ except ImportError:  # SDK 1.x
     V2 = False
 
 TOOLS = {"geocode", "reverse_geocode", "place_details", "find_nearby", "search_area",
-         "overpass_query", "route", "travel_matrix", "optimize_stop_order", "match_gps_trace",
+         "overpass_query", "route", "travel_matrix", "reachable_area", "optimize_stop_order", "match_gps_trace",
          "snap_to_road"}
 
 

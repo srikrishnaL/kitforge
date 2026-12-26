@@ -35,7 +35,7 @@ def test_every_documented_setting_is_read():
 
 def test_every_tool_is_documented():
     tools = [t for t in re.findall(r"async def (\w+)\(", Path(server.__file__).read_text()) if t != "run"]
-    assert len(tools) == 11
+    assert len(tools) == 12
     for name in tools:
         assert f"| `{name}` |" in README, name
 

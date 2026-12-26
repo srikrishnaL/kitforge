@@ -39,10 +39,10 @@ READ = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=
 
 Place = Annotated[str, Field(description="Place name, address, or 'lat,lon'")]
 Profile = Annotated[str, Field(description="car, bike or foot")]
-Language = Annotated[str, Field(description="Language for names: en, zh-Hant, or a list like 'sr-Latn, en' (default: local)")]
-What = Annotated[str, Field(description="A word (cafe, pharmacy, ev charging) or OSM tag (shop=bakery, cuisine~pizza); "
+Language = Annotated[str, Field(description="Name language: en, zh-Hant, 'sr-Latn, en' (default: local)")]
+What = Annotated[str, Field(description="A word (pharmacy, ev charging) or OSM tag (shop=bakery, cuisine~pizza); "
                                         "',' = all must match, '|' = any")]
-NameFilter = Annotated[str, Field(description="Only results whose name contains this text")]
+NameFilter = Annotated[str, Field(description="Only names containing this")]
 Geometry = Annotated[str, Field(description="Route line detail: simplified, full or none")]
 
 
@@ -75,15 +75,15 @@ def build_server(osm: Optional[OSM] = None, *, env: Optional[Mapping[str, str]] 
 
     @srv.tool(annotations=READ, structured_output=False)
     async def geocode(
-        query: Annotated[str, Field(description="Address or place name, e.g. 'Brandenburger Tor, Berlin'")],
+        query: Annotated[str, Field(description="Address or place name")],
         limit: Annotated[int, Field(description="Most results (1-40)")] = 5,
-        country_codes: Annotated[str, Field(description="Only these countries, ISO codes like 'de' or 'us,ca'")] = "",
+        country_codes: Annotated[str, Field(description="ISO country codes, e.g. 'de' or 'us,ca'")] = "",
         within_bbox: Annotated[str, Field(description="Only inside 'south,west,north,east'")] = "",
-        outline: Annotated[bool, Field(description="Return the full outline (polygon or line) instead of a point")] = False,
+        outline: Annotated[bool, Field(description="Return the full outline instead of a point")] = False,
         language: Language = "",
     ):
-        """Find coordinates for an address or place name (Nominatim). Returns GeoJSON points
-        with the full address, OSM id, category and bounding box, best match first."""
+        """Coordinates for an address or place name (Nominatim): GeoJSON points with address,
+        OSM id, category and bbox, best match first."""
         return await run(OSM.geocode, query, limit, country_codes, within_bbox, outline, language)
 
     @srv.tool(annotations=READ, structured_output=False)
@@ -93,17 +93,16 @@ def build_server(osm: Optional[OSM] = None, *, env: Optional[Mapping[str, str]] 
         detail: Annotated[str, Field(description="address, street, neighbourhood, suburb, city, county, state or country")] = "address",
         language: Language = "",
     ):
-        """Find the address or the named area (street, city, country...) at a coordinate
-        (Nominatim)."""
+        """Address or named area (street, city, country...) at a coordinate (Nominatim)."""
         return await run(OSM.reverse_geocode, lat, lon, detail, language)
 
     @srv.tool(annotations=READ, structured_output=False)
     async def place_details(
-        osm_ids: Annotated[List[str], Field(description="OSM ids like node/123 or way/456 (the osm field of other results), up to 50")],
+        osm_ids: Annotated[List[str], Field(description="Up to 50 OSM ids like node/123 (the osm field of results)")],
         language: Language = "",
     ):
-        """Details of OSM objects by id: address plus extra tags such as opening hours,
-        website, phone, wheelchair access and Wikidata id (Nominatim)."""
+        """OSM objects by id: address and tags like opening hours, website, phone,
+        wheelchair, Wikidata (Nominatim)."""
         return await run(OSM.place_details, osm_ids, language)
 
     @srv.tool(annotations=READ, structured_output=False)
@@ -115,20 +114,20 @@ def build_server(osm: Optional[OSM] = None, *, env: Optional[Mapping[str, str]] 
         name: NameFilter = "",
         language: Language = "",
     ):
-        """Find places or features of a kind around a place, nearest first, with distance in
-        meters, address and OSM tags (Overpass). E.g. pharmacies within 1 km of an address."""
+        """Places of a kind around a place, nearest first, with distance, address and OSM tags
+        (Overpass). E.g. pharmacies within 1 km."""
         return await run(OSM.find_nearby, place, what, radius_m, limit, name, language)
 
     @srv.tool(annotations=READ, structured_output=False)
     async def search_area(
-        area: Annotated[str, Field(description="Named area (city, district, park, country) or bbox 'south,west,north,east'")],
+        area: Annotated[str, Field(description="Named area (city, park, country) or bbox 'south,west,north,east'")],
         what: What,
         limit: Annotated[int, Field(description="Most results (1-500)")] = 50,
         name: NameFilter = "",
         language: Language = "",
     ):
-        """Find places or features of a kind inside a city, district, park or bounding box,
-        within its real boundary, with the total count (Overpass)."""
+        """Places of a kind inside a city, park or bbox, within its real boundary, with the
+        total count (Overpass)."""
         return await run(OSM.search_area, area, what, limit, name, language)
 
     @srv.tool(annotations=READ, structured_output=False)
@@ -136,20 +135,20 @@ def build_server(osm: Optional[OSM] = None, *, env: Optional[Mapping[str, str]] 
         query: Annotated[str, Field(description="Overpass QL; [out:json] is added if missing. End with 'out center;' or 'out geom;'")],
         limit: Annotated[int, Field(description="Most features to return (1-1000)")] = 100,
     ):
-        """Run any Overpass QL query on OpenStreetMap data and get GeoJSON back. For questions
-        the other tools can't express (tag combinations, relations, counts)."""
+        """Run any Overpass QL query and get GeoJSON back, for what the other tools can't
+        express (relations, counts)."""
         return await run(OSM.overpass_query, query, limit)
 
     @srv.tool(annotations=READ, structured_output=False)
     async def route(
-        waypoints: Annotated[List[str], Field(description="2-25 places in travel order (names, addresses or 'lat,lon')")],
+        waypoints: Annotated[List[str], Field(description="2-25 places in travel order")],
         profile: Profile = "car",
-        alternatives: Annotated[bool, Field(description="Also return alternative routes (two waypoints only)")] = False,
+        alternatives: Annotated[bool, Field(description="Also return alternatives (2 waypoints only)")] = False,
         steps: Annotated[bool, Field(description="Include turn-by-turn instructions")] = False,
         geometry: Geometry = "simplified",
     ):
-        """Route between places by car, bike or foot (OSRM): distance, travel time, the
-        route line as GeoJSON, and optional turn-by-turn steps."""
+        """Route by car, bike or foot (OSRM): distance, travel time, the route line and
+        optional turn-by-turn steps."""
         return await run(OSM.route, waypoints, profile, alternatives, steps, geometry)
 
     @srv.tool(annotations=READ, structured_output=False)
@@ -158,21 +157,31 @@ def build_server(osm: Optional[OSM] = None, *, env: Optional[Mapping[str, str]] 
         destinations: Annotated[List[str], Field(description="End places (1-25)")],
         profile: Profile = "car",
     ):
-        """Travel time and distance from every origin to every destination (OSRM). E.g. which
-        store is closest by car to each customer."""
+        """Travel time and distance from every origin to every destination (OSRM), e.g. the
+        closest store to each customer."""
         return await run(OSM.travel_matrix, origins, destinations, profile)
+
+    @srv.tool(annotations=READ, structured_output=False)
+    async def reachable_area(
+        place: Place,
+        minutes: Annotated[float, Field(description="Time limit, minutes (1-180)")] = 15,
+        profile: Profile = "car",
+    ):
+        """Area reachable within a travel time by car, bike or foot (approximate isochrone,
+        OSRM): a GeoJSON polygon and its km2."""
+        return await run(OSM.reachable_area, place, minutes, profile)
 
     @srv.tool(annotations=READ, structured_output=False)
     async def optimize_stop_order(
         stops: Annotated[List[str], Field(description="2-50 places to visit")],
         profile: Profile = "car",
-        round_trip: Annotated[bool, Field(description="Return to the start at the end")] = True,
+        round_trip: Annotated[bool, Field(description="End where it started")] = True,
         start_at_first: Annotated[bool, Field(description="Keep the first stop as the start")] = True,
         end_at_last: Annotated[bool, Field(description="Keep the last stop as the end")] = False,
         geometry: Geometry = "simplified",
     ):
-        """Find the fastest order to visit stops (a traveling-salesman trip, OSRM): visit
-        order, total distance and time, and the route line."""
+        """Fastest order to visit stops (OSRM trip): visit order, total distance and time,
+        route line."""
         return await run(OSM.optimize_stop_order, stops, profile, round_trip, start_at_first,
                          end_at_last, geometry)
 
@@ -180,11 +189,11 @@ def build_server(osm: Optional[OSM] = None, *, env: Optional[Mapping[str, str]] 
     async def match_gps_trace(
         points: Annotated[List[str], Field(description="2-100 GPS fixes in order, 'lat,lon' or 'lat,lon,unix_time'")],
         profile: Profile = "car",
-        accuracy_m: Annotated[float, Field(description="GPS accuracy in meters (default: server's 5)")] = 0,
+        accuracy_m: Annotated[float, Field(description="GPS accuracy in m (default 5)")] = 0,
         geometry: Geometry = "full",
     ):
-        """Snap a recorded GPS trace to the roads actually driven, walked or cycled (map
-        matching, OSRM): matched line, confidence, road names, and points dropped as noise."""
+        """Snap a recorded GPS trace to the roads used (map matching, OSRM): matched line,
+        confidence, road names, points dropped as noise."""
         return await run(OSM.match_gps_trace, points, profile, accuracy_m, geometry)
 
     @srv.tool(annotations=READ, structured_output=False)
@@ -193,8 +202,7 @@ def build_server(osm: Optional[OSM] = None, *, env: Optional[Mapping[str, str]] 
         profile: Profile = "car",
         candidates: Annotated[int, Field(description="How many nearby road points (1-10)")] = 1,
     ):
-        """Nearest point on a road the profile can use, with the road name and how far away
-        it is (OSRM)."""
+        """Nearest point on a road the profile can use, with road name and distance (OSRM)."""
         return await run(OSM.snap_to_road, place, profile, candidates)
 
     return srv

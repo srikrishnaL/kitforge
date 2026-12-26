@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0 (2026-12-26)
+
+- New tool `reachable_area`: everywhere you can get within N minutes (1 to 180) by car, bike
+  or foot, as a GeoJSON polygon with its area in km² (an approximate isochrone). OSRM has no
+  isochrone service, so osmkit-mcp asks one OSRM table request for the travel time to 96
+  points in 16 directions, puts the edge on each ray where the time runs out (interpolated),
+  and makes a second request with a better radius when the first was far too wide or every
+  sample was reachable. Samples whose nearest road is far away (lakes, forests) are skipped;
+  "no route" ends a ray. The `note` names directions that may reach further and a start that
+  is far from any road. Also `OSM.reachable_area()` from Python.
+- Shorter tool and parameter descriptions, so the twelve tools still list in under 10 KB.
+
 ## 0.1.2 (2026-12-10)
 
 - Published to the official MCP Registry automatically on release. The registry name is now

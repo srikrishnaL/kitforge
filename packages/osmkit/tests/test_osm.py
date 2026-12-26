@@ -329,6 +329,109 @@ def test_travel_matrix(osm, fake):
         osm.travel_matrix([], ["52.6,13.5"])
 
 
+CENTER = (52.5163, 13.3777)
+
+
+def speed_field(speed_mps, **by_bearing):
+    """travel_time for the fake: straight-line distance at a speed, slower toward some
+    compass directions (by_bearing={"E": 2.0} means half speed eastward)."""
+    from osmkit.geo import haversine_m
+
+    def travel_time(lat, lon):
+        d = haversine_m(CENTER[0], CENTER[1], lat, lon)
+        factor = 1.0
+        if lon > CENTER[1] + 1e-9 and abs(lat - CENTER[0]) < 1e-3:
+            factor = by_bearing.get("E", 1.0)
+        return d / speed_mps * factor
+
+    return travel_time
+
+
+def test_reachable_area_is_a_circle_at_constant_speed(osm, fake):
+    fake.travel_time = speed_field(10.0)  # 10 m/s: 15 min -> 9 km
+    r = osm.reachable_area("52.5163,13.3777", minutes=15)
+    (f,) = r["features"]
+    ring = f["geometry"]["coordinates"][0]
+    assert f["geometry"]["type"] == "Polygon" and len(ring) == 17 and ring[0] == ring[-1]
+    from osmkit.geo import haversine_m
+
+    for lon, lat in ring:
+        assert haversine_m(CENTER[0], CENTER[1], lat, lon) == pytest.approx(9000, rel=0.01)
+    assert 9000 * 0.99 <= f["properties"]["reach_m"]["min"] <= f["properties"]["reach_m"]["max"] <= 9000 * 1.01
+    # A regular 16-gon of radius 9 km: 8 * r^2 * sin(22.5 deg) ~ 248 km2
+    assert f["properties"]["area_km2"] == pytest.approx(248.0, rel=0.02)
+    assert f["properties"]["minutes"] == 15 and r["profile"] == "car"
+    assert "Approximate" in r["note"] and "may go further" not in r["note"]
+    tables = [c for c in fake.calls if "/table/" in c[1]]
+    # First request samples to 27 km (30 m/s), much too wide, so a second one refines.
+    assert len(tables) == 2
+    q = params(tables[0])
+    assert q["sources"] == "0" and q["annotations"] == "duration"
+    assert len(q["destinations"].split(";")) == 96
+    assert len(urllib.parse.urlsplit(tables[0][1]).path.split(";")) == 97  # under OSRM's 100
+    assert r["attribution"] == ATTRIBUTION
+
+
+def test_reachable_area_follows_slow_directions(osm, fake):
+    fake.travel_time = speed_field(10.0, E=2.0)  # eastward ray at half speed
+    f = osm.reachable_area("52.5163,13.3777", minutes=15)["features"][0]
+    ring = f["geometry"]["coordinates"][0]
+    from osmkit.geo import haversine_m
+
+    east = haversine_m(CENTER[0], CENTER[1], ring[4][1], ring[4][0])
+    north = haversine_m(CENTER[0], CENTER[1], ring[0][1], ring[0][0])
+    assert east == pytest.approx(4500, rel=0.05) and north == pytest.approx(9000, rel=0.02)
+
+
+def test_reachable_area_stops_at_no_route_and_skips_off_road_samples(osm, fake):
+    from osmkit.geo import haversine_m
+
+    def travel_time(lat, lon):
+        if lat < CENTER[0] - 1e-3:
+            return None  # nothing routable to the south (an island's coast)
+        return haversine_m(CENTER[0], CENTER[1], lat, lon) / 10.0
+
+    def snap(lat, lon):  # a lake to the west: those samples snap 2 km away
+        return 5000.0 if lon < CENTER[1] - 1e-3 and abs(lat - CENTER[0]) < 1e-3 else 0.0
+
+    fake.travel_time, fake.snap_distance = travel_time, snap
+    f = osm.reachable_area("52.5163,13.3777", minutes=15)["features"][0]
+    ring = f["geometry"]["coordinates"][0]
+    south = haversine_m(CENTER[0], CENTER[1], ring[8][1], ring[8][0])
+    west = haversine_m(CENTER[0], CENTER[1], ring[12][1], ring[12][0])
+    assert south < 1  # no reachable sample: the edge stays at the start
+    assert west < 9000 * 0.85  # lake samples don't count as reachable
+
+
+def test_reachable_area_widens_when_every_sample_is_reachable(osm, fake):
+    fake.travel_time = lambda lat, lon: 60.0  # everything one minute away
+    r = osm.reachable_area("52.5163,13.3777", minutes=10)
+    tables = [c for c in fake.calls if "/table/" in c[1]]
+    assert len(tables) == 2  # 18 km, then 28.8 km
+    assert r["features"][0]["properties"]["reach_m"]["min"] == pytest.approx(28800, rel=0.001)
+    assert "may go further than shown" in r["note"] and "N, NNE" in r["note"]
+
+
+def test_reachable_area_errors(osm, fake):
+    fake.travel_time = lambda lat, lon: None
+    with pytest.raises(OSMError, match="Nothing is reachable by foot within 5 min"):
+        osm.reachable_area("52.5163,13.3777", minutes=5, profile="walk")
+    with pytest.raises(OSMError, match="between 1 and 180"):
+        osm.reachable_area("52.5163,13.3777", minutes=0)
+    with pytest.raises(OSMError, match="must be a number"):
+        osm.reachable_area("52.5163,13.3777", minutes="soon")
+    with pytest.raises(OSMError, match="profile must be"):
+        osm.reachable_area("52.5163,13.3777", profile="boat")
+
+
+def test_reachable_area_reports_a_start_far_from_roads(osm, fake):
+    fake.travel_time = speed_field(1.5)
+    fake.snap_distance = lambda lat, lon: 900.0 if (lat, lon) == CENTER else 0.0
+    r = osm.reachable_area("52.5163,13.3777", minutes=20, profile="foot")
+    assert "The start is 900 m from the nearest road for foot." in r["note"]
+    assert r["features"][0]["properties"]["reach_m"]["max"] == pytest.approx(1800, rel=0.02)
+
+
 def test_optimize_stop_order(osm, fake):
     r = osm.optimize_stop_order(["52.50,13.40", "52.51,13.41", "52.52,13.42", "52.53,13.43"])
     assert r["order"] == [1, 4, 3, 2]

@@ -50,6 +50,31 @@ def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * r * math.asin(min(1.0, math.sqrt(a)))
 
 
+def destination(lat: float, lon: float, bearing_deg: float, dist_m: float) -> Tuple[float, float]:
+    """The point ``dist_m`` meters from ``(lat, lon)`` in direction ``bearing_deg`` (0 = north),
+    on a sphere. Longitude is wrapped to -180..180."""
+    r = 6371008.8
+    p1, l1, b = math.radians(lat), math.radians(lon), math.radians(bearing_deg)
+    d = dist_m / r
+    p2 = math.asin(math.sin(p1) * math.cos(d) + math.cos(p1) * math.sin(d) * math.cos(b))
+    l2 = l1 + math.atan2(math.sin(b) * math.sin(d) * math.cos(p1), math.cos(d) - math.sin(p1) * math.sin(p2))
+    lon2 = (math.degrees(l2) + 540) % 360 - 180
+    return math.degrees(p2), lon2
+
+
+def ring_area_m2(ring: Sequence[Sequence[float]]) -> float:
+    """Area of a small ``[lon, lat]`` ring in square meters (local equirectangular projection
+    around its first point, good to a fraction of a percent over a few hundred km)."""
+    if len(ring) < 4:
+        return 0.0
+    r = 6371008.8
+    lat0 = math.radians(ring[0][1])
+    lon0 = ring[0][0]
+    xy = [(math.radians(((lon - lon0 + 540) % 360) - 180) * r * math.cos(lat0), math.radians(lat) * r)
+          for lon, lat in ring]
+    return abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(xy, xy[1:]))) / 2
+
+
 def parse_bbox(text: str, wrap: bool = False) -> Optional[Tuple[float, float, float, float]]:
     """``"south,west,north,east"`` to a tuple, or ``None`` when ``text`` is not four numbers.
 

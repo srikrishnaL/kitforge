@@ -4,7 +4,8 @@
 
 **Give Claude, Cursor, VS Code or any MCP client real maps without an API key: geocoding,
 "what's near here", search inside a city's boundary, routing by car, bike or foot, travel-time
-matrices, stop ordering and GPS map matching, all from OpenStreetMap.** Most OpenStreetMap MCP
+matrices, "how far can I get in 15 minutes" areas, stop ordering and GPS map matching, all from
+OpenStreetMap.** Most OpenStreetMap MCP
 servers ignore the public servers' usage policies and get their users blocked; osmkit-mcp
 throttles, caches, sends a real User-Agent and attribution, and works with your own servers too.
 
@@ -48,6 +49,7 @@ Then ask things like:
 - "How many EV chargers are there in Amsterdam?"
 - "How long is the bike ride from Brandenburger Tor to Tempelhofer Feld, step by step?"
 - "Which of our three warehouses is closest by car to each of these customers?"
+- "Show me everywhere I can cycle to within 20 minutes of Tempelhofer Feld."
 - "What's the fastest order to visit these 8 addresses, starting and ending at the depot?"
 - "Snap this GPS log to the roads and tell me which streets it used."
 
@@ -75,6 +77,7 @@ two boxes.
 | `overpass_query` | Overpass | Any Overpass QL query, answered as GeoJSON |
 | `route` | OSRM | Directions by car, bike or foot: distance, time, route line, optional turn-by-turn steps and alternatives |
 | `travel_matrix` | OSRM | Travel time and distance from every origin to every destination |
+| `reachable_area` | OSRM | The area reachable within N minutes by car, bike or foot (an approximate isochrone polygon, with km²) |
 | `optimize_stop_order` | OSRM | Fastest order to visit up to 50 stops (round trip or one way) |
 | `match_gps_trace` | OSRM | Map matching: snap a GPS trace to the roads used, drop noisy points |
 | `snap_to_road` | OSRM | Nearest point on a road for a profile |
@@ -167,6 +170,7 @@ from osmkit import OSM
 osm = OSM()
 print(osm.find_nearby("Alexanderplatz, Berlin", "pharmacy", radius_m=1000)["features"][0])
 print(osm.route(["52.5163,13.3777", "52.4730,13.4040"], profile="bike")["features"][0]["properties"])
+print(osm.reachable_area("52.4730,13.4040", minutes=20, profile="bike")["features"][0]["properties"])
 ```
 
 ## Limits
@@ -175,6 +179,12 @@ print(osm.route(["52.5163,13.3777", "52.4730,13.4040"], profile="bike")["feature
   seconds (5 geocodes, then the route). Give `lat,lon` to skip geocoding.
 - `match_gps_trace` takes up to 100 points per call (OSRM's default); split longer traces.
 - `travel_matrix` takes up to 50 places in all; `optimize_stop_order` up to 50 stops.
+- `reachable_area` is an approximation: OSRM has no isochrone service, so osmkit-mcp asks for
+  the travel time to 96 points in 16 directions (one table request, under OSRM's default limit
+  of 100 places; a second one refines the radius) and draws the edge where time runs out on
+  each ray. Thin reachable strips between directions (a single highway) and gaps (a river
+  without a bridge) can be missed; the `note` says so, and `travel_matrix` checks one place
+  exactly. It takes 1 to 180 minutes.
 - Outlines from `geocode(outline=true)` over 2,000 points come back as the center point only.
 - `find_nearby` sorts at most 500 results by distance; use a smaller radius in dense areas.
 - Overpass queries time out after 25 seconds (60 for `search_area`); large areas with common
@@ -197,7 +207,13 @@ same problems:
   ([openstreetmap-mcp-server#71](https://github.com/cyanheads/openstreetmap-mcp-server/issues/71)),
   and tool lists so wordy they cost 15,000 tokens per session
   ([openstreetmap-mcp-server#72](https://github.com/cyanheads/openstreetmap-mcp-server/issues/72));
-  osmkit-mcp's eleven tools list in under 10 KB.
+  osmkit-mcp's twelve tools list in under 10 KB.
+- "How far can I get in 15 minutes?" (an isochrone) is one of the most asked routing questions,
+  but OSRM, the free router behind openstreetmap.org, has none
+  ([osrm-backend#7751](https://github.com/Project-OSRM/osrm-backend/issues/7751) is still a
+  proposal), and most MCP servers that offer it call Mapbox or OpenRouteService, which need an
+  API key.
+  `reachable_area` gets a usable answer from plain OSRM.
 - Few servers respect the Nominatim usage policy, which gets users' IP addresses blocked.
 
 In the [official MCP Registry](https://registry.modelcontextprotocol.io/) as

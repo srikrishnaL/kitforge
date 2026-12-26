@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "osmkit-mcp"
-version = "0.1.2"
-description = "Unofficial OpenStreetMap MCP server: geocoding (Nominatim), place search (Overpass), routing, travel times, stop ordering and GPS map matching (OSRM) as GeoJSON, with the usage policies built in. No API key."
+version = "0.2.0"
+description = "Unofficial OpenStreetMap MCP server: geocoding (Nominatim), place search (Overpass), routing, travel times, reachable areas (isochrones), stop ordering and GPS map matching (OSRM) as GeoJSON, with the usage policies built in. No API key."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -14,7 +14,7 @@ authors = [{ name = "Sri Krishna Lingamaneni" }]
 keywords = [
   "openstreetmap", "osm", "mcp", "mcp server", "model context protocol", "nominatim", "overpass",
   "osrm", "geocoding", "reverse geocoding", "routing", "directions", "map matching", "gps",
-  "geojson", "maps", "places", "points of interest", "claude", "gis",
+  "geojson", "isochrone", "maps", "places", "points of interest", "claude", "gis",
 ]
 classifiers = [
   "Development Status :: 4 - Beta",

@@ -16,8 +16,8 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 from . import __version__
 from .errors import OSMError
 from .geo import (bbox_from_nominatim, bbox_parts, check_latlon, collection, count_positions,
-                  duration_text, element_feature, element_geometry, feature, haversine_m, km_text, name_filter,
-                  osm_ref, overpass_counts, parse_bbox, parse_latlon, point, rnd, round_geometry,
+                  destination, duration_text, element_feature, element_geometry, feature, haversine_m, km_text, name_filter,
+                  osm_ref, overpass_counts, parse_bbox, parse_latlon, point, ring_area_m2, rnd, round_geometry,
                   tag_filters)
 from .http import Http, Transport, build_user_agent, quote_coords
 
@@ -34,6 +34,14 @@ PROFILES = {
 }
 MAX_OUTLINE_POSITIONS = 2000
 MAX_STEPS = 150
+
+#: reachable_area samples DIRECTIONS rays x RINGS distances, plus the start: 97 places, under
+#: OSRM's default --max-table-size of 100 (what the public servers run).
+DIRECTIONS = 16
+RINGS = 6
+#: Straight-line speed (m/s) no trip of the profile beats on average; the first sampling radius.
+REACH_SPEED = {"car": 30.0, "bike": 7.0, "foot": 1.8}
+MAX_REACH_M = 300_000
 
 _STEP_TEXT = {
     "turn": "Turn", "new name": "Continue", "continue": "Continue", "merge": "Merge",
@@ -491,6 +499,108 @@ class OSM:
             out["warning"] = warning
         return out
 
+    def reachable_area(self, place: str, minutes: float = 15, profile: str = "car",
+                       language: str = "") -> Dict[str, Any]:
+        """The area reachable from ``place`` within ``minutes`` (an isochrone), approximated.
+
+        OSRM has no isochrone service, so this samples 16 directions x 6 distances, asks one
+        OSRM table request for the travel time to each, and puts the edge on each ray where
+        the time runs out (interpolated between the last sample inside and the first outside).
+        A second request refines the radius when the first one was much too wide or too short.
+        """
+        prof = self._profile(profile)
+        try:
+            minutes = float(minutes)
+        except (TypeError, ValueError):
+            raise OSMError("minutes must be a number.") from None
+        if not 1 <= minutes <= 180:
+            raise OSMError("minutes must be between 1 and 180.")
+        lat, lon, label = self.resolve(place, language)
+        limit = minutes * 60
+        radius = min(REACH_SPEED[prof] * limit, MAX_REACH_M)
+        warning = None
+        reach: List[float] = []
+        capped: List[bool] = []
+        requests = 0
+        for _ in range(2):
+            reach, capped, warning, start_moved = self._reach(prof, lat, lon, limit, radius)
+            requests += 1
+            far = max(reach)
+            if far <= 0:
+                break
+            if any(capped) and radius < MAX_REACH_M:
+                radius = min(radius * 1.6, MAX_REACH_M)
+            elif far < 0.6 * radius:
+                radius = far * 1.3
+            else:
+                break
+        if max(reach) <= 0:
+            raise OSMError(f"Nothing is reachable by {prof} within {minutes:g} min of {label}: it may "
+                           "be too far from a road this profile can use, or the time is too short.")
+        ring = []
+        for i, d in enumerate(reach):
+            plat, plon = destination(lat, lon, 360.0 * i / DIRECTIONS, d) if d > 0 else (lat, lon)
+            ring.append([rnd(plon, 5), rnd(plat, 5)])
+        ring.append(ring[0])
+        poly = {"type": "Polygon", "coordinates": [ring]}
+        f = feature(poly, {
+            "minutes": minutes, "profile": prof,
+            "area_km2": round(ring_area_m2(ring) / 1e6, 2),
+            "reach_m": {"min": round(min(reach)), "max": round(max(reach))},
+        })
+        notes = [f"Approximate: travel times to {DIRECTIONS * RINGS} sampled points in "
+                 f"{DIRECTIONS} directions ({requests} OSRM request{'s' if requests > 1 else ''}). "
+                 "Narrow reachable strips between directions are missed; check a specific place "
+                 "with travel_matrix."]
+        if any(capped):
+            dirs = [_COMPASS[i] for i, c in enumerate(capped) if c]
+            notes.append(f"Reach toward {', '.join(dirs)} may go further than shown.")
+        if start_moved > 250:
+            notes.append(f"The start is {round(start_moved)} m from the nearest road for {prof}.")
+        return collection([f], place=label, center=point(lat, lon), profile=prof, source="OSRM",
+                          note=" ".join(notes), warning=warning)
+
+    def _reach(self, prof: str, lat: float, lon: float, limit: float,
+               radius: float) -> Tuple[List[float], List[bool], Optional[str], float]:
+        step = radius / RINGS
+        pts = [(lat, lon)]
+        for i in range(DIRECTIONS):
+            for k in range(1, RINGS + 1):
+                pts.append(destination(lat, lon, 360.0 * i / DIRECTIONS, step * k))
+        data, warning = self._osrm("table", prof, pts, {
+            "sources": "0",
+            "destinations": ";".join(str(i) for i in range(1, len(pts))),
+            "annotations": "duration",
+        })
+        times = (data.get("durations") or [[]])[0]
+        snaps = data.get("destinations") or []
+        start_moved = float(((data.get("sources") or [{}])[0] or {}).get("distance") or 0)
+        # A sample whose nearest road is further than this is off the network (lake, forest,
+        # sea): it says nothing about this ray, so it is skipped.
+        off = max(step * 0.5, 150.0)
+        reach, capped = [], []
+        for i in range(DIRECTIONS):
+            prev_d, prev_t = 0.0, 0.0
+            edge: Optional[float] = None
+            for k in range(1, RINGS + 1):
+                j = i * RINGS + k - 1
+                t = times[j] if j < len(times) else None
+                moved = float((snaps[j] or {}).get("distance") or 0) if j < len(snaps) else 0.0
+                if t is not None and moved > off:
+                    continue
+                d = step * k
+                if t is not None and t <= limit:
+                    prev_d, prev_t = d, float(t)
+                    continue
+                if t is None or t <= prev_t:
+                    edge = prev_d
+                else:
+                    edge = prev_d + (d - prev_d) * (limit - prev_t) / (float(t) - prev_t)
+                break
+            reach.append(prev_d if edge is None else edge)
+            capped.append(edge is None and prev_d >= radius - 1e-6)
+        return reach, capped, warning, start_moved
+
     def optimize_stop_order(self, stops: Sequence[str], profile: str = "car", round_trip: bool = True,
                             start_at_first: bool = True, end_at_last: bool = False,
                             geometry: str = "simplified", language: str = "") -> Dict[str, Any]:
@@ -590,6 +700,9 @@ class OSM:
             out[f"OSRM ({p})"] = url
         return out
 
+
+_COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+            "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
 
 __all__ = ["OSM", "Settings", "PROFILES", "element_geometry"]
 

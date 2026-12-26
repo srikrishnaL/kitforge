@@ -64,6 +64,11 @@ class FakeOSM:
         self.calls = []
         self.fail = {}  # host -> (status, body, headers)
         self.overpass_reply = None
+        # Set to f(lat, lon) -> seconds (or None for no route) to answer OSRM table requests
+        # from the first source by geometry instead of the fixed demo numbers.
+        self.travel_time = None
+        # f(lat, lon) -> meters to the nearest road (default 0).
+        self.snap_distance = None
 
     def __call__(self, method, url, headers, body):
         self.calls.append((method, url, body.decode() if body else None, dict(headers)))
@@ -169,6 +174,15 @@ class FakeOSM:
             return _json(200, {"code": "Ok", "routes": routes,
                                "waypoints": [{"name": "Pariser Platz", "location": [lon, lat], "distance": 3.2}
                                              for lon, lat in coords]})
+        if svc == "table" and self.travel_time is not None:
+            dst = [int(i) for i in q["destinations"].split(";")]
+            snap = self.snap_distance or (lambda lat, lon: 0.0)
+            row = [self.travel_time(coords[j][1], coords[j][0]) for j in dst]
+            return _json(200, {"code": "Ok", "durations": [row],
+                               "sources": [{"location": list(coords[0]), "distance": snap(coords[0][1], coords[0][0]),
+                                            "name": "Start"}],
+                               "destinations": [{"location": list(coords[j]), "distance": snap(coords[j][1], coords[j][0]),
+                                                 "name": ""} for j in dst]})
         if svc == "table":
             src = [int(i) for i in q["sources"].split(";")]
             dst = [int(i) for i in q["destinations"].split(";")]

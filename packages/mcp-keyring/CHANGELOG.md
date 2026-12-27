@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 (2026-12-27)
+
+- `migrate` now works on JSONC configs, such as VS Code `mcp.json` and Zed `settings.json`
+  with `//` and `/* */` comments or trailing commas, instead of refusing them. Every JSON
+  config is edited in place: only the `command`, `args` and secret `env` values of the moved
+  servers change (a missing `args` key is added after the server's last key), so comments,
+  key order, indentation and other settings stay. The result must parse back to the planned
+  config; a JSONC file that would not is left untouched.
+
 ## 0.2.0 (2026-12-20)
 
 - `mcp-keyring migrate ~/.codex/config.toml` now moves Codex keys too. The file is edited in

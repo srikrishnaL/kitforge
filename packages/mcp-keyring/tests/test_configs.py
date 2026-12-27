@@ -157,15 +157,12 @@ def test_migrate_other_shapes_and_server_filter(tmp_path):
     assert plan.data["mcp"]["b"]["command"] == ["/opt/bin/mcp-keyring", "run", "--", "npx", "b"]
 
 
-def test_migrate_leaves_remote_headers_and_refuses_json_comments(tmp_path):
+def test_migrate_leaves_remote_headers(tmp_path):
     p = write(tmp_path, {"mcpServers": {"r": {"url": "https://x/mcp",
                                               "headers": {"Authorization": "Bearer abcdefghijkl"}}}})
     plan, stored = migrate(p)
     assert stored == {} and plan.moves == []
     assert [(f.server, f.where) for f in plan.skipped] == [("r", "header")]
-    c = write(tmp_path, '{"servers": {} // note\n}', "c.json")
-    with pytest.raises(ValueError, match="comments"):
-        migrate(c)
 
 
 def test_write_back_keeps_backups(tmp_path):

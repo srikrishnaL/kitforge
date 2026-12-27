@@ -215,6 +215,6 @@ def test_migrate_does_not_touch_the_file_when_the_keyring_fails(tmp_path, monkey
 def test_migrate_errors(tmp_path, capsys):
     assert main(["migrate", str(tmp_path / "nope.json")]) == 2
     c = tmp_path / "c.json"
-    c.write_text('{"servers": {}, // x\n}')
+    c.write_text('{"servers": {"a": {"command": "x", "env": {"A_TOKEN": "abc"}}}, // x\n')
     assert main(["migrate", str(c)]) == 2
-    assert "comments" in capsys.readouterr().err
+    assert capsys.readouterr().err.strip()   # broken JSON: an error, not a traceback

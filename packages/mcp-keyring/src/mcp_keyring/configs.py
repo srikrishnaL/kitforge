@@ -2,13 +2,15 @@
 
 Understands the config shapes of the common clients:
 
+``migrate`` edits JSON and JSONC files (VS Code, Zed: comments, trailing commas) and Codex
+``config.toml`` in place, replacing only the values it changes.
+
 * ``mcpServers`` (Claude Desktop, Claude Code ``.mcp.json`` and ``~/.claude.json`` including
   its per-project ``projects.*.mcpServers``, Cursor, Windsurf, Gemini CLI, Kiro, Cline);
 * ``servers`` (VS Code ``mcp.json``);
 * ``context_servers`` (Zed);
 * ``mcp`` with a ``command`` list and ``environment`` (opencode);
-* ``[mcp_servers.NAME]`` tables in Codex ``config.toml`` (migrate edits them in place, so
-  comments and other settings stay).
+* ``[mcp_servers.NAME]`` tables in Codex ``config.toml``.
 """
 
 import copy
@@ -21,7 +23,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 
-from . import tomledit
+from . import jsonedit, tomledit
 from .expand import PREFIX, refers_to_keyring
 
 SECRET_NAME = re.compile(
@@ -324,7 +326,7 @@ class Plan:
     wrapped: List[str] = field(default_factory=list)
     skipped: List[Finding] = field(default_factory=list)
     data: Any = None
-    text: Optional[str] = None   # TOML only: the edited file, comments and all
+    text: Optional[str] = None   # the edited file, comments and all
 
 
 def plan_migration(path: Path, only: Optional[List[str]] = None,
@@ -336,9 +338,6 @@ def plan_migration(path: Path, only: Optional[List[str]] = None,
     """
     data, had_comments = load(path)
     original = copy.deepcopy(data)
-    if had_comments:
-        raise ValueError(f"{path}: has comments or trailing commas that rewriting would drop; "
-                         "remove them first, or move the secrets by hand with `mcp-keyring set`")
     plan = Plan(path=path, data=data)
     launcher = launcher or default_launcher()
     for label, srv in servers(data):
@@ -385,7 +384,32 @@ def plan_migration(path: Path, only: Optional[List[str]] = None,
             plan.skipped.append(f)
     if path.suffix == ".toml" and plan.moves:
         plan.text = toml_text(path, original, data)
+    elif plan.moves:
+        plan.text = json_text(path, original, data, had_comments)
     return plan
+
+
+def json_text(path: Path, original: Any, data: Any, had_comments: bool) -> Optional[str]:
+    """The JSON/JSONC file with only the migrated values replaced, checked by parsing it again.
+
+    ``None`` (write the data out whole) for a plain JSON file that can't be edited in place;
+    a file with comments is refused instead, since writing it whole would drop them.
+    """
+    text = path.read_text(encoding="utf-8-sig")
+    try:
+        new: Optional[str] = jsonedit.rewrite(text, original, data)
+        try:
+            reparsed = json.loads(strip_jsonc(new)[0])
+        except ValueError:
+            reparsed = None
+        if reparsed != data:
+            new = None
+    except jsonedit.JsonEditError:
+        new = None
+    if new is None and had_comments:
+        raise ValueError(f"{path}: can't edit this file in place without losing its comments; "
+                         "nothing was changed. Move the secrets by hand with `mcp-keyring set`")
+    return new
 
 
 def toml_text(path: Path, original: Dict[str, Any], data: Dict[str, Any]) -> str:

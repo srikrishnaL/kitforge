@@ -71,12 +71,44 @@ per-project servers, `.mcp.json`), Cursor, VS Code, Windsurf, Gemini CLI, Kiro, 
 and Codex (`~/.codex/config.toml`). Pass paths to scan other files; `--json` for CI or
 pre-commit.
 
+`migrate` edits every config in place: only the `command`, `args` and secret `env` values of
+the servers it moves are replaced, and an `args` key a server didn't have is added after its
+last key. Comments and trailing commas in VS Code `mcp.json` or Zed `settings.json`, your other
+settings, key order and indentation stay as they were. The result is read back and must parse
+to the expected config before anything is written.
+
+### VS Code `mcp.json` and Zed `settings.json`
+
+```jsonc
+{
+  "servers": {
+    // GitHub, classic token
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_..." }, // TODO rotate
+    },
+  },
+}
+```
+
+```jsonc
+{
+  "servers": {
+    // GitHub, classic token
+    "github": {
+      "command": "/Users/ann/.local/bin/mcp-keyring",
+      "args": ["run", "--", "npx", "-y", "@modelcontextprotocol/server-github"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "keyring:github/GITHUB_PERSONAL_ACCESS_TOKEN" }, // TODO rotate
+    },
+  },
+}
+```
+
 ### Codex `config.toml`
 
-`migrate ~/.codex/config.toml` edits the file in place: it replaces only the `command`, `args`
-and secret `env` values of the servers it moves, so your comments, profiles and other settings
-stay exactly as they were. It reads the result back and refuses to write if it doesn't parse
-to the expected config. Before and after:
+`migrate ~/.codex/config.toml` edits the file in place the same way, so your comments,
+profiles and other settings stay exactly as they were. Before and after:
 
 ```toml
 [mcp_servers.github]
@@ -134,7 +166,7 @@ by the client win unless you pass `--override`.
 | `mcp-keyring get NAME [--masked]` | print it |
 | `mcp-keyring delete NAME` | remove it |
 | `mcp-keyring scan [PATH...] [--json]` | list plaintext keys in client configs, masked; exit 1 if any |
-| `mcp-keyring migrate PATH [--server NAME] [--dry-run] [--launcher CMD]` | move them into the keyring and rewrite the config (JSON, or Codex `config.toml` in place) |
+| `mcp-keyring migrate PATH [--server NAME] [--dry-run] [--launcher CMD]` | move them into the keyring and rewrite the config in place (JSON, JSONC or Codex `config.toml`) |
 
 On macOS and Linux `run` replaces itself with the server (same process id, signals and exit
 code); `--no-exec` keeps it as a parent process instead, which is what Windows always does.
@@ -148,8 +180,8 @@ separate sets, e.g. per profile.
 - Only stdio servers: a launcher can't set the headers a client sends to a remote (HTTP)
   server. `scan` reports keys in remote servers' `headers` and URLs, and `migrate` leaves them in
   place; use the client's own variable support there if it has one.
-- `migrate` refuses JSON configs with comments or trailing commas (rewriting would drop
-  them). Codex `config.toml` is edited in place, so its comments are kept. Close Claude Code before migrating `~/.claude.json`, which it
+- `migrate` never regenerates a file with comments: if a JSONC or TOML edit would not parse
+  back to the expected config, nothing is written. Close Claude Code before migrating `~/.claude.json`, which it
   rewrites while running.
 - The secret still reaches the server as an environment variable, as before: this keeps keys
   out of config files, not away from the server process.

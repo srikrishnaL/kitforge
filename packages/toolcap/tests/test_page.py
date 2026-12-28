@@ -217,3 +217,61 @@ def test_indent():
     out = Cap(1500, indent=2).page(ROWS)
     assert out.startswith("{\n  ")
     assert Cap(1500, indent=2).fits(out)
+
+
+# --- Issue #58: results whose keys and numbers alone are over the budget -------------
+
+
+def test_wide_scalar_object_is_cut_to_fit_with_a_marker():
+    cap = Cap(max_tokens=200)
+    data = {"metrics": {f"request_counter_{i}": i for i in range(80)}}
+    for method in (cap.page, cap.trim):
+        raw = method(data)
+        assert cap.fits(raw), cap.count(raw)
+        metrics = json.loads(raw)["metrics"]
+        assert list(metrics)[:3] == ["request_counter_0", "request_counter_1", "request_counter_2"]
+        shown = [k for k in metrics if k != "..."]
+        assert all(metrics[k] == data["metrics"][k] for k in shown), "kept values are exact"
+        assert metrics["..."] == f"[{80 - len(shown)} more keys cut]"
+
+
+def test_wide_fields_beside_the_list_are_cut_but_the_list_is_kept():
+    cap = Cap(max_tokens=300)
+    data = {**{f"field_{i}": i for i in range(100)}, "items": ["x" * 5000], "tail": 1}
+    for method in (cap.page, cap.trim):
+        raw = method(data)
+        assert cap.fits(raw), cap.count(raw)
+        out = json.loads(raw)
+        assert "more characters cut" in out["items"][0]
+        assert "more keys cut" in out["..."]
+        keys = list(out)
+        assert keys.index("field_0") < keys.index("items"), "original key order is kept"
+
+
+def test_kept_list_path_survives_key_cutting_when_nested():
+    cap = Cap(max_tokens=300)
+    data = {"data": {**{f"k{i}": i for i in range(200)}, "rows": ROWS}}
+    pages = walk(cap, data, key="data.rows")
+    assert sum(len(p["data"]["rows"]) for p in pages) == len(ROWS)
+    assert "more keys cut" in pages[0]["data"]["..."]
+
+
+def test_marker_key_does_not_clobber_a_real_dots_key():
+    cap = Cap(max_tokens=100)
+    data = {"...": 7, **{f"n{i}": i for i in range(100)}}
+    out = json.loads(cap.trim(data))
+    assert out["..."] == 7 and "more keys cut" in out["_..."]
+
+
+def test_wide_object_inside_one_huge_item_is_cut():
+    cap = Cap(max_tokens=200)
+    data = [{f"c{i}": i for i in range(300)}, {"id": 1}]
+    pages = walk(cap, data)
+    assert "more keys cut" in pages[0]["items"][0]["..."]
+    assert pages[-1]["items"][-1] == {"id": 1}
+
+
+def test_result_that_cannot_be_cut_small_enough_raises():
+    cap = Cap(max_tokens=100)
+    with pytest.raises(ValueError, match="too small"):
+        cap.trim(10 ** 400)  # a bare number has nothing to cut

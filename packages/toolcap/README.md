@@ -139,8 +139,9 @@ def read_log(run_id: str, cursor: str = "") -> str:
 | A list | A page of whole items, wrapped as `{"items": [...], "page": {...}}` |
 | A dict with a list inside (`{"count": 500, "results": [...]}`) | The same dict with the largest list paged, the other fields kept, and a `page` key next to it (`_page` if the dict already has a `page`). Pick the list with `key="data.items"` |
 | Text | A chunk cut at a line break (or a space), then `[Output cut: showing characters 1-5850 of 65000. Call this tool again ... cursor="..."]` |
-| One item bigger than the whole budget | That item with its long strings (then long lists) cut, marked `... [N more characters cut]`, and paging moves on to the next item |
+| One item bigger than the whole budget | That item with its long strings (then long lists, then extra keys) cut, marked `... [N more characters cut]`, and paging moves on to the next item |
 | Anything else (a dict without lists, a huge string field) | Every key kept, long strings and lists cut until it fits |
+| So many keys that the keys and numbers alone are over the budget | The first keys of the widest objects kept with exact values, the rest replaced by one `"...": "[N more keys cut]"` entry (the keys leading to a paged list always stay). A result that still cannot fit, such as one enormous number, raises `ValueError` instead of going over the budget |
 
 `cap.trim(data)` does the same without cursors, for tools where paging makes no sense: the
 model gets the first part and a note saying how many items were left out and to narrow the

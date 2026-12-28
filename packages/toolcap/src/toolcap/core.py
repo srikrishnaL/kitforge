@@ -116,6 +116,33 @@ def _cut_lists(value: Any, limit: int) -> Any:
     return value
 
 
+def _cut_keys(value: Any, limit: int, keep: Path = ()) -> Any:
+    """Keep the first ``limit`` keys of every dict; the rest become one marker entry.
+
+    Keys on the ``keep`` path are always kept (they lead to the list being paged).
+    """
+    if isinstance(value, list):
+        return [_cut_keys(v, limit) for v in value]
+    if not isinstance(value, dict):
+        return value
+    kept = keep[0] if keep and keep[0] in value else None
+    out = {}
+    room = limit
+    for k, v in value.items():
+        if k == kept:
+            out[k] = _cut_keys(v, limit, keep[1:])
+        elif room > 0:
+            out[k] = _cut_keys(v, limit)
+            room -= 1
+    cut = len(value) - len(out)
+    if cut:
+        marker = "..."
+        while marker in value:
+            marker = "_" + marker
+        out[marker] = f"[{cut} more keys cut]"
+    return out
+
+
 def _longest(value: Any, kind: type) -> int:
     if isinstance(value, kind) and kind is str:
         return len(value)
@@ -139,10 +166,13 @@ def _largest_fit(lo: int, hi: int, fits: Callable[[int], bool]) -> Optional[int]
     return lo
 
 
-def shrink(value: Any, fits: Callable[[Any], bool]) -> Tuple[Any, bool]:
-    """Cut long strings, then long lists, until ``fits(value)``. Returns (value, was_cut).
+def shrink(value: Any, fits: Callable[[Any], bool], keep: Path = ()) -> Tuple[Any, bool]:
+    """Cut long strings, then long lists, then wide dicts, until ``fits(value)``.
 
-    Every key stays, so the shape the caller expects is kept.
+    Returns (value, was_cut). Every key stays as long as cutting strings and lists is
+    enough; only when it is not are the last keys of the widest dicts replaced by a
+    ``"...": "[N more keys cut]"`` entry (keys on the ``keep`` path are never cut).
+    Raises :class:`ValueError` if nothing fits, rather than return an oversized value.
     """
     if fits(value):
         return value, False
@@ -153,10 +183,17 @@ def shrink(value: Any, fits: Callable[[Any], bool]) -> Tuple[Any, bool]:
             return _cut_strings(value, limit), True
     value = _cut_strings(value, 0)
     longest = _longest(value, list)
-    limit = _largest_fit(0, longest, lambda n: fits(_cut_lists(value, n)))
-    if limit is not None:
-        return _cut_lists(value, limit), True
-    return _cut_lists(value, 0), True
+    if longest > 0:
+        limit = _largest_fit(0, longest, lambda n: fits(_cut_lists(value, n)))
+        if limit is not None:
+            return _cut_lists(value, limit), True
+    value = _cut_lists(value, 0)
+    widest = _longest(value, dict)
+    if widest > 0:
+        limit = _largest_fit(0, widest, lambda n: fits(_cut_keys(value, n, keep)))
+        if limit is not None:
+            return _cut_keys(value, limit, keep), True
+    raise ValueError("toolcap: max_tokens is too small to hold even a cut-down version of this result")
 
 
 # --------------------------------------------------------------------------- #
@@ -358,7 +395,8 @@ class Cap:
             # the budget, leaving the other half for the items.
             half = self.max_tokens // 2
             base, _ = shrink(_replace(container, path, []),
-                             lambda b: self.count(self._dumps(dict(b, **{meta_key: {}}))) <= half)
+                             lambda b: self.count(self._dumps(dict(b, **{meta_key: {}}))) <= half,
+                             keep=path)
             state["container"] = _replace(base, path, items)
         if offset >= total:
             return render(0)

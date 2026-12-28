@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.1 (2026-12-28)
+
+- Results are never returned over the budget any more. When cutting strings and lists is not
+  enough, because an object has so many keys that its keys and numbers alone are over the
+  budget (for example 80 named counters at 200 tokens), toolcap now keeps the first keys of
+  the widest objects with their exact values and replaces the rest with one
+  `"...": "[N more keys cut]"` entry. The keys that lead to the list being paged are never
+  cut, and key order is kept. This also covers wide fields around a paged list and wide
+  objects inside one oversized item. Before, `page()` and `trim()` returned such results
+  over the budget without saying so (#58).
+- If even that cannot fit the budget (a bare enormous number, say), `page()` and `trim()`
+  raise `ValueError`; the proxies send it to the model as a tool error.
+
 ## 0.4.0 (2026-12-16)
 
 - `toolcap http URL`: a local HTTP proxy in front of a remote (Streamable HTTP) MCP server,

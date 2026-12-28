@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "toolcap"
-version = "0.4.0"
+version = "0.4.1"
 description = "Keep MCP tool results under the client's token limit (Claude Code's 25,000): cursor pagination or safe truncation, as a decorator for your server or a proxy for any MCP server, stdio or remote HTTP"
 readme = "README.md"
 license = "MIT"

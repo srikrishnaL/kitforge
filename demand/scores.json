@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-25T07:39:56Z",
+  "generated": "2026-12-29T07:41:48Z",
   "method": "score = 55% demand (open requests, top upvotes) + 45% gap (best existing project's stars, staleness)",
   "ideas": [
     {
@@ -53,7 +53,7 @@
     {
       "id": "mcp-header-inject",
       "title": "Add auth headers for MCP clients that send none to HTTP servers",
-      "status": "idea",
+      "status": "skipped",
       "score": 85,
       "demand": 0.951,
       "gap": 0.727,
@@ -553,7 +553,7 @@
     {
       "id": "mcp-events-run",
       "title": "Run a command when an MCP server emits an event (SEP-3415)",
-      "status": "idea",
+      "status": "shipped",
       "score": 73,
       "demand": 0.513,
       "gap": 1.0,
@@ -1175,6 +1175,53 @@
       }
     },
     {
+      "id": "mcp-obo-token-exchange",
+      "title": "Per-server OAuth token exchange (RFC 8693, Entra On-Behalf-Of) for MCP gateways",
+      "status": "idea",
+      "score": 66,
+      "demand": 0.494,
+      "gap": 0.864,
+      "open_requests": 224,
+      "top_requests": [
+        {
+          "title": "Feature/Architecture Proposal]: OAuth 2.0 Token Exchange (RFC 8693) Support for SaaS MCP Backends via Wasm/ExtensionPolicy",
+          "url": "https://github.com/theagentrouter/agent-router/issues/2036",
+          "reactions": 9
+        },
+        {
+          "title": "Remote MCP OAuth token exchange omits resource for resource-bound servers",
+          "url": "https://github.com/openai/codex/issues/20729",
+          "reactions": 7
+        },
+        {
+          "title": "Python Bug in azure-ai-agentserver-responses: MCP Tool OBO Token Exchange Fails When Agent is Deployed to Azure AI Foundry",
+          "url": "https://github.com/Azure/azure-sdk-for-python/issues/46696",
+          "reactions": 4
+        },
+        {
+          "title": "MCP OAuth fails with Supabase: token exchange requires client_secret",
+          "url": "https://github.com/NousResearch/hermes-agent/issues/29680",
+          "reactions": 4
+        },
+        {
+          "title": "Custom connector cannot authenticate to first-party Microsoft Entra MCP servers (Business Central, Power BI/Fabric, M365) \u2014 OAuth succeeds but Claude never exchanges the code at /token",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/632",
+          "reactions": 4
+        }
+      ],
+      "best_existing": {
+        "repo": "hugopalma17/Gemini-Cacher-and-MCP-Proxy",
+        "url": "https://github.com/hugopalma17/Gemini-Cacher-and-MCP-Proxy",
+        "stars": 2,
+        "months_since_push": 6.4
+      },
+      "existing_projects": 5,
+      "queries": {
+        "requests": "mcp \"token exchange\" in:title is:issue",
+        "existing": "mcp token exchange proxy"
+      }
+    },
+    {
       "id": "connector-preflight",
       "title": "Check a remote MCP server the way claude.ai and ChatGPT custom connectors do",
       "status": "skipped",
@@ -1219,6 +1266,48 @@
       "queries": {
         "requests": "\"custom connector\" couldn't in:title is:issue",
         "existing": "mcp oauth discovery checker"
+      }
+    },
+    {
+      "id": "mcp-stale-tool-cache",
+      "title": "Make clients that ignore tools/list_changed see a server's new tool list",
+      "status": "idea",
+      "score": 65,
+      "demand": 0.365,
+      "gap": 1.0,
+      "open_requests": 17,
+      "top_requests": [
+        {
+          "title": "Client ignores tools/list response after tools/list_changed notification - uses stale cache",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/45",
+          "reactions": 10
+        },
+        {
+          "title": "Claude Desktop keeps a stale tool list for remote custom connectors \u2014 ignores notifications/tools/list_changed on subscriptions/listen (MCP 2026-07-28); only disconnect/reconnect refreshes it",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/1182",
+          "reactions": 5
+        },
+        {
+          "title": "vMCP: backend health/set changes are not propagated to live sessions (stale tool catalog until reconnect; no tools/list_changed)",
+          "url": "https://github.com/stacklok/toolhive/issues/5786",
+          "reactions": 0
+        },
+        {
+          "title": "MCP: next model request can use stale tools after notifications/tools/list_changed",
+          "url": "https://github.com/earendil-works/pi/issues/13762",
+          "reactions": 0
+        },
+        {
+          "title": "proxy: a tools/list_changed that arrives during discovery is dropped, leaving a stale tool list",
+          "url": "https://github.com/memtomem/memtomem-stm/issues/1869",
+          "reactions": 0
+        }
+      ],
+      "best_existing": null,
+      "existing_projects": 0,
+      "queries": {
+        "requests": "list_changed stale tools in:title is:issue",
+        "existing": "mcp tools list_changed refresh proxy"
       }
     },
     {
@@ -1402,6 +1491,53 @@
       "queries": {
         "requests": "nextCursor pagination mcp in:title is:issue",
         "existing": "mcp pagination proxy"
+      }
+    },
+    {
+      "id": "mcp-output-schema-mismatch",
+      "title": "Stop MCP clients rejecting tool results whose structuredContent doesn't match the tool's outputSchema",
+      "status": "idea",
+      "score": 62,
+      "demand": 0.525,
+      "gap": 0.727,
+      "open_requests": 343,
+      "top_requests": [
+        {
+          "title": "Client ignores tools/list response after tools/list_changed notification - uses stale cache",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/45",
+          "reactions": 10
+        },
+        {
+          "title": "MCP Cursor Issues",
+          "url": "https://github.com/QuantConnect/mcp-server/issues/47",
+          "reactions": 8
+        },
+        {
+          "title": "[Bug]: OpenCode 2 custom providers / models omitted during boot probe race in makeOpenCode2ModelLoader",
+          "url": "https://github.com/pingdotgg/t3code/issues/15155",
+          "reactions": 5
+        },
+        {
+          "title": "Memory MCP, schema validation error: MCP error -32602",
+          "url": "https://github.com/modelcontextprotocol/servers/issues/3074",
+          "reactions": 4
+        },
+        {
+          "title": "Introduce typed error classes with metadata",
+          "url": "https://github.com/modelcontextprotocol/python-sdk/issues/1742",
+          "reactions": 3
+        }
+      ],
+      "best_existing": {
+        "repo": "Cashcoin123/Cashcoin123",
+        "url": "https://github.com/Cashcoin123/Cashcoin123",
+        "stars": 8,
+        "months_since_push": 2.8
+      },
+      "existing_projects": 6,
+      "queries": {
+        "requests": "\"Structured content does not match\" is:issue",
+        "existing": "mcp output schema fix"
       }
     },
     {

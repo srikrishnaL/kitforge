@@ -883,5 +883,48 @@
       "https://github.com/Paca-AI/paca/issues/975"
     ],
     "reason": "2026-12-25: added. 2026-12-25: skipped. Score 85 came from junk query matches (unrelated usage-limit issues); real demand is one issue (Paca-AI/paca#975), and punkpeye/mcp-remote (1.7k stars, active) already adds headers with --header."
+  },
+  {
+    "id": "mcp-output-schema-mismatch",
+    "title": "Stop MCP clients rejecting tool results whose structuredContent doesn't match the tool's outputSchema",
+    "kind": "python",
+    "problem": "SDK clients (TypeScript SDK, Python SDK) validate structuredContent against the outputSchema they cached from tools/list and throw '-32602: Structured content does not match the tool's output schema' when a server adds a field to a closed schema, drops a required key, sends dates the schema calls date-time, or puts an error object in an isError result. The call often succeeded on the server, so the model retries writes. Users can't fix the server; a proxy can loosen the listed schemas and repair results.",
+    "request_query": "\"Structured content does not match\" is:issue",
+    "repo_query": "mcp output schema fix",
+    "status": "shipped",
+    "evidence": [
+      "https://github.com/getsentry/toolkit/issues/2918",
+      "https://github.com/getsentry/toolkit/issues/2293",
+      "https://github.com/github/spec-kit/issues/5839",
+      "https://github.com/woocommerce/woocommerce/issues/64195",
+      "https://github.com/tensorpass/aiconnect/issues/1870"
+    ],
+    "reason": "2026-12-29: added. 2026-12-29: shipped as mcp-outputguard (packages/outputguard), score 62, 343 open requests."
+  },
+  {
+    "id": "mcp-stale-tool-cache",
+    "title": "Make clients that ignore tools/list_changed see a server's new tool list",
+    "kind": "python",
+    "problem": "Some clients list tools once and ignore notifications/tools/list_changed, so tools added or changed later are missing or called with old schemas (claude-ai-mcp#45).",
+    "request_query": "list_changed stale tools in:title is:issue",
+    "repo_query": "mcp tools list_changed refresh proxy",
+    "status": "skipped",
+    "evidence": [
+      "https://github.com/anthropics/claude-ai-mcp/issues/45"
+    ],
+    "reason": "2026-12-29: added. 2026-12-29: skipped. Score 65 is real (claude-ai-mcp#45, #1182), but the bug is the client ignoring notifications/tools/list_changed; nothing between client and server can make it list again. Needs a client fix."
+  },
+  {
+    "id": "mcp-obo-token-exchange",
+    "title": "Per-server OAuth token exchange (RFC 8693, Entra On-Behalf-Of) for MCP gateways",
+    "kind": "python",
+    "problem": "Chat platforms that front many MCP servers want to exchange the user's token for a per-server token instead of passing one token everywhere (open-webui#36864).",
+    "request_query": "mcp \"token exchange\" in:title is:issue",
+    "repo_query": "mcp token exchange proxy",
+    "status": "skipped",
+    "evidence": [
+      "https://github.com/open-webui/open-webui/issues/36864"
+    ],
+    "reason": "2026-12-29: added. 2026-12-29: skipped. Score 66, but most top requests are different client OAuth bugs (codex#20729 missing resource, hermes-agent#29680 client_secret); the real asks (agent-router#2036, open-webui#36864) need changes inside those gateways and an IdP set up per tenant, not a package users can drop in."
   }
 ]

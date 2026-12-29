@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-outputguard"
+version = "0.1.0"
+description = "Fix MCP \"Structured content does not match the tool's output schema\" (-32602) and \"has an output schema but did not return structured content\": a stdio proxy for any MCP server that relaxes the output schemas clients cache from tools/list and repairs tool results to match, so added or removed fields, nulls, dates and error results stop breaking calls that worked"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Sri Krishna Lingamaneni" }]
+keywords = [
+  "mcp", "model context protocol", "mcp server", "mcp proxy", "outputSchema", "output schema",
+  "structuredContent", "structured content", "-32602", "schema validation", "json schema",
+  "additionalProperties", "tool results", "cursor", "opencode", "claude", "llm", "agents",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Libraries",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7", "jsonschema>=4", "mcp>=1.10; python_version >= '3.10'"]
+
+[project.scripts]
+mcp-outputguard = "mcp_outputguard.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/srikrishnaL/kitforge/tree/main/packages/outputguard"
+Source = "https://github.com/srikrishnaL/kitforge"
+Issues = "https://github.com/srikrishnaL/kitforge/issues"
+Changelog = "https://github.com/srikrishnaL/kitforge/blob/main/packages/outputguard/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_outputguard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

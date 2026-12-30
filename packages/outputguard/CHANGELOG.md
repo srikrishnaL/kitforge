@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (2026-12-30)
+
+- `mcp-outputguard http URL [--port 8080] [--host 127.0.0.1]`: a local reverse proxy for
+  remote (Streamable HTTP) MCP servers, for clients and agent platforms that connect by URL.
+  Same `--schemas`, `--no-null`, `--quiet`, `--log` as `proxy`; `--upstream-timeout`. Needs
+  the new `http` extra (httpx, uvicorn).
+- `mcp_outputguard.remote.OutputGuard`: ASGI middleware doing the same for any Streamable HTTP
+  app (JSON or SSE replies, events passed on as they arrive). The schemas each client got
+  are kept per `Mcp-Session-Id` (last 1000 sessions); requests without a session use the
+  latest listing.
+
 ## 0.1.0 (2026-12-29)
 
 First release.

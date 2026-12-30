@@ -193,7 +193,8 @@ jobs:
       - run: pytest -q packages/flatresult
 
   outputguard-sdk-v1:
-    # The python job runs outputguard's SDK tests with the newest MCP SDK (2.x); this covers 1.x.
+    # The python job runs outputguard's SDK tests with the newest MCP SDK (2.x); this covers 1.x,
+    # mcp-outputguard http included.
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

@@ -66,3 +66,29 @@ https://github.com/openwatersio/aiscast/issues/524
 > ```
 >
 > The server-side fix (open schemas, as the issue proposes) is still the right one.
+
+## n8n-io/n8n#40870 (instance-level MCP `search_workflow_executions` fails output-schema validation from a claude.ai connector)
+
+https://github.com/n8n-io/n8n/issues/40870
+
+Added 2026-12-30 for mcp-outputguard 0.2.0 (`http` mode). Post only after 0.2.0 is on PyPI,
+and only if the issue is still open with no fix released. The connector here is claude.ai,
+which needs a public HTTPS URL, so the proxy has to run next to the n8n instance behind the
+same reverse proxy; say so plainly.
+
+> Until the schema is fixed, a workaround on the server side of the connection:
+> [mcp-outputguard](https://github.com/srikrishnaL/kitforge/tree/main/packages/outputguard)
+> (MIT) has an HTTP mode that sits in front of an MCP endpoint, relaxes each `outputSchema` in
+> `tools/list` (no `additionalProperties: false`, no `required`) and repairs results that still
+> don't fit, so the client stops rejecting `search_workflow_executions`:
+>
+> ```bash
+> pip install "mcp-outputguard[http]"
+> mcp-outputguard http https://n8n.example.com/mcp-server/http --host 127.0.0.1 --port 8080
+> ```
+>
+> Then route a public path on your reverse proxy to `127.0.0.1:8080` and use that URL for the
+> connector (the `Authorization` header is passed through). Reconnect the connector once so
+> it caches the relaxed schema. Its stderr log also shows which field is the extra one.
+
+Check the instance MCP endpoint path in the n8n docs before posting.

@@ -19,6 +19,7 @@ from ._relay import Relay
 from .core import guard, relax
 
 SCHEMA_MODES = ("relax", "strip", "keep")
+_UNSET = object()
 
 
 class GuardProxy:
@@ -77,7 +78,11 @@ class GuardProxy:
                 return msg, []
             return self._result(msg, name), []
 
-    def _listing(self, msg: dict) -> dict:
+    def _listing(self, msg: dict, into: Optional[Dict[str, Optional[dict]]] = None) -> dict:
+        """``msg`` (a ``tools/list`` response) with its output schemas relaxed, stripped or
+        kept; the schema each tool's client now holds is saved in ``into``."""
+        if into is None:
+            into = self.client_schemas
         result = msg.get("result")
         tools = result.get("tools") if isinstance(result, dict) else None
         if not isinstance(tools, list):
@@ -90,7 +95,7 @@ class GuardProxy:
                 continue
             schema = tool.get("outputSchema")
             if not isinstance(schema, dict):
-                self.client_schemas[tool["name"]] = None
+                into[tool["name"]] = None
                 out.append(tool)
                 continue
             if self.schemas == "keep":
@@ -104,18 +109,22 @@ class GuardProxy:
                 out.append(dict(tool, outputSchema=given))
             if given is not schema:
                 changed += 1
-            self.client_schemas[tool["name"]] = given
+            into[tool["name"]] = given
         if not changed:
             return msg
         verb = "removed" if self.schemas == "strip" else "relaxed"
         self.say(f"{verb} the output schema of {changed} tool{'s' if changed != 1 else ''}")
         return dict(msg, result=dict(result, tools=out))
 
-    def _result(self, msg: dict, name: str) -> dict:
+    def _result(self, msg: dict, name: str, schema: Any = _UNSET) -> dict:
+        """``msg`` (a ``tools/call`` response for tool ``name``) repaired to fit ``schema``
+        (default: the schema the client got for ``name``)."""
         result = msg.get("result")
         if not isinstance(result, dict):
             return msg
-        done = guard(result, self.client_schemas.get(name))
+        if schema is _UNSET:
+            schema = self.client_schemas.get(name)
+        done = guard(result, schema)
         if not done.changed:
             return msg
         self.rewritten += 1

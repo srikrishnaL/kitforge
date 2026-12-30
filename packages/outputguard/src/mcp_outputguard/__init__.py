@@ -2,5 +2,5 @@
 
 from .core import Fit, Guarded, guard, problems, relax, repair
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["Fit", "Guarded", "guard", "problems", "relax", "repair", "__version__"]

@@ -13,7 +13,7 @@ schemas the client caches and repairs each result to match, so these calls stop 
 pip install mcp-outputguard
 ```
 
-No dependencies. Python 3.9+.
+No dependencies (the `http` extra adds httpx and uvicorn). Python 3.9+.
 
 ## Use it
 
@@ -30,19 +30,32 @@ Put `mcp-outputguard proxy --` in front of the server's command in your client's
 }
 ```
 
-For a remote server, put it in front of `mcp-remote`:
+### Remote (Streamable HTTP) servers
 
-```json
-{
-  "mcpServers": {
-    "shop": {
-      "command": "uvx",
-      "args": ["mcp-outputguard", "proxy", "--", "npx", "-y", "mcp-remote",
-               "https://example.com/wp-json/woocommerce/mcp"]
-    }
-  }
-}
+For a server you reach by URL (a hosted MCP server, a gateway, an n8n or WooCommerce
+instance), run the local HTTP proxy and point the client or agent platform at it instead:
+
+```bash
+pip install "mcp-outputguard[http]"
+mcp-outputguard http https://mcp.example.com/mcp --port 8080
+# mcp-outputguard: forwarding to https://mcp.example.com/mcp; point your client at http://127.0.0.1:8080/mcp
 ```
+
+Headers such as `Authorization` and `Mcp-Session-Id` are passed through, so sign-in works as
+before. JSON and SSE replies both work, and progress events are not held back. The schemas
+each session got are kept apart per `Mcp-Session-Id`. Use `--host 0.0.0.0` to serve other
+machines (put it behind your own TLS and auth).
+
+To guard your own Python server, wrap its ASGI app:
+
+```python
+from mcp_outputguard.remote import OutputGuard
+
+app = OutputGuard(mcp.streamable_http_app())  # FastMCP / MCPServer
+```
+
+For clients that only start stdio servers, `proxy` also works in front of `mcp-remote`:
+`mcp-outputguard proxy -- npx -y mcp-remote https://mcp.example.com/mcp`.
 
 Each rewrite is reported on stderr (`--log FILE` to write it to a file, `--quiet` for none):
 
@@ -117,7 +130,6 @@ guard({"content": [], "structuredContent": {"orderId": 7}}, loose).result
 
 ## Limits
 
-- stdio only for now; use `mcp-remote` for remote servers as above.
 - The schema checks are a JSON Schema subset (types, enums, `const`, ranges, lengths,
   `pattern`, common formats, `properties`, `patternProperties`, `additionalProperties`, `items`,
   `prefixItems`, `allOf`/`anyOf`/`oneOf`, local `$ref`). `not`, `if`/`then`/`else` and
@@ -140,6 +152,9 @@ The same error keeps reaching users of servers that work fine:
   Desktop.
 - [github/spec-kit#5839](https://github.com/github/spec-kit/issues/5839): error results fail the
   success schema in TypeScript SDK 1.x clients, so agents never see the error.
+- [n8n-io/n8n#40870](https://github.com/n8n-io/n8n/issues/40870): after an upgrade, an
+  n8n instance's own MCP tool fails every call from a claude.ai connector with
+  `data must NOT have additional properties`, even after the tool list is refreshed.
 - [tensorpass/aiconnect#1870](https://github.com/tensorpass/aiconnect/issues/1870): an order is
   placed, the client rejects the result, and the model orders again.
 

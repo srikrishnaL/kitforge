@@ -81,3 +81,10 @@ def test_bad_input():
 def test_missing_server_command():
     res = run("proxy", "--", "no-such-command-outputguard")
     assert res.returncode == 127 and "can't start" in res.stderr
+
+
+def test_http_needs_a_url_not_a_command():
+    res = run("http", "https://mcp.example.com/mcp", "--", "npx", "server")
+    assert res.returncode == 2 and "not a command after --" in res.stderr
+    res = run("http", "mcp.example.com")
+    assert res.returncode == 2 and "not an http(s) URL" in res.stderr

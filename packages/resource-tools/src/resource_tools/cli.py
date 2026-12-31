@@ -10,7 +10,7 @@ import sys
 from typing import Any, List, Optional, TextIO
 
 from . import __version__
-from .bridge import GROUPS
+from .bridge import DEFAULT_MAX_CHARS, GROUPS
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -69,7 +69,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     from .proxy import run
 
     try:
-        return run(command, groups=args.only, prefix=args.prefix, quiet=args.quiet, log=log)
+        return run(command, groups=args.only, prefix=args.prefix, quiet=args.quiet, log=log,
+                   max_chars=args.max_chars)
     finally:
         if log is not None:
             log.close()
@@ -83,8 +84,22 @@ def _common(p: argparse.ArgumentParser) -> None:
                    help="put TEXT in front of each added tool name, e.g. --prefix docs_ "
                         "gives docs_read_resource (for servers with tools of those names, or "
                         "several proxied servers in one client)")
+    p.add_argument("--max-chars", type=_chars, default=DEFAULT_MAX_CHARS, metavar="N",
+                   help="read_resource returns at most N characters of text per call; the "
+                        "model reads the rest with its offset argument (default "
+                        f"{DEFAULT_MAX_CHARS}; 0: no limit)")
     p.add_argument("--quiet", action="store_true", help="don't report on stderr")
     p.add_argument("--log", metavar="FILE", help="append reports to FILE, not stderr")
+
+
+def _chars(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a whole number: {text!r}")
+    if value < 0:
+        raise argparse.ArgumentTypeError("must be 0 or more")
+    return value
 
 
 def _open_log(args: argparse.Namespace, parser: argparse.ArgumentParser) -> Optional[TextIO]:
@@ -99,7 +114,7 @@ def _open_log(args: argparse.Namespace, parser: argparse.ArgumentParser) -> Opti
 
 def build_app(url: str, *, groups: Optional[List[str]] = None, prefix: str = "",
               timeout: float = 30.0, quiet: bool = False, log: Optional[TextIO] = None,
-              client: Any = None) -> Any:
+              client: Any = None, max_chars: Optional[int] = DEFAULT_MAX_CHARS) -> Any:
     """The ``mcp-resource-tools http`` app: :class:`RemoteResourceTools` around a
     :class:`Forward` to ``url``."""
     from .forward import Forward, split_url
@@ -107,7 +122,8 @@ def build_app(url: str, *, groups: Optional[List[str]] = None, prefix: str = "",
 
     origin, path = split_url(url)
     return RemoteResourceTools(Forward(origin, client=client), groups=groups, prefix=prefix,
-                               timeout=timeout, path=path, quiet=quiet, log=log)
+                               timeout=timeout, path=path, quiet=quiet, log=log,
+                               max_chars=max_chars)
 
 
 def _http(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
@@ -132,7 +148,7 @@ def _http(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
         print(f"mcp-resource-tools: forwarding to {args.url}; point your client at "
               f"http://{host}:{args.port}{path}", file=log or sys.stderr, flush=True)
     app = build_app(args.url, groups=args.only, prefix=args.prefix, timeout=args.timeout,
-                    quiet=args.quiet, log=log)
+                    quiet=args.quiet, log=log, max_chars=args.max_chars)
     try:
         uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
     finally:

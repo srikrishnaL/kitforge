@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 (2026-12-31)
+
+- `read_resource` pages long text: at most `--max-chars N` characters per call (default
+  40000; `0` turns it off), with a last line naming the `offset` to read next. The tool has a
+  new optional `offset` argument; it is handled by the proxy and not sent to the server.
+  Images come with the first page. `max_chars=` on `ResourceTools` and
+  `RemoteResourceTools`.
+- README opens with what sets it apart (any existing server, any language, stdio or URL, no
+  code changes) and points FastMCP 3 server authors to its built-in `ResourcesAsTools` /
+  `PromptsAsTools` transforms.
+
 ## 0.2.0 (2026-12-24)
 
 - `mcp-resource-tools http URL [--port] [--host] [--timeout]`: a local reverse proxy for

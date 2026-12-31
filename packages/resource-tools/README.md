@@ -1,11 +1,11 @@
 # mcp-resource-tools
 
-Many MCP clients only call tools (GitHub Copilot CLI, agent frameworks, chat platforms), so an
-MCP server's resources and prompts never reach the model: its docs, schemas and files stay
-unread, and a `resource_link` URI that one of its tools returns is a dead end.
-`mcp-resource-tools` runs in front of the server and adds `list_resources`, `read_resource`,
-`list_prompts` and `get_prompt` tools that fetch them from the server, so any tool-calling
-client can use them.
+Many MCP clients only call tools (GitHub Copilot CLI, Codex, agent frameworks, chat
+platforms), so an MCP server's resources and prompts never reach the model: its docs, schemas
+and files stay unread, and a `resource_link` URI that one of its tools returns is a dead end.
+`mcp-resource-tools` sits in front of any existing server, in any language, local (stdio) or
+remote (URL), and adds `list_resources`, `read_resource`, `list_prompts` and `get_prompt`
+tools that fetch them from it. No change to the server or the client is needed.
 
 ```bash
 pip install mcp-resource-tools
@@ -13,6 +13,11 @@ pip install mcp-resource-tools
 
 Python 3.9+, no dependencies. Works with stdio servers written in any language, and with
 remote (Streamable HTTP) servers through `mcp-resource-tools http` (see below).
+
+Writing your own server in FastMCP 3? Its built-in
+[`ResourcesAsTools` and `PromptsAsTools`](https://gofastmcp.com/servers/transforms/resources-as-tools)
+transforms do this inside the server. Use `mcp-resource-tools` for servers you don't
+control or can't change.
 
 ## Example
 
@@ -57,7 +62,15 @@ URI templates (fill in the {placeholders} and read the URI):
 ```
 
 `read_resource` returns the resource's text, or an image block for PNG, JPEG, GIF and WebP
-(other binary content is described, not dumped). `get_prompt` returns the prompt's messages as
+(other binary content is described, not dumped). Long text comes in pages of 40,000
+characters (`--max-chars`), so one big file can't flood the model's context; the last line
+of each page says how to get the next one:
+
+```
+[characters 0-40,000 of 182,113. For the rest call read_resource with uri "docs://api/reference" and offset 40000.]
+```
+
+ `get_prompt` returns the prompt's messages as
 text, each under its role (`[user]`, `[assistant]`), with embedded resources inlined.
 
 On stderr (or the `--log` file) the proxy says what it added:
@@ -96,11 +109,14 @@ from resource_tools.remote import RemoteResourceTools
 app = RemoteResourceTools(mcp.streamable_http_app())
 ```
 
+`RemoteResourceTools` takes the same settings as keywords: `groups`, `prefix`, `max_chars`,
+`timeout`, `path`, `quiet`, `log`.
+
 ## Options
 
 ```
-mcp-resource-tools proxy [--only resources|prompts] [--prefix TEXT] [--quiet] [--log FILE] -- <server command>
-mcp-resource-tools http URL [--port 8080] [--host 127.0.0.1] [--timeout 30] [--only ...] [--prefix ...] [--quiet] [--log FILE]
+mcp-resource-tools proxy [--only resources|prompts] [--prefix TEXT] [--max-chars N] [--quiet] [--log FILE] -- <server command>
+mcp-resource-tools http URL [--port 8080] [--host 127.0.0.1] [--timeout 30] [--only ...] [--prefix ...] [--max-chars N] [--quiet] [--log FILE]
 ```
 
 - `--only resources` or `--only prompts`: add only that pair of tools (repeatable; default both).
@@ -108,6 +124,10 @@ mcp-resource-tools http URL [--port 8080] [--host 127.0.0.1] [--timeout 30] [--o
   `docs_read_resource`. Use it when the server already has a tool called `read_resource` (the
   server's own tool always wins, and the proxy says so), or to tell several proxied servers
   apart in a client that doesn't namespace tools.
+- `--max-chars N`: the most text one `read_resource` call returns (default 40000, about
+  10,000 tokens). Longer text is paged: the model calls `read_resource` again with the
+  `offset` the last line names. `--max-chars 0` turns paging off. Images come with the first
+  page.
 - `--quiet`: nothing on stderr. `--log FILE`: append the reports to a file instead.
 
 ## Details
@@ -130,8 +150,10 @@ mcp-resource-tools http URL [--port 8080] [--host 127.0.0.1] [--timeout 30] [--o
 - `http` mode handles single JSON-RPC messages; batches pass through unchanged. A client that
   goes away mid-call doesn't cancel the requests the added tool already sent.
 - Resource subscriptions (`resources/subscribe`) are not offered as tools.
-- Results are not trimmed. For very large resources, put
-  [toolcap](https://github.com/srikrishnaL/kitforge/tree/main/packages/toolcap) in front as well.
+- Paging counts characters, not tokens, and the server sends the whole resource for every
+  page (MCP has no partial reads). Results of the server's own tools are not trimmed; for
+  those, put [toolcap](https://github.com/srikrishnaL/kitforge/tree/main/packages/toolcap)
+  in front as well.
 - Prompts reach the model as tool output, not as a slash command the user picks; the model
   decides when to fetch one, so ask for it by name ("use the review prompt").
 

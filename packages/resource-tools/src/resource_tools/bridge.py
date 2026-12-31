@@ -26,11 +26,14 @@ import threading
 import uuid
 from typing import Any, Callable, Dict, List, Optional, TextIO, Tuple
 
-from .render import (render_prompt, render_prompt_list, render_read, render_resource_list,
-                     text_result)
+from .render import (page_text, render_prompt, render_prompt_list, render_read,
+                     render_resource_list, text_result)
 
 PROTOCOL_META = "io.modelcontextprotocol/protocolVersion"
 STATELESS_SINCE = "2026-07-28"  # from here on: no initialize, resultType on every result
+
+# Text longer than this comes back in pages (read_resource offset); 0 turns paging off.
+DEFAULT_MAX_CHARS = 40000
 
 # Which server capability each group of tools needs.
 GROUPS: Dict[str, str] = {"resources": "resources", "prompts": "prompts"}
@@ -63,12 +66,19 @@ def tool_definitions(prefix: str = "") -> Dict[str, Tuple[str, dict]]:
             "description": (
                 "Read one resource of this server by its URI: a URI from "
                 f"{prefix}list_resources, a filled-in URI template, or a resource link "
-                "another tool returned. Returns its text (or image)."),
+                "another tool returned. Returns its text (or image); long text comes in "
+                "pages, and the last line says which offset to read next."),
             "inputSchema": {
                 "type": "object",
-                "properties": {"uri": {"type": "string",
-                                       "description": "The resource URI, e.g. "
-                                                      "docs://guide/intro or file:///logs/a.txt"}},
+                "properties": {
+                    "uri": {"type": "string",
+                            "description": "The resource URI, e.g. docs://guide/intro or "
+                                           "file:///logs/a.txt"},
+                    "offset": {"type": "integer", "minimum": 0,
+                               "description": "For long text: the character to start from, "
+                                              "as the previous call's last line says. Leave "
+                                              "out to start at the beginning."},
+                },
                 "required": ["uri"],
                 "additionalProperties": False,
             },
@@ -132,17 +142,23 @@ class ResourceTools:
 
     ``groups`` picks which tools to add (``"resources"``, ``"prompts"``; default both).
     ``prefix`` goes in front of every added tool name.
+    ``max_chars`` is the most text one ``read_resource`` call returns; longer text is paged
+    with its ``offset`` argument (``0`` or ``None``: no limit).
     """
 
     def __init__(self, send_server: Send, *, groups: Optional[List[str]] = None,
                  prefix: str = "", quiet: bool = False, log: Optional[TextIO] = None,
-                 name: str = "mcp-resource-tools") -> None:
+                 name: str = "mcp-resource-tools",
+                 max_chars: Optional[int] = DEFAULT_MAX_CHARS) -> None:
         unknown = [g for g in (groups or []) if g not in GROUPS]
         if unknown:
             raise ValueError(f"unknown group: {', '.join(unknown)} (use resources, prompts)")
         self.send_server = send_server
         self.groups = set(groups or GROUPS)
         self.prefix = prefix
+        if max_chars is not None and max_chars < 0:
+            raise ValueError("max_chars must be 0 or more")
+        self.max_chars = max_chars or None
         self.quiet = quiet
         self.log = log
         self.name = name
@@ -334,6 +350,16 @@ class ResourceTools:
             if not isinstance(uri, str) or not uri.strip():
                 return [self._bad(job, "uri is required (a resource URI such as "
                                        "docs://guide/intro)")]
+            offset = args.get("offset", 0)
+            if isinstance(offset, str) and offset.strip().isdigit():
+                offset = int(offset)
+            if offset is None:
+                offset = 0
+            if isinstance(offset, float) and offset.is_integer():
+                offset = int(offset)
+            if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
+                return [self._bad(job, "offset must be a whole number, 0 or more")]
+            job.args["offset"] = offset
             method, req = "resources/read", {"uri": uri.strip()}
         else:  # get_prompt
             name = args.get("name")
@@ -400,7 +426,10 @@ class ResourceTools:
         if method == "resources/templates/list":
             return self._finish(job, render_resource_list(job.results["resources"], result))
         if method == "resources/read":
-            return self._finish(job, render_read(job.args["uri"].strip(), result))
+            uri = job.args["uri"].strip()
+            return self._finish(job, page_text(render_read(uri, result), uri,
+                                               job.args.get("offset", 0), self.max_chars,
+                                               f"{self.prefix}read_resource"))
         if method == "prompts/list":
             return self._finish(job, render_prompt_list(result, self.prefix))
         return self._finish(job, render_prompt(str(job.args.get("name", "")).strip(), result))

@@ -99,6 +99,33 @@ def render_read(uri: str, result: dict) -> dict:
     return {"content": blocks}
 
 
+def page_text(result: dict, uri: str, offset: int, max_chars: Optional[int],
+              tool: str = "read_resource") -> dict:
+    """Cut the text of a ``render_read`` result to ``max_chars`` from ``offset``.
+
+    The text blocks are taken as one text (they are joined already, except around images).
+    Images come only with the first page. The last line says where the next page starts.
+    """
+    texts = [b["text"] for b in result.get("content", []) if b.get("type") == "text"]
+    full = "\n\n".join(texts)
+    if offset == 0 and (max_chars is None or len(full) <= max_chars):
+        return result
+    if offset >= len(full):
+        return text_result(f"{tool}: offset {offset} is past the end of {uri} "
+                           f"({len(full):,} characters)", error=True)
+    end = len(full) if max_chars is None else min(len(full), offset + max_chars)
+    part = full[offset:end]
+    if end < len(full):
+        note = (f"[characters {offset:,}-{end:,} of {len(full):,}. For the rest call {tool} "
+                f'with uri "{uri}" and offset {end}.]')
+    else:
+        note = f"[characters {offset:,}-{end:,} of {len(full):,}: the end.]"
+    blocks: List[dict] = [{"type": "text", "text": part + "\n\n" + note}]
+    if offset == 0:
+        blocks += [b for b in result.get("content", []) if b.get("type") != "text"]
+    return {"content": blocks}
+
+
 def _binary_note(uri: str, mime: Optional[str], blob: str) -> str:
     try:
         n = len(base64.b64decode(blob, validate=False))

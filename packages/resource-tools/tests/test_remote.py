@@ -170,6 +170,17 @@ def test_read_resource_asks_the_server_with_the_clients_headers(sse):
     assert int(headers["content-length"]) == len(json.dumps(body, separators=(",", ":")))
 
 
+def test_max_chars_pages_long_text_and_offset_stays_local():
+    server = FakeServer()
+    app = RemoteResourceTools(server, quiet=True, max_chars=3)
+    post(app, INIT)
+    _, _, msgs = post(app, tools_call(8, "read_resource", {"uri": "docs://guide/intro",
+                                                           "offset": 3}))
+    assert text(reply(msgs)) == "ntr\n\n[characters 3-6 of 7. For the rest call " \
+        'read_resource with uri "docs://guide/intro" and offset 6.]'
+    assert server.seen[-1][2]["params"] == {"uri": "docs://guide/intro"}
+
+
 def test_list_resources_sends_two_requests():
     server = FakeServer()
     app = RemoteResourceTools(server, quiet=True)

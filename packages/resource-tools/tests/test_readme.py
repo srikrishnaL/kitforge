@@ -11,7 +11,7 @@ README = (ROOT / "README.md").read_text()
 def test_readme_mentions_every_option():
     res = subprocess.run([sys.executable, "-m", "resource_tools", "proxy", "--help"],
                          capture_output=True, text=True)
-    for flag in ("--only", "--prefix", "--quiet", "--log"):
+    for flag in ("--only", "--prefix", "--max-chars", "--quiet", "--log"):
         assert flag in res.stdout
         assert f"`{flag}" in README
 
@@ -19,7 +19,8 @@ def test_readme_mentions_every_option():
 def test_readme_mentions_every_http_option():
     res = subprocess.run([sys.executable, "-m", "resource_tools", "http", "--help"],
                          capture_output=True, text=True)
-    for flag in ("--port", "--host", "--timeout", "--only", "--prefix", "--quiet", "--log"):
+    for flag in ("--port", "--host", "--timeout", "--only", "--prefix", "--max-chars", "--quiet",
+                 "--log"):
         assert flag in res.stdout
         assert flag in README
     assert 'pip install "mcp-resource-tools[http]"' in README
@@ -51,3 +52,12 @@ def test_install_name_and_version_match():
     assert f'version = "{resource_tools.__version__}"' in pyproject
     assert f"## {resource_tools.__version__} " in (ROOT / "CHANGELOG.md").read_text()
     assert "pip install mcp-resource-tools" in README
+
+
+def test_readme_page_line_matches_the_code():
+    from resource_tools.render import page_text, render_read
+
+    body = {"contents": [{"uri": "docs://api/reference", "text": "x" * 182113}]}
+    out = page_text(render_read("docs://api/reference", body), "docs://api/reference", 0,
+                    40000, "read_resource")["content"][0]["text"]
+    assert out.rpartition("\n\n")[2] in README

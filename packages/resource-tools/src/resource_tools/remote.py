@@ -26,7 +26,7 @@ import json
 import re
 from typing import Any, Awaitable, Callable, Dict, List, Optional, TextIO, Tuple
 
-from .bridge import ResourceTools
+from .bridge import DEFAULT_MAX_CHARS, ResourceTools
 from .render import text_result
 
 Scope = Dict[str, Any]
@@ -44,20 +44,22 @@ class RemoteResourceTools:
 
     ``groups`` and ``prefix`` work as ``--only`` and ``--prefix`` of ``mcp-resource-tools
     proxy``. ``timeout`` limits each request the middleware sends to the server. ``path``
-    limits the middleware to one URL path. Reports go to ``log`` (default stderr) unless
+    limits the middleware to one URL path. ``max_chars`` pages long ``read_resource`` text
+    (``0``: no limit). Reports go to ``log`` (default stderr) unless
     ``quiet``.
     """
 
     def __init__(self, app: Callable[..., Awaitable[None]], *,
                  groups: Optional[List[str]] = None, prefix: str = "", timeout: float = 30.0,
                  path: Optional[str] = None, quiet: bool = False,
-                 log: Optional[TextIO] = None) -> None:
+                 log: Optional[TextIO] = None,
+                 max_chars: Optional[int] = DEFAULT_MAX_CHARS) -> None:
         self.app = app
         self.timeout = timeout
         self.path = path.rstrip("/") if path else None
         self._outbox: List[dict] = []
         self.bridge = ResourceTools(self._outbox.append, groups=groups, prefix=prefix,
-                                    quiet=quiet, log=log)
+                                    quiet=quiet, log=log, max_chars=max_chars)
         self._ids = itertools.count(1)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:

@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-tool-overrides"
+version = "0.1.0"
+description = "Override MCP tool names, descriptions and parameters for any client: a stdio proxy that hides tools (globs, read-only mode), renames or prefixes them, rewrites or shortens descriptions, edits parameter descriptions, pins argument values the model can't change and fills defaults, with `list` to see what the model gets and how many tokens it costs"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Sri Krishna Lingamaneni" }]
+keywords = [
+  "mcp", "model context protocol", "mcp server", "mcp proxy", "tool descriptions", "override",
+  "tool filter", "hide tools", "disable tools", "rename tools", "allowlist", "read-only",
+  "context window", "tokens", "codex", "roo code", "copilot", "claude", "llm", "agents",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Libraries",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7", "mcp>=1.10; python_version >= '3.10'"]
+
+[project.scripts]
+mcp-tool-overrides = "mcp_tool_overrides.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/srikrishnaL/kitforge/tree/main/packages/tool-overrides"
+Source = "https://github.com/srikrishnaL/kitforge"
+Issues = "https://github.com/srikrishnaL/kitforge/issues"
+Changelog = "https://github.com/srikrishnaL/kitforge/blob/main/packages/tool-overrides/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_tool_overrides"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

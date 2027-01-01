@@ -510,11 +510,12 @@
     "problem": "Servers with 100+ tools cost too many tokens and clients cannot hide individual tools.",
     "request_query": "mcp \"too many tools\" in:title is:issue",
     "repo_query": "mcp proxy filter tools",
-    "status": "idea",
+    "status": "shipped",
     "evidence": [
       "https://github.com/Feur-Inc/1loop/issues/447",
       "https://github.com/Mintplex-Labs/anything-llm/issues/7164"
-    ]
+    ],
+    "reason": "2027-01-01: shipped inside mcp-tool-overrides 0.1.0 (--hide/--only/--read-only, --max-description). Top request claude-code#38928 (15 upvotes, prompt too long with many tools)."
   },
   {
     "id": "mcp-progress-heartbeat",
@@ -590,15 +591,17 @@
     "problem": "Users want to rename MCP tools, rewrite misleading descriptions, hide tools they never use and mark read-only tools, but most clients (Codex, Roo Code, Claude Desktop, Cursor) offer no per-tool overrides and the server is not theirs to change.",
     "request_query": "mcp override tool descriptions in:title is:issue",
     "repo_query": "mcp tool override rename description proxy",
-    "status": "idea",
+    "status": "shipped",
     "evidence": [
-      "https://github.com/openai/codex/issues/52730",
       "https://github.com/RooCodeInc/Roo-Code/issues/11738",
-      "https://github.com/supercorp-ai/supergateway/issues/389",
       "https://github.com/anthropics/claude-code/issues/7328",
+      "https://github.com/firecrawl/firecrawl-mcp-server/issues/279",
       "https://github.com/microsoft/vscode/issues/243940",
-      "https://github.com/firecrawl/firecrawl-mcp-server/issues/279"
-    ]
+      "https://github.com/microsoft/vscode/issues/341962",
+      "https://github.com/openai/codex/issues/52730",
+      "https://github.com/supercorp-ai/supergateway/issues/389"
+    ],
+    "reason": "2027-01-01: shipped as mcp-tool-overrides 0.1.0 (packages/tool-overrides), together with mcp-tool-filter: stdio proxy that hides (globs, read-only), renames/prefixes, redescribes/shortens, edits params, pins args (fixed) and fills defaults; `list` shows tokens before/after. Score 51; asks are many but low-upvote and per client (codex#52730, Roo-Code#11738, Zoo-Code#573, vscode#341962 10 upvotes); no maintained generic tool does it (mcp-funnel 158 stars, 13 months stale; MetaMCP is a heavy gateway)."
   },
   {
     "id": "mcp-keychain-env",
@@ -926,5 +929,47 @@
       "https://github.com/open-webui/open-webui/issues/36864"
     ],
     "reason": "2026-12-29: added. 2026-12-29: skipped. Score 66, but most top requests are different client OAuth bugs (codex#20729 missing resource, hermes-agent#29680 client_secret); the real asks (agent-router#2036, open-webui#36864) need changes inside those gateways and an IdP set up per tenant, not a package users can drop in."
+  },
+  {
+    "id": "mcp-tool-search",
+    "title": "Tool-search proxy: expose many MCP servers' tools through search_tools/call_tool so clients without deferred tools keep a small tool list",
+    "kind": "python",
+    "problem": "Clients without built-in tool search load every MCP tool into context; users ask for a global tool-search mode (LibreChat#14105, langflow#11705).",
+    "request_query": "mcp \"tool search\" in:title is:issue",
+    "repo_query": "mcp tool search proxy",
+    "status": "skipped",
+    "evidence": [
+      "https://github.com/LibreChat-AI/LibreChat/issues/14105",
+      "https://github.com/langflow-ai/langflow/issues/11705"
+    ],
+    "reason": "2027-01-01: added. 2027-01-01: skipped. Score 60 came from requests the clients already solved: opencode#8625 (85), codex#9266 (31), opencode#9350, codex#14507 are all closed as completed (built-in tool search). Remaining asks are small (LibreChat#14105, 7) and lazy-mcp (119 stars) plus many small proxies exist. Cutting context is covered better by mcp-tool-overrides (--hide, --max-description)."
+  },
+  {
+    "id": "mcp-crash-restart",
+    "title": "Restart a crashed stdio MCP server in place and replay initialize",
+    "kind": "python",
+    "problem": "When a stdio MCP server dies, clients keep it dead until the session restarts (claude-code#10071, 46 upvotes; ferro-labs/ai-gateway#361; crucible#750).",
+    "request_query": "mcp server crashed restart in:title is:issue",
+    "repo_query": "mcp auto restart",
+    "status": "skipped",
+    "evidence": [
+      "https://github.com/anthropics/claude-code/issues/10071",
+      "https://github.com/ferro-labs/ai-gateway/issues/361"
+    ],
+    "reason": "2027-01-01: added and skipped at research. Our own mcp-ondemand already does this: if the server exits, unanswered requests get an error and the next request starts it again (use --idle off to keep it running). Follow-up is outreach for mcp-ondemand on claude-code#10071, not a new package."
+  },
+  {
+    "id": "mcp-record-replay",
+    "title": "Record an MCP session to a cassette and replay it as a fake server in tests",
+    "kind": "python",
+    "problem": "Teams want to test MCP clients/agents without a live server or token by recording real traffic and replaying it (pytest-llm-recording#34, rerunner#112, sema#203).",
+    "request_query": "mcp record replay in:title is:issue",
+    "repo_query": "mcp record replay",
+    "status": "idea",
+    "evidence": [
+      "https://github.com/edward-sf/pytest-llm-recording/issues/34",
+      "https://github.com/sema-lisp/sema/issues/203"
+    ],
+    "reason": "2027-01-01: added."
   }
 ]

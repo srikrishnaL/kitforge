@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29T07:41:48Z",
+  "generated": "2027-01-01T07:54:11Z",
   "method": "score = 55% demand (open requests, top upvotes) + 45% gap (best existing project's stars, staleness)",
   "ideas": [
     {
@@ -9,7 +9,7 @@
       "score": 86,
       "demand": 0.995,
       "gap": 0.7,
-      "open_requests": 15828,
+      "open_requests": 24179,
       "top_requests": [
         {
           "title": "[Important, please read] Replies from Aircoookie",
@@ -19,12 +19,12 @@
         {
           "title": "[FEATURE] Support Azure DevOps repositories in Claude Code on the web (Cloud Sessions)",
           "url": "https://github.com/anthropics/claude-code/issues/54054",
-          "reactions": 69
+          "reactions": 85
         },
         {
           "title": "AliasVault v1.0 roadmap",
           "url": "https://github.com/aliasvault/aliasvault/issues/731",
-          "reactions": 50
+          "reactions": 55
         },
         {
           "title": "Enhanced DynamoDB annotations are incompatible with Lombok",
@@ -34,30 +34,29 @@
         {
           "title": "Allow to control the Camera 3D in \"Preview\" mode",
           "url": "https://github.com/godotengine/godot-proposals/issues/3297",
-          "reactions": 26
+          "reactions": 27
         }
       ],
       "best_existing": {
         "repo": "zhang35/StayPointDetection",
         "url": "https://github.com/zhang35/StayPointDetection",
         "stars": 21,
-        "months_since_push": 73.8
+        "months_since_push": 75.5
       },
       "existing_projects": 13,
       "queries": {
         "requests": "\"stay point\" in:title,body is:issue",
         "existing": "stay point detection"
-      },
-      "reason": "2026-11-08: movingpandas (TrajectoryStopDetector/StopSplitter, 1k+ stars, maintained) and scikit-mobility already detect stays and split trips; the search matches were noise."
+      }
     },
     {
       "id": "mcp-header-inject",
       "title": "Add auth headers for MCP clients that send none to HTTP servers",
       "status": "skipped",
       "score": 85,
-      "demand": 0.951,
+      "demand": 0.954,
       "gap": 0.727,
-      "open_requests": 4078,
+      "open_requests": 4300,
       "top_requests": [
         {
           "title": "[BUG] Instantly hitting usage limits with Max subscription",
@@ -89,7 +88,7 @@
         "repo": "YashNandwana/qubit",
         "url": "https://github.com/YashNandwana/qubit",
         "stars": 8,
-        "months_since_push": 5.7
+        "months_since_push": 5.9
       },
       "existing_projects": 33,
       "queries": {
@@ -102,9 +101,9 @@
       "title": "Let MCP servers ask questions in clients that drop or decline elicitation",
       "status": "shipped",
       "score": 84,
-      "demand": 0.815,
+      "demand": 0.823,
       "gap": 0.864,
-      "open_requests": 996,
+      "open_requests": 1153,
       "top_requests": [
         {
           "title": "[Feature Request]: Add support for MCP Elicitation",
@@ -133,12 +132,12 @@
         }
       ],
       "best_existing": {
-        "repo": "MohibShaikh/mcp-uplift",
-        "url": "https://github.com/MohibShaikh/mcp-uplift",
+        "repo": "Wilshercky/tiergate",
+        "url": "https://github.com/Wilshercky/tiergate",
         "stars": 2,
-        "months_since_push": 3.8
+        "months_since_push": 0.0
       },
-      "existing_projects": 5,
+      "existing_projects": 7,
       "queries": {
         "requests": "elicitation in:title is:issue mcp",
         "existing": "mcp elicitation proxy"
@@ -148,15 +147,15 @@
       "id": "mcp-confirm",
       "title": "Confirm destructive MCP tool calls, with a fallback for clients without elicitation",
       "status": "shipped",
-      "score": 80,
-      "demand": 0.634,
+      "score": 82,
+      "demand": 0.681,
       "gap": 1.0,
-      "open_requests": 786,
+      "open_requests": 1085,
       "top_requests": [
         {
           "title": "[BUG] MCP elicitation: capability is declared but requests are auto-declined (\"print mode\") in interactive VSCode sessions",
           "url": "https://github.com/anthropics/claude-code/issues/98256",
-          "reactions": 22
+          "reactions": 31
         },
         {
           "title": "Feature Request: Add support for MCP Elicitation",
@@ -166,21 +165,26 @@
         {
           "title": "Feature: MCP server for AI agents",
           "url": "https://github.com/karatektus/pl_mail/issues/246",
+          "reactions": 6
+        },
+        {
+          "title": "app-server 0.170: granular command approvals disabled still emits requestApproval for forced rm in full-access",
+          "url": "https://github.com/openai/codex/issues/62295",
           "reactions": 4
         },
         {
           "title": "MCP elicitation: capability is declared but requests are auto-declined (\"print mode\") in interactive VSCode sessions",
           "url": "https://github.com/anthropics/claude-code/issues/79174",
           "reactions": 4
-        },
-        {
-          "title": "[FEATURE]:MCP elicitation",
-          "url": "https://github.com/Kilo-Org/kilocode/issues/14355",
-          "reactions": 2
         }
       ],
-      "best_existing": null,
-      "existing_projects": 0,
+      "best_existing": {
+        "repo": "GetProjectsIdea/MCP-Server-Skills-Tasks-Elicitation-Python",
+        "url": "https://github.com/GetProjectsIdea/MCP-Server-Skills-Tasks-Elicitation-Python",
+        "stars": 0,
+        "months_since_push": 1.2
+      },
+      "existing_projects": 1,
       "queries": {
         "requests": "mcp elicitation (confirm OR confirmation) destructive in:title,body is:issue",
         "existing": "mcp destructive confirmation elicitation in:description"
@@ -190,10 +194,10 @@
       "id": "geoprivacy",
       "title": "Make location tracks safe to share",
       "status": "skipped",
-      "score": 79,
-      "demand": 0.623,
+      "score": 80,
+      "demand": 0.633,
       "gap": 1.0,
-      "open_requests": 466,
+      "open_requests": 562,
       "top_requests": [
         {
           "title": "privacy: Add camera and location indicator",
@@ -216,8 +220,8 @@
           "reactions": 4
         },
         {
-          "title": "Ability to turn on Location in Privacy (like GNOME)",
-          "url": "https://github.com/linuxmint/cinnamon-control-center/issues/140",
+          "title": "app_abfallplus_de: assistent/kommune/ returns 404 \u2013 de.k4systems.muellalarm now shows a privacy-consent page before the location setup",
+          "url": "https://github.com/mampfes/hacs_waste_collection_schedule/issues/8269",
           "reactions": 4
         }
       ],
@@ -225,23 +229,22 @@
         "repo": "jonathan-demlie/privacy-policy",
         "url": "https://github.com/jonathan-demlie/privacy-policy",
         "stars": 0,
-        "months_since_push": 70.7
+        "months_since_push": 72.4
       },
       "existing_projects": 1,
       "queries": {
         "requests": "\"location privacy\" (gps OR trajectory OR anonymize) in:title is:issue",
         "existing": "location privacy anonymization gps"
-      },
-      "reason": "2026-11-08: no real requests found; matches are about OS location indicators and privacy policies, not GPS track anonymization."
+      }
     },
     {
       "id": "mcp-sampling-bridge",
       "title": "Answer sampling/createMessage for MCP clients that don't support sampling",
       "status": "skipped",
       "score": 79,
-      "demand": 0.683,
+      "demand": 0.684,
       "gap": 0.914,
-      "open_requests": 62,
+      "open_requests": 63,
       "top_requests": [
         {
           "title": "[Feature Request] Support for MCP Sampling to leverage Claude Max subscriptions and reduce API costs",
@@ -273,69 +276,22 @@
         "repo": "vikrantjain/mcp-oauth-proxy-demo",
         "url": "https://github.com/vikrantjain/mcp-oauth-proxy-demo",
         "stars": 1,
-        "months_since_push": 10.3
+        "months_since_push": 10.7
       },
-      "existing_projects": 6,
+      "existing_projects": 8,
       "queries": {
         "requests": "mcp sampling support in:title is:issue",
         "existing": "mcp sampling proxy"
       }
     },
     {
-      "id": "skills-over-mcp-bridge",
-      "title": "Install SEP-2640 skills served by MCP servers into hosts that lack the extension",
-      "status": "shipped",
-      "score": 76,
-      "demand": 0.567,
-      "gap": 1.0,
-      "open_requests": 156,
-      "top_requests": [
-        {
-          "title": "Support the Skills over MCP extension (SEP-2640) in Claude chat, Claude Desktop and Cowork",
-          "url": "https://github.com/anthropics/claude-ai-mcp/issues/1160",
-          "reactions": 28
-        },
-        {
-          "title": "support SEP-2640: Skills Extension",
-          "url": "https://github.com/openai/codex/issues/48000",
-          "reactions": 7
-        },
-        {
-          "title": "MCP - support Skills Extension (SEP-2640)",
-          "url": "https://github.com/spring-projects/spring-ai/issues/7345",
-          "reactions": 3
-        },
-        {
-          "title": "SEP-2640: Skills Extension",
-          "url": "https://github.com/modelcontextprotocol/java-sdk/issues/1140",
-          "reactions": 3
-        },
-        {
-          "title": "Setup and Workflow: I want to use turnstone but, bootstrapping is challenging.",
-          "url": "https://github.com/turnstonelabs/turnstone/issues/1159",
-          "reactions": 3
-        }
-      ],
-      "best_existing": {
-        "repo": "mehul82099/skills-dir-mcp",
-        "url": "https://github.com/mehul82099/skills-dir-mcp",
-        "stars": 0,
-        "months_since_push": 0.3
-      },
-      "existing_projects": 2,
-      "queries": {
-        "requests": "\"SEP-2640\" is:issue is:open",
-        "existing": "mcp skills install sep-2640"
-      }
-    },
-    {
       "id": "mcp-stringified-args",
       "title": "Repair tool-call arguments that clients send as JSON strings (arrays, objects, numbers) before the MCP server validates them",
       "status": "shipped",
-      "score": 76,
-      "demand": 0.566,
+      "score": 77,
+      "demand": 0.577,
       "gap": 1.0,
-      "open_requests": 240,
+      "open_requests": 292,
       "top_requests": [
         {
           "title": "[BUG] Claude Desktop 1.1.3189 (Cowork) serializes MCP object parameters as strings, breaking Notion MCP writes",
@@ -371,13 +327,60 @@
       }
     },
     {
+      "id": "skills-over-mcp-bridge",
+      "title": "Install SEP-2640 skills served by MCP servers into hosts that lack the extension",
+      "status": "shipped",
+      "score": 76,
+      "demand": 0.626,
+      "gap": 0.914,
+      "open_requests": 330,
+      "top_requests": [
+        {
+          "title": "support SEP-2640: Skills Extension",
+          "url": "https://github.com/openai/codex/issues/48000",
+          "reactions": 35
+        },
+        {
+          "title": "[Initiative]: Agent Artifacts the Cloud Native Way: Packaging, Distribution, and Trust",
+          "url": "https://github.com/cncf/toc/issues/2377",
+          "reactions": 8
+        },
+        {
+          "title": "MCP - support Skills Extension (SEP-2640)",
+          "url": "https://github.com/spring-projects/spring-ai/issues/7345",
+          "reactions": 7
+        },
+        {
+          "title": "SEP-2640: Skills Extension",
+          "url": "https://github.com/modelcontextprotocol/java-sdk/issues/1140",
+          "reactions": 4
+        },
+        {
+          "title": "Support SEP-2640 Skills Extension (skills over MCP) as host",
+          "url": "https://github.com/aaif-goose/goose/issues/12068",
+          "reactions": 3
+        }
+      ],
+      "best_existing": {
+        "repo": "thaithienvanid/skills",
+        "url": "https://github.com/thaithienvanid/skills",
+        "stars": 1,
+        "months_since_push": 0.3
+      },
+      "existing_projects": 4,
+      "queries": {
+        "requests": "\"SEP-2640\" is:issue is:open",
+        "existing": "mcp skills install sep-2640"
+      }
+    },
+    {
       "id": "mcp-resources-as-tools",
       "title": "Expose an MCP server's resources and prompts as tools for clients that only support tools",
       "status": "shipped",
       "score": 76,
-      "demand": 0.563,
+      "demand": 0.565,
       "gap": 1.0,
-      "open_requests": 183,
+      "open_requests": 190,
       "top_requests": [
         {
           "title": "Support for MCP resources",
@@ -416,10 +419,10 @@
       "id": "mcp-structured-content",
       "title": "Return MCP tool results that every client reads: structuredContent validated against outputSchema plus a matching text block",
       "status": "skipped",
-      "score": 75,
-      "demand": 0.55,
+      "score": 76,
+      "demand": 0.571,
       "gap": 1.0,
-      "open_requests": 417,
+      "open_requests": 607,
       "top_requests": [
         {
           "title": "langchain-mcp-adapters ignores structuredContent field from MCP tool responses",
@@ -451,23 +454,22 @@
         "repo": "charliemeyer2000/contextforge-structured-content-repro",
         "url": "https://github.com/charliemeyer2000/contextforge-structured-content-repro",
         "stars": 0,
-        "months_since_push": 4.3
+        "months_since_push": 6.0
       },
-      "existing_projects": 1,
+      "existing_projects": 2,
       "queries": {
         "requests": "mcp \"structuredContent\" in:title is:issue",
         "existing": "mcp structuredContent outputSchema in:description"
-      },
-      "reason": "2026-11-11: top requests are client bugs (clients drop structuredContent or the text block); a server library can't fix those, and the Python SDK already emits both from outputSchema."
+      }
     },
     {
       "id": "mcp-progress-heartbeat",
       "title": "Send progress heartbeats during long MCP tool calls so client timeouts reset",
       "status": "skipped",
-      "score": 75,
-      "demand": 0.553,
+      "score": 76,
+      "demand": 0.563,
       "gap": 1.0,
-      "open_requests": 187,
+      "open_requests": 228,
       "top_requests": [
         {
           "title": "[Enhancement]: Support progress notifications for MCP",
@@ -506,10 +508,10 @@
       "id": "mcp-tool-annotations",
       "title": "Add correct MCP tool annotations (readOnlyHint, destructiveHint, idempotentHint) to servers that lack them",
       "status": "skipped",
-      "score": 74,
-      "demand": 0.532,
+      "score": 75,
+      "demand": 0.55,
       "gap": 1.0,
-      "open_requests": 646,
+      "open_requests": 903,
       "top_requests": [
         {
           "title": "[REMOTE] Emit per-tool readOnlyHint annotations so read-only MCP clients (GitHub Copilot PR review) don't filter out every tool",
@@ -541,28 +543,27 @@
         "repo": "basitalisandhu/claude-mcp-allow",
         "url": "https://github.com/basitalisandhu/claude-mcp-allow",
         "stars": 0,
-        "months_since_push": 0.1
+        "months_since_push": 0.2
       },
-      "existing_projects": 2,
+      "existing_projects": 3,
       "queries": {
         "requests": "mcp \"tool annotations\" in:title is:issue",
         "existing": "mcp tool annotations readOnlyHint in:description"
-      },
-      "reason": "2026-11-11: requests are per-project asks to add annotations or framework/client support (vercel/ai, fastapi_mcp); correct hints depend on each tool, so there is no reusable library to build."
+      }
     },
     {
       "id": "mcp-events-run",
       "title": "Run a command when an MCP server emits an event (SEP-3415)",
       "status": "shipped",
-      "score": 73,
-      "demand": 0.513,
+      "score": 74,
+      "demand": 0.534,
       "gap": 1.0,
-      "open_requests": 319,
+      "open_requests": 353,
       "top_requests": [
         {
           "title": "[FEATURE] Claude Duet: subscribe to MCP Events from connectors and start a turn when an event arrives",
           "url": "https://github.com/anthropics/claude-code/issues/116736",
-          "reactions": 9
+          "reactions": 11
         },
         {
           "title": "[FEATURE] Start routines from MCP Events emitted by connectors",
@@ -570,19 +571,19 @@
           "reactions": 6
         },
         {
+          "title": "Add issue status changes as MCP Events for agent subscriptions",
+          "url": "https://github.com/github/github-mcp-server/issues/3692",
+          "reactions": 5
+        },
+        {
           "title": "[Working Group Proposal] Agent Context and Memory",
           "url": "https://github.com/aaif/working-group-proposals/issues/5",
           "reactions": 5
         },
         {
-          "title": "Add issue status changes as MCP Events for agent subscriptions",
-          "url": "https://github.com/github/github-mcp-server/issues/3692",
-          "reactions": 4
-        },
-        {
           "title": "[FEATURE] Start routines from MCP Events emitted by connectors",
           "url": "https://github.com/anthropics/claude-code/issues/115001",
-          "reactions": 3
+          "reactions": 4
         }
       ],
       "best_existing": null,
@@ -593,55 +594,13 @@
       }
     },
     {
-      "id": "mcp-param-headers",
-      "title": "Mirror x-mcp-header tool params into Mcp-Param-* headers for older clients",
-      "status": "skipped",
-      "score": 72,
-      "demand": 0.493,
-      "gap": 1.0,
-      "open_requests": 671,
-      "top_requests": [
-        {
-          "title": "Hosted Microsoft 365 MCP server OAuth fails: duplicate prompt param + unregistered redirect URIs",
-          "url": "https://github.com/anthropics/claude-code/issues/52730",
-          "reactions": 4
-        },
-        {
-          "title": "Desktop scheduled tasks: model selection broken end-to-end (spawns ignore user settings; documented picker absent; MCP tool lacks model param)",
-          "url": "https://github.com/anthropics/claude-code/issues/91884",
-          "reactions": 3
-        },
-        {
-          "title": "Feature request: deep-link URL params to pre-fill the Add connector dialog (name + MCP server URL)",
-          "url": "https://github.com/openai/openai-apps-sdk-examples/issues/223",
-          "reactions": 2
-        },
-        {
-          "title": "FEAT: Expandable view for MCP tool params and results (TUI)",
-          "url": "https://github.com/anomalyco/opencode/issues/9781",
-          "reactions": 2
-        },
-        {
-          "title": "browser_take_screenshot: image still returned as base64 in MCP response when `filename` param is provided",
-          "url": "https://github.com/microsoft/playwright-mcp/issues/1581",
-          "reactions": 2
-        }
-      ],
-      "best_existing": null,
-      "existing_projects": 0,
-      "queries": {
-        "requests": "\"Mcp-Param\" in:title is:issue",
-        "existing": "mcp param header proxy"
-      }
-    },
-    {
       "id": "mcp-big-results",
       "title": "Paginate or trim oversized MCP tool results before they hit the client's token limit",
       "status": "shipped",
-      "score": 71,
-      "demand": 0.481,
+      "score": 72,
+      "demand": 0.496,
       "gap": 1.0,
-      "open_requests": 102,
+      "open_requests": 135,
       "top_requests": [
         {
           "title": "Support filters in opslevel:components (MCP) tool to avoid response size errors",
@@ -659,13 +618,13 @@
           "reactions": 1
         },
         {
-          "title": "MCP server: protocol tests, response-size budget and docs",
-          "url": "https://github.com/cdxgen/cdxgen/issues/4661",
+          "title": "MCP: cap response size, add paging and transaction search/filters",
+          "url": "https://github.com/combsmith/empower-personal-dashboard/issues/209",
           "reactions": 0
         },
         {
-          "title": "[Vulnerability] czlonkowski/n8n-mcp: Denial of Service via Response Size",
-          "url": "https://github.com/Danyw24/mcp-radar/issues/296",
+          "title": "Reduce MCP response size with scoped summaries and on-demand detail",
+          "url": "https://github.com/mahmutmft/courses-mcp/issues/147",
           "reactions": 0
         }
       ],
@@ -677,13 +636,280 @@
       }
     },
     {
+      "id": "mcp-param-headers",
+      "title": "Mirror x-mcp-header tool params into Mcp-Param-* headers for older clients",
+      "status": "skipped",
+      "score": 70,
+      "demand": 0.57,
+      "gap": 0.864,
+      "open_requests": 789,
+      "top_requests": [
+        {
+          "title": "Feature request: deep-link URL params to pre-fill the Add connector dialog (name + MCP server URL)",
+          "url": "https://github.com/openai/openai-apps-sdk-examples/issues/223",
+          "reactions": 10
+        },
+        {
+          "title": "Hosted Microsoft 365 MCP server OAuth fails: duplicate prompt param + unregistered redirect URIs",
+          "url": "https://github.com/anthropics/claude-code/issues/52730",
+          "reactions": 4
+        },
+        {
+          "title": "Desktop scheduled tasks: model selection broken end-to-end (spawns ignore user settings; documented picker absent; MCP tool lacks model param)",
+          "url": "https://github.com/anthropics/claude-code/issues/91884",
+          "reactions": 3
+        },
+        {
+          "title": "Regression of #1348: GitHub connector calls fail again with -32020 \"missing Mcp-Param-owner header\"",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/1378",
+          "reactions": 2
+        },
+        {
+          "title": "FEAT: Expandable view for MCP tool params and results (TUI)",
+          "url": "https://github.com/anomalyco/opencode/issues/9781",
+          "reactions": 2
+        }
+      ],
+      "best_existing": {
+        "repo": "Markusdexter/Masterdexter",
+        "url": "https://github.com/Markusdexter/Masterdexter",
+        "stars": 2,
+        "months_since_push": 0.0
+      },
+      "existing_projects": 1,
+      "queries": {
+        "requests": "\"Mcp-Param\" in:title is:issue",
+        "existing": "mcp param header proxy"
+      }
+    },
+    {
+      "id": "mcp-stateless-bridge",
+      "title": "Stdio bridge so initialize-era MCP clients can use 2026-07-28-only servers",
+      "status": "skipped",
+      "score": 70,
+      "demand": 0.567,
+      "gap": 0.864,
+      "open_requests": 408,
+      "top_requests": [
+        {
+          "title": "Support the MCP 2026-07-28 stateless protocol for stdio servers",
+          "url": "https://github.com/openai/codex/issues/33952",
+          "reactions": 15
+        },
+        {
+          "title": "Support Stateless MCP (2026-07-28) the current latest version",
+          "url": "https://github.com/earendil-works/pi/issues/10416",
+          "reactions": 10
+        },
+        {
+          "title": "[Feature]: Track upgrade to mcp==2.0.0b2 and MCP 2026-07-28 stateless migration",
+          "url": "https://github.com/NousResearch/hermes-agent/issues/69931",
+          "reactions": 4
+        },
+        {
+          "title": "[Feature]: Track migration to MCP 2.0 (2026-07-28 stateless spec) \u2014 @modelcontextprotocol/sdk \u2192 split client/server v2 packages",
+          "url": "https://github.com/openclaw/openclaw/issues/119294",
+          "reactions": 3
+        },
+        {
+          "title": "Stateless era support (spec 2026-07-28)",
+          "url": "https://github.com/zoedsoupe/anubis-mcp/issues/263",
+          "reactions": 2
+        }
+      ],
+      "best_existing": {
+        "repo": "MohibShaikh/mcp-uplift",
+        "url": "https://github.com/MohibShaikh/mcp-uplift",
+        "stars": 2,
+        "months_since_push": 4.5
+      },
+      "existing_projects": 2,
+      "queries": {
+        "requests": "\"2026-07-28\" stateless in:title is:issue",
+        "existing": "mcp stateless bridge 2026-07-28"
+      }
+    },
+    {
+      "id": "mcp-tool-name-limits",
+      "title": "Shorten and sanitize MCP tool names over 64 characters or with dots/spaces for strict model APIs",
+      "status": "skipped",
+      "score": 69,
+      "demand": 0.442,
+      "gap": 1.0,
+      "open_requests": 36,
+      "top_requests": [
+        {
+          "title": "[BUG] API Error 400: MCP tool names exceeding 64 character limit",
+          "url": "https://github.com/anthropics/claude-code/issues/21136",
+          "reactions": 16
+        },
+        {
+          "title": "core-mcp-server: billing_cost_management prefix causes tool names to exceed 64-char API limit",
+          "url": "https://github.com/awslabs/mcp/issues/2214",
+          "reactions": 7
+        },
+        {
+          "title": "MCP server: long tool names exceed 64 characters once clients prefix them",
+          "url": "https://github.com/langfuse/langfuse/issues/21991",
+          "reactions": 3
+        },
+        {
+          "title": "MCP tool names can exceed 64-character API limit causing session-breaking errors",
+          "url": "https://github.com/anthropics/claude-code/issues/20643",
+          "reactions": 3
+        },
+        {
+          "title": "[BUG]  Tool search fails when MCP tool names exceed 64 chars",
+          "url": "https://github.com/anthropics/claude-code/issues/19882",
+          "reactions": 2
+        }
+      ],
+      "best_existing": null,
+      "existing_projects": 0,
+      "queries": {
+        "requests": "mcp tool names exceed 64 in:title is:issue",
+        "existing": "mcp tool name shorten 64"
+      }
+    },
+    {
+      "id": "mcp-tool-timeout",
+      "title": "Keep slow MCP tool calls from failing on the client timeout (background jobs or per-tool timeouts)",
+      "status": "shipped",
+      "score": 69,
+      "demand": 0.444,
+      "gap": 1.0,
+      "open_requests": 157,
+      "top_requests": [
+        {
+          "title": "MCP tool calls timeout at 5 minutes due to undici headersTimeout despite MCP_TOOL_TIMEOUT=1200000 (20 minutes)",
+          "url": "https://github.com/anthropics/claude-agent-sdk-typescript/issues/118",
+          "reactions": 6
+        },
+        {
+          "title": "MCP Server: logs uses wrong --limit flag + multiple tools timeout",
+          "url": "https://github.com/convex/convex-backend/issues/273",
+          "reactions": 2
+        },
+        {
+          "title": "v4.0/MCP: run_sql_readonly ignores max_rows and timeout_sec (tool arguments and mcp_target_profiles limits)",
+          "url": "https://github.com/sysown/proxysql/issues/6849",
+          "reactions": 1
+        },
+        {
+          "title": "Tool-selection timeout drops every MCP server, and the agent then reports it has no tools",
+          "url": "https://github.com/odysseus-dev/odysseus/issues/5771",
+          "reactions": 1
+        },
+        {
+          "title": "[Bug]: Antigravity ACP's 3m0s MCP tool timeout aborts blocking request_secret calls and cancels the card 7 minutes early",
+          "url": "https://github.com/pingdotgg/t3code/issues/41797",
+          "reactions": 1
+        }
+      ],
+      "best_existing": null,
+      "existing_projects": 0,
+      "queries": {
+        "requests": "mcp tool timeout in:title is:issue is:open",
+        "existing": "mcp tool call timeout proxy"
+      }
+    },
+    {
+      "id": "cimd",
+      "title": "Resolve and validate OAuth Client ID Metadata Documents (CIMD) in authorization servers",
+      "status": "shipped",
+      "score": 69,
+      "demand": 0.654,
+      "gap": 0.742,
+      "open_requests": 444,
+      "top_requests": [
+        {
+          "title": "[Feature Request] Support MCP servers with Client ID Metadata Documents (CIMD) OAuth authentication",
+          "url": "https://github.com/anthropics/claude-code/issues/18251",
+          "reactions": 40
+        },
+        {
+          "title": "SEP-991: Enable URL-based Client Registration using OAuth Client ID Metadata Documents",
+          "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/991",
+          "reactions": 36
+        },
+        {
+          "title": "Support \"Client ID Metadata Document\" (CIMD)",
+          "url": "https://github.com/ory/hydra/issues/4061",
+          "reactions": 32
+        },
+        {
+          "title": "CIMD: authorization request rejected when Client ID Metadata Document contains unknown properties",
+          "url": "https://github.com/keycloak/keycloak/issues/51236",
+          "reactions": 27
+        },
+        {
+          "title": "Support Client ID Metadata",
+          "url": "https://github.com/FusionAuth/fusionauth-issues/issues/3230",
+          "reactions": 22
+        }
+      ],
+      "best_existing": {
+        "repo": "ThisIsMissEm/cimd-service",
+        "url": "https://github.com/ThisIsMissEm/cimd-service",
+        "stars": 7,
+        "months_since_push": 2.1
+      },
+      "existing_projects": 180,
+      "queries": {
+        "requests": "\"client id metadata\" in:title is:issue",
+        "existing": "\"client id metadata\" in:description"
+      }
+    },
+    {
+      "id": "mcp-env-file",
+      "title": "Load .env files and ${VAR} references into MCP server launches",
+      "status": "skipped",
+      "score": 69,
+      "demand": 0.429,
+      "gap": 1.0,
+      "open_requests": 152,
+      "top_requests": [
+        {
+          "title": "zen-mcp-server fails to load .env file when run via uvx in MCP",
+          "url": "https://github.com/BeehiveInnovations/pal-mcp-server/issues/185",
+          "reactions": 5
+        },
+        {
+          "title": "[FEATURE]: auto-load .env files for {env:...} substitution and MCP server environments",
+          "url": "https://github.com/anomalyco/opencode/issues/59308",
+          "reactions": 3
+        },
+        {
+          "title": "[Docs] Self-hosted deployment notes: env_file credentials, public-MCP URL, heartbeat defaults, DNS stub, and the Hermes gateway path \u2014 five pitfalls with workarounds (validated in production)",
+          "url": "https://github.com/paperclipai/paperclip/issues/20481",
+          "reactions": 1
+        },
+        {
+          "title": "[Feature]: Let MCP headers and stdio env values expand ${env:NAME} or {file:path}",
+          "url": "https://github.com/CherryHQ/cherry-studio/issues/22588",
+          "reactions": 1
+        },
+        {
+          "title": "[Feature]: Let MCP headers and stdio env values expand ${env:NAME} or {file:path}",
+          "url": "https://github.com/CherryHQ/cherry-studio/issues/22587",
+          "reactions": 1
+        }
+      ],
+      "best_existing": null,
+      "existing_projects": 0,
+      "queries": {
+        "requests": "mcp env file in:title is:issue",
+        "existing": "mcp dotenv launcher"
+      }
+    },
+    {
       "id": "tool-schema-compat",
       "title": "Make MCP and agent tool schemas accepted by Gemini and strict OpenAI",
       "status": "shipped",
-      "score": 71,
-      "demand": 0.468,
-      "gap": 1.0,
-      "open_requests": 317,
+      "score": 68,
+      "demand": 0.484,
+      "gap": 0.914,
+      "open_requests": 420,
       "top_requests": [
         {
           "title": "Gemini API rejects MCP tool schemas with $defs references",
@@ -712,72 +938,25 @@
         }
       ],
       "best_existing": {
-        "repo": "YusufBeratZengin/toolschema-compat",
-        "url": "https://github.com/YusufBeratZengin/toolschema-compat",
-        "stars": 0,
-        "months_since_push": 0.1
+        "repo": "19129211410/mcp-schema-compat",
+        "url": "https://github.com/19129211410/mcp-schema-compat",
+        "stars": 1,
+        "months_since_push": 0.0
       },
-      "existing_projects": 4,
+      "existing_projects": 9,
       "queries": {
         "requests": "\"tool schema\" gemini in:title is:issue",
         "existing": "json schema gemini openai strict tool in:description"
       }
     },
     {
-      "id": "mcp-stateless-bridge",
-      "title": "Stdio bridge so initialize-era MCP clients can use 2026-07-28-only servers",
-      "status": "skipped",
-      "score": 69,
-      "demand": 0.54,
-      "gap": 0.864,
-      "open_requests": 343,
-      "top_requests": [
-        {
-          "title": "Support the MCP 2026-07-28 stateless protocol for stdio servers",
-          "url": "https://github.com/openai/codex/issues/33952",
-          "reactions": 12
-        },
-        {
-          "title": "Support Stateless MCP (2026-07-28) the current latest version",
-          "url": "https://github.com/earendil-works/pi/issues/10416",
-          "reactions": 6
-        },
-        {
-          "title": "[Feature]: Track upgrade to mcp==2.0.0b2 and MCP 2026-07-28 stateless migration",
-          "url": "https://github.com/NousResearch/hermes-agent/issues/69931",
-          "reactions": 4
-        },
-        {
-          "title": "[Feature]: Track migration to MCP 2.0 (2026-07-28 stateless spec) \u2014 @modelcontextprotocol/sdk \u2192 split client/server v2 packages",
-          "url": "https://github.com/openclaw/openclaw/issues/119294",
-          "reactions": 3
-        },
-        {
-          "title": "Stateless era support (spec 2026-07-28)",
-          "url": "https://github.com/zoedsoupe/anubis-mcp/issues/263",
-          "reactions": 2
-        }
-      ],
-      "best_existing": {
-        "repo": "MohibShaikh/mcp-uplift",
-        "url": "https://github.com/MohibShaikh/mcp-uplift",
-        "stars": 2,
-        "months_since_push": 3.0
-      },
-      "existing_projects": 2,
-      "queries": {
-        "requests": "\"2026-07-28\" stateless in:title is:issue",
-        "existing": "mcp stateless bridge 2026-07-28"
-      }
-    },
-    {
       "id": "mcp-instructions-fold",
       "title": "Deliver MCP server instructions to clients that ignore them",
       "status": "shipped",
-      "score": 69,
-      "demand": 0.514,
-      "gap": 0.914,
-      "open_requests": 579,
+      "score": 68,
+      "demand": 0.535,
+      "gap": 0.864,
+      "open_requests": 842,
       "top_requests": [
         {
           "title": "MCP server instructions are silently truncated when multiple servers are configured",
@@ -806,147 +985,15 @@
         }
       ],
       "best_existing": {
-        "repo": "shacharbard/token-smithers",
-        "url": "https://github.com/shacharbard/token-smithers",
-        "stars": 1,
-        "months_since_push": 7.0
+        "repo": "Markusdexter/Masterdexter",
+        "url": "https://github.com/Markusdexter/Masterdexter",
+        "stars": 2,
+        "months_since_push": 0.0
       },
-      "existing_projects": 3,
+      "existing_projects": 4,
       "queries": {
         "requests": "mcp \"server instructions\" in:title is:issue",
         "existing": "mcp server instructions proxy"
-      }
-    },
-    {
-      "id": "mcp-tool-name-limits",
-      "title": "Shorten and sanitize MCP tool names over 64 characters or with dots/spaces for strict model APIs",
-      "status": "skipped",
-      "score": 69,
-      "demand": 0.434,
-      "gap": 1.0,
-      "open_requests": 31,
-      "top_requests": [
-        {
-          "title": "[BUG] API Error 400: MCP tool names exceeding 64 character limit",
-          "url": "https://github.com/anthropics/claude-code/issues/21136",
-          "reactions": 16
-        },
-        {
-          "title": "core-mcp-server: billing_cost_management prefix causes tool names to exceed 64-char API limit",
-          "url": "https://github.com/awslabs/mcp/issues/2214",
-          "reactions": 7
-        },
-        {
-          "title": "MCP tool names can exceed 64-character API limit causing session-breaking errors",
-          "url": "https://github.com/anthropics/claude-code/issues/20643",
-          "reactions": 3
-        },
-        {
-          "title": "[BUG]  Tool search fails when MCP tool names exceed 64 chars",
-          "url": "https://github.com/anthropics/claude-code/issues/19882",
-          "reactions": 2
-        },
-        {
-          "title": "AI Toolkit for VS Code: MCP tool/function names exceed 64-character OpenAI schema limit",
-          "url": "https://github.com/microsoft/foundry-dev-tools/issues/723",
-          "reactions": 1
-        }
-      ],
-      "best_existing": null,
-      "existing_projects": 0,
-      "queries": {
-        "requests": "mcp tool names exceed 64 in:title is:issue",
-        "existing": "mcp tool name shorten 64"
-      }
-    },
-    {
-      "id": "mcp-tool-timeout",
-      "title": "Keep slow MCP tool calls from failing on the client timeout (background jobs or per-tool timeouts)",
-      "status": "shipped",
-      "score": 69,
-      "demand": 0.437,
-      "gap": 1.0,
-      "open_requests": 137,
-      "top_requests": [
-        {
-          "title": "MCP tool calls timeout at 5 minutes due to undici headersTimeout despite MCP_TOOL_TIMEOUT=1200000 (20 minutes)",
-          "url": "https://github.com/anthropics/claude-agent-sdk-typescript/issues/118",
-          "reactions": 6
-        },
-        {
-          "title": "[BUG] Claude Desktop (Windows): MCP tool calls hard-terminated and bridge wedge after repeated timeouts",
-          "url": "https://github.com/anthropics/claude-code/issues/65643",
-          "reactions": 2
-        },
-        {
-          "title": "MCP Server: logs uses wrong --limit flag + multiple tools timeout",
-          "url": "https://github.com/convex/convex-backend/issues/273",
-          "reactions": 2
-        },
-        {
-          "title": "[Feature Request]: Agent component should allow to pass tool errors (MCP isError, timeouts) back to the LLM instead of failing the whole run",
-          "url": "https://github.com/infiniflow/ragflow/issues/23003",
-          "reactions": 1
-        },
-        {
-          "title": "Tool-selection timeout drops every MCP server, and the agent then reports it has no tools",
-          "url": "https://github.com/odysseus-dev/odysseus/issues/5771",
-          "reactions": 1
-        }
-      ],
-      "best_existing": null,
-      "existing_projects": 0,
-      "queries": {
-        "requests": "mcp tool timeout in:title is:issue is:open",
-        "existing": "mcp tool call timeout proxy"
-      },
-      "reason": "2026-12-01: top score (69). Requests are real and recurring (claude-code#65643 Claude Desktop 4-minute kill with 12 comments, typescript-sdk#245 17 upvotes, claude-code#16837 16 upvotes); no maintained project turns slow calls into fetchable jobs (closest: Tinkora/mcp_timeout_guard and DainoJung/mcp-shield, timeouts only, 0-1 stars). Shipped as longcall."
-    },
-    {
-      "id": "cimd",
-      "title": "Resolve and validate OAuth Client ID Metadata Documents (CIMD) in authorization servers",
-      "status": "shipped",
-      "score": 68,
-      "demand": 0.632,
-      "gap": 0.742,
-      "open_requests": 299,
-      "top_requests": [
-        {
-          "title": "[Feature Request] Support MCP servers with Client ID Metadata Documents (CIMD) OAuth authentication",
-          "url": "https://github.com/anthropics/claude-code/issues/18251",
-          "reactions": 40
-        },
-        {
-          "title": "SEP-991: Enable URL-based Client Registration using OAuth Client ID Metadata Documents",
-          "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/991",
-          "reactions": 33
-        },
-        {
-          "title": "Support \"Client ID Metadata Document\" (CIMD)",
-          "url": "https://github.com/ory/hydra/issues/4061",
-          "reactions": 31
-        },
-        {
-          "title": "CIMD: authorization request rejected when Client ID Metadata Document contains unknown properties",
-          "url": "https://github.com/keycloak/keycloak/issues/51236",
-          "reactions": 26
-        },
-        {
-          "title": "Support Client ID Metadata",
-          "url": "https://github.com/FusionAuth/fusionauth-issues/issues/3230",
-          "reactions": 22
-        }
-      ],
-      "best_existing": {
-        "repo": "ThisIsMissEm/cimd-service",
-        "url": "https://github.com/ThisIsMissEm/cimd-service",
-        "stars": 7,
-        "months_since_push": 0.4
-      },
-      "existing_projects": 71,
-      "queries": {
-        "requests": "\"client id metadata\" in:title is:issue",
-        "existing": "\"client id metadata\" in:description"
       }
     },
     {
@@ -954,9 +1001,9 @@
       "title": "Migrate Python MCP servers from SDK 1.x (FastMCP) to 2.x (MCPServer)",
       "status": "skipped",
       "score": 68,
-      "demand": 0.529,
+      "demand": 0.535,
       "gap": 0.864,
-      "open_requests": 224,
+      "open_requests": 248,
       "top_requests": [
         {
           "title": "Startup crash with mcp SDK 2.0.0: ModuleNotFoundError: No module named 'mcp.server.fastmcp'",
@@ -988,7 +1035,7 @@
         "repo": "8crsk/mcp-codemod",
         "url": "https://github.com/8crsk/mcp-codemod",
         "stars": 2,
-        "months_since_push": 3.4
+        "months_since_push": 5.0
       },
       "existing_projects": 1,
       "queries": {
@@ -997,102 +1044,13 @@
       }
     },
     {
-      "id": "mcp-session-heal",
-      "title": "Survive MCP server restarts: re-initialize on 404 'Session not found'",
-      "status": "shipped",
-      "score": 68,
-      "demand": 0.417,
-      "gap": 1.0,
-      "open_requests": 96,
-      "top_requests": [
-        {
-          "title": "Bug: Session not found error when connecting to https://mcp.data.gouv.fr/mcp via Streamable HTTP",
-          "url": "https://github.com/datagouv/datagouv-mcp/issues/25",
-          "reactions": 6
-        },
-        {
-          "title": "Session not found after successful Kite login via hosted MCP server (mcp.kite.trade)",
-          "url": "https://github.com/zerodha/kite-mcp-server/issues/83",
-          "reactions": 3
-        },
-        {
-          "title": "Frontend side MCP client (MCP server, namespace detail page and inspector) should handle session timeout not found error",
-          "url": "https://github.com/metatool-ai/metamcp/issues/118",
-          "reactions": 3
-        },
-        {
-          "title": "SSE-backed MCP sessions can stay stale after server restart and fail with 'Session not found'",
-          "url": "https://github.com/openclaw/openclaw/issues/68187",
-          "reactions": 2
-        },
-        {
-          "title": "MCP streamable-HTTP transport: 'Session not found' from server permanently breaks tool calls (no auto-reconnect)",
-          "url": "https://github.com/anomalyco/opencode/issues/25137",
-          "reactions": 2
-        }
-      ],
-      "best_existing": {
-        "repo": "Project-SandStar/mcp-proxy",
-        "url": "https://github.com/Project-SandStar/mcp-proxy",
-        "stars": 0,
-        "months_since_push": 1.9
-      },
-      "existing_projects": 3,
-      "queries": {
-        "requests": "mcp \"session not found\" in:title is:issue",
-        "existing": "mcp session reconnect proxy"
-      }
-    },
-    {
-      "id": "mcp-env-file",
-      "title": "Load .env files and ${VAR} references into MCP server launches",
-      "status": "skipped",
-      "score": 68,
-      "demand": 0.421,
-      "gap": 1.0,
-      "open_requests": 131,
-      "top_requests": [
-        {
-          "title": "zen-mcp-server fails to load .env file when run via uvx in MCP",
-          "url": "https://github.com/BeehiveInnovations/pal-mcp-server/issues/185",
-          "reactions": 5
-        },
-        {
-          "title": "[FEATURE]: auto-load .env files for {env:...} substitution and MCP server environments",
-          "url": "https://github.com/anomalyco/opencode/issues/59308",
-          "reactions": 2
-        },
-        {
-          "title": "[Docs] Self-hosted deployment notes: env_file credentials, public-MCP URL, heartbeat defaults, DNS stub, and the Hermes gateway path \u2014 five pitfalls with workarounds (validated in production)",
-          "url": "https://github.com/paperclipai/paperclip/issues/20481",
-          "reactions": 1
-        },
-        {
-          "title": "[Feature]: Let MCP headers and stdio env values expand ${env:NAME} or {file:path}",
-          "url": "https://github.com/CherryHQ/cherry-studio/issues/22588",
-          "reactions": 1
-        },
-        {
-          "title": "[Feature]: Let MCP headers and stdio env values expand ${env:NAME} or {file:path}",
-          "url": "https://github.com/CherryHQ/cherry-studio/issues/22587",
-          "reactions": 1
-        }
-      ],
-      "best_existing": null,
-      "existing_projects": 0,
-      "queries": {
-        "requests": "mcp env file in:title is:issue",
-        "existing": "mcp dotenv launcher"
-      }
-    },
-    {
       "id": "mcp-roots-supply",
       "title": "Supply roots/list for MCP clients without roots support",
       "status": "skipped",
       "score": 67,
-      "demand": 0.408,
+      "demand": 0.409,
       "gap": 1.0,
-      "open_requests": 45,
+      "open_requests": 46,
       "top_requests": [
         {
           "title": "Add roots support for MCP servers",
@@ -1132,9 +1090,9 @@
       "title": "RFC 9728 Protected Resource Metadata and 401 challenges for HTTP MCP servers",
       "status": "skipped",
       "score": 66,
-      "demand": 0.621,
+      "demand": 0.634,
       "gap": 0.7,
-      "open_requests": 380,
+      "open_requests": 485,
       "top_requests": [
         {
           "title": "[BUG]  Claude Code MCP client ignores scopes_supported from OAuth protected resource metadata, preventing refresh token issuance",
@@ -1144,7 +1102,7 @@
         {
           "title": "Remote MCP: scopes_supported should be extracted from the protected resource metadata document",
           "url": "https://github.com/openai/codex/issues/15643",
-          "reactions": 21
+          "reactions": 22
         },
         {
           "title": "OAuth Protected Resource Metadata Discovery Not Following RFC 9728 \u00a73.1",
@@ -1154,11 +1112,11 @@
         {
           "title": "feat(mcp): support OAuth 2.1 / Protected Resource Metadata for remote MCP clients (ChatGPT, web agents)",
           "url": "https://github.com/go-vikunja/vikunja/issues/3930",
-          "reactions": 4
+          "reactions": 8
         },
         {
-          "title": "oauth protected resource metadata URL ",
-          "url": "https://github.com/modelcontextprotocol/python-sdk/issues/1049",
+          "title": "EasyAuth on Container Apps does not emit MCP Protected Resource Metadata (PRM) \u2014 blocks MCP spec compliance",
+          "url": "https://github.com/microsoft/azure-container-apps/issues/1736",
           "reactions": 4
         }
       ],
@@ -1166,22 +1124,158 @@
         "repo": "blackchoey/remote-mcp-apim-oauth-prm",
         "url": "https://github.com/blackchoey/remote-mcp-apim-oauth-prm",
         "stars": 13,
-        "months_since_push": 15.4
+        "months_since_push": 17.1
       },
-      "existing_projects": 8,
+      "existing_projects": 22,
       "queries": {
         "requests": "\"protected resource metadata\" in:title is:issue",
         "existing": "\"protected resource metadata\" in:name,description"
       }
     },
     {
+      "id": "mcp-stale-tool-cache",
+      "title": "Make clients that ignore tools/list_changed see a server's new tool list",
+      "status": "skipped",
+      "score": 66,
+      "demand": 0.373,
+      "gap": 1.0,
+      "open_requests": 17,
+      "top_requests": [
+        {
+          "title": "Client ignores tools/list response after tools/list_changed notification - uses stale cache",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/45",
+          "reactions": 11
+        },
+        {
+          "title": "Claude Desktop keeps a stale tool list for remote custom connectors \u2014 ignores notifications/tools/list_changed on subscriptions/listen (MCP 2026-07-28); only disconnect/reconnect refreshes it",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/1182",
+          "reactions": 6
+        },
+        {
+          "title": "vMCP: backend health/set changes are not propagated to live sessions (stale tool catalog until reconnect; no tools/list_changed)",
+          "url": "https://github.com/stacklok/toolhive/issues/5786",
+          "reactions": 0
+        },
+        {
+          "title": "MCP: next model request can use stale tools after notifications/tools/list_changed",
+          "url": "https://github.com/earendil-works/pi/issues/13762",
+          "reactions": 0
+        },
+        {
+          "title": "proxy: a tools/list_changed that arrives during discovery is dropped, leaving a stale tool list",
+          "url": "https://github.com/memtomem/memtomem-stm/issues/1869",
+          "reactions": 0
+        }
+      ],
+      "best_existing": null,
+      "existing_projects": 0,
+      "queries": {
+        "requests": "list_changed stale tools in:title is:issue",
+        "existing": "mcp tools list_changed refresh proxy"
+      }
+    },
+    {
+      "id": "mcp-skills-python",
+      "title": "Serve a folder of SKILL.md skills over MCP (SEP-2640) from the official Python SDK",
+      "status": "skipped",
+      "score": 65,
+      "demand": 0.359,
+      "gap": 1.0,
+      "open_requests": 10,
+      "top_requests": [
+        {
+          "title": "Add SSL Certificate Verification Options to FastMCP Client",
+          "url": "https://github.com/modelcontextprotocol/python-sdk/issues/870",
+          "reactions": 13
+        },
+        {
+          "title": "Add SEP-2640 (Skills Extension) protocol support",
+          "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3486",
+          "reactions": 2
+        },
+        {
+          "title": "Feature request: Support dynamic skill catalog refresh without server re-start and external skill sources",
+          "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4181",
+          "reactions": 0
+        },
+        {
+          "title": "Cache TTL normalization changes non-cacheable extension retention values before validation",
+          "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3866",
+          "reactions": 0
+        },
+        {
+          "title": "Add a filesystem backed provider for the Skills extension",
+          "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3683",
+          "reactions": 0
+        }
+      ],
+      "best_existing": {
+        "repo": "y-hamdi/skills-over-mcp",
+        "url": "https://github.com/y-hamdi/skills-over-mcp",
+        "stars": 0,
+        "months_since_push": 0.3
+      },
+      "existing_projects": 4,
+      "queries": {
+        "requests": "repo:modelcontextprotocol/python-sdk skills is:issue",
+        "existing": "mcp skills server python sep-2640"
+      }
+    },
+    {
+      "id": "mcptest",
+      "title": "mcptest: automated tests and lint for MCP servers",
+      "status": "shipped",
+      "score": 65,
+      "demand": 0.606,
+      "gap": 0.7,
+      "open_requests": 3127,
+      "top_requests": [
+        {
+          "title": "[FEATURE]: Add MCP server setup and connection testing to Desktop",
+          "url": "https://github.com/anomalyco/opencode/issues/40335",
+          "reactions": 6
+        },
+        {
+          "title": "MCP server for test results and coverage",
+          "url": "https://github.com/vitest-dev/vitest/issues/8411",
+          "reactions": 6
+        },
+        {
+          "title": "Unable to Use Postman MCP Server for API Testing",
+          "url": "https://github.com/delano/postman-mcp-server/issues/10",
+          "reactions": 3
+        },
+        {
+          "title": "[FEATURE] ability for claude ITSELF to restart MCP servers to allow testing",
+          "url": "https://github.com/anthropics/claude-code/issues/21129",
+          "reactions": 3
+        },
+        {
+          "title": "CI test runner connects then breaks MCP server",
+          "url": "https://github.com/CoplayDev/unity-mcp/issues/1010",
+          "reactions": 2
+        }
+      ],
+      "best_existing": {
+        "repo": "PawelKozy/mcp-breach-to-fix-labs",
+        "url": "https://github.com/PawelKozy/mcp-breach-to-fix-labs",
+        "stars": 90,
+        "months_since_push": 12.9
+      },
+      "existing_projects": 120,
+      "queries": {
+        "requests": "\"mcp server\" test in:title is:issue",
+        "existing": "mcp server testing pytest"
+      }
+    },
+    {
       "id": "mcp-obo-token-exchange",
       "title": "Per-server OAuth token exchange (RFC 8693, Entra On-Behalf-Of) for MCP gateways",
-      "status": "idea",
-      "score": 66,
+      "status": "skipped",
+      "score": 64,
       "demand": 0.494,
-      "gap": 0.864,
-      "open_requests": 224,
+      "gap": 0.828,
+      "open_requests": 225,
       "top_requests": [
         {
           "title": "Feature/Architecture Proposal]: OAuth 2.0 Token Exchange (RFC 8693) Support for SaaS MCP Backends via Wasm/ExtensionPolicy",
@@ -1210,10 +1304,10 @@
         }
       ],
       "best_existing": {
-        "repo": "hugopalma17/Gemini-Cacher-and-MCP-Proxy",
-        "url": "https://github.com/hugopalma17/Gemini-Cacher-and-MCP-Proxy",
-        "stars": 2,
-        "months_since_push": 6.4
+        "repo": "VarunKesarwani/VarunKesarwani",
+        "url": "https://github.com/VarunKesarwani/VarunKesarwani",
+        "stars": 3,
+        "months_since_push": 2.7
       },
       "existing_projects": 5,
       "queries": {
@@ -1222,102 +1316,13 @@
       }
     },
     {
-      "id": "connector-preflight",
-      "title": "Check a remote MCP server the way claude.ai and ChatGPT custom connectors do",
-      "status": "skipped",
-      "score": 65,
-      "demand": 0.37,
-      "gap": 1.0,
-      "open_requests": 51,
-      "top_requests": [
-        {
-          "title": "Custom connector fails with \"Couldn't reach the MCP server\" \u2014 zero inbound traffic at edge (ofid_c58995a431270861)",
-          "url": "https://github.com/anthropics/claude-ai-mcp/issues/227",
-          "reactions": 5
-        },
-        {
-          "title": "Adding custom connectors fails (\"Couldn't determine how this server signs in\" \u2192 \"Connector couldn't be added\"), including a previously working Cloudflare Access server, since   2026-11-13",
-          "url": "https://github.com/anthropics/claude-ai-mcp/issues/1275",
-          "reactions": 2
-        },
-        {
-          "title": "Custom MCP Server (Streamable HTTP) Returns Valid Responses But Claude.ai Connector Fails with \"Couldn't Reach MCP Server\"",
-          "url": "https://github.com/anthropics/claude-ai-mcp/issues/143",
-          "reactions": 2
-        },
-        {
-          "title": "Custom connector: \"Connector couldn't be added\" although server is reachable and auth is detected",
-          "url": "https://github.com/anthropics/claude-ai-mcp/issues/1279",
-          "reactions": 1
-        },
-        {
-          "title": "Custom connector check shows \"Couldn't check the server\" for a working MCP server (www.motley.co.uk/mcp)",
-          "url": "https://github.com/anthropics/claude-ai-mcp/issues/1244",
-          "reactions": 1
-        }
-      ],
-      "best_existing": {
-        "repo": "Maelmaelr/mcp-auth-preflight",
-        "url": "https://github.com/Maelmaelr/mcp-auth-preflight",
-        "stars": 0,
-        "months_since_push": 3.5
-      },
-      "existing_projects": 1,
-      "queries": {
-        "requests": "\"custom connector\" couldn't in:title is:issue",
-        "existing": "mcp oauth discovery checker"
-      }
-    },
-    {
-      "id": "mcp-stale-tool-cache",
-      "title": "Make clients that ignore tools/list_changed see a server's new tool list",
-      "status": "idea",
-      "score": 65,
-      "demand": 0.365,
-      "gap": 1.0,
-      "open_requests": 17,
-      "top_requests": [
-        {
-          "title": "Client ignores tools/list response after tools/list_changed notification - uses stale cache",
-          "url": "https://github.com/anthropics/claude-ai-mcp/issues/45",
-          "reactions": 10
-        },
-        {
-          "title": "Claude Desktop keeps a stale tool list for remote custom connectors \u2014 ignores notifications/tools/list_changed on subscriptions/listen (MCP 2026-07-28); only disconnect/reconnect refreshes it",
-          "url": "https://github.com/anthropics/claude-ai-mcp/issues/1182",
-          "reactions": 5
-        },
-        {
-          "title": "vMCP: backend health/set changes are not propagated to live sessions (stale tool catalog until reconnect; no tools/list_changed)",
-          "url": "https://github.com/stacklok/toolhive/issues/5786",
-          "reactions": 0
-        },
-        {
-          "title": "MCP: next model request can use stale tools after notifications/tools/list_changed",
-          "url": "https://github.com/earendil-works/pi/issues/13762",
-          "reactions": 0
-        },
-        {
-          "title": "proxy: a tools/list_changed that arrives during discovery is dropped, leaving a stale tool list",
-          "url": "https://github.com/memtomem/memtomem-stm/issues/1869",
-          "reactions": 0
-        }
-      ],
-      "best_existing": null,
-      "existing_projects": 0,
-      "queries": {
-        "requests": "list_changed stale tools in:title is:issue",
-        "existing": "mcp tools list_changed refresh proxy"
-      }
-    },
-    {
       "id": "mcp-result-flatten",
       "title": "Make MCP tool results readable by clients that only show text blocks",
       "status": "shipped",
       "score": 64,
-      "demand": 0.339,
+      "demand": 0.354,
       "gap": 1.0,
-      "open_requests": 38,
+      "open_requests": 51,
       "top_requests": [
         {
           "title": "Figma MCP Integration Fails with resource_link Response Type in Kiro",
@@ -1353,60 +1358,13 @@
       }
     },
     {
-      "id": "mcp-skills-python",
-      "title": "Serve a folder of SKILL.md skills over MCP (SEP-2640) from the official Python SDK",
-      "status": "skipped",
-      "score": 63,
-      "demand": 0.335,
-      "gap": 1.0,
-      "open_requests": 6,
-      "top_requests": [
-        {
-          "title": "Add SSL Certificate Verification Options to FastMCP Client",
-          "url": "https://github.com/modelcontextprotocol/python-sdk/issues/870",
-          "reactions": 13
-        },
-        {
-          "title": "Add SEP-2640 (Skills Extension) protocol support",
-          "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3486",
-          "reactions": 2
-        },
-        {
-          "title": "Skills: URI traversal validation skips percent-encoded dot-segments",
-          "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3685",
-          "reactions": 0
-        },
-        {
-          "title": "Add a filesystem backed provider for the Skills extension",
-          "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3683",
-          "reactions": 0
-        },
-        {
-          "title": "Align Skills extension with updated spec (2026-07-28): directory caching and skill metadata",
-          "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3718",
-          "reactions": 0
-        }
-      ],
-      "best_existing": {
-        "repo": "mehul82099/skills-dir-mcp",
-        "url": "https://github.com/mehul82099/skills-dir-mcp",
-        "stars": 0,
-        "months_since_push": 0.3
-      },
-      "existing_projects": 1,
-      "queries": {
-        "requests": "repo:modelcontextprotocol/python-sdk skills is:issue",
-        "existing": "mcp skills server python sep-2640"
-      }
-    },
-    {
       "id": "elevation",
       "title": "elevation: honest elevation gain from noisy GPS",
       "status": "skipped",
       "score": 62,
-      "demand": 0.468,
+      "demand": 0.473,
       "gap": 0.8,
-      "open_requests": 316,
+      "open_requests": 348,
       "top_requests": [
         {
           "title": "Feature request: elevation gain",
@@ -1438,9 +1396,9 @@
         "repo": "CF20852/Hike-Elevation-Gain-System",
         "url": "https://github.com/CF20852/Hike-Elevation-Gain-System",
         "stars": 4,
-        "months_since_push": 100.3
+        "months_since_push": 102.0
       },
-      "existing_projects": 7,
+      "existing_projects": 12,
       "queries": {
         "requests": "\"elevation gain\" in:title is:issue",
         "existing": "elevation gain gps"
@@ -1451,9 +1409,9 @@
       "title": "Make MCP clients that ignore nextCursor see every tool, prompt and resource of a paginated server",
       "status": "shipped",
       "score": 62,
-      "demand": 0.373,
+      "demand": 0.384,
       "gap": 0.914,
-      "open_requests": 17,
+      "open_requests": 21,
       "top_requests": [
         {
           "title": "Codex does not follow MCP `tools/list` pagination via `nextCursor`",
@@ -1476,8 +1434,8 @@
           "reactions": 1
         },
         {
-          "title": "MCP client ignores pagination (`nextCursor`) in list calls",
-          "url": "https://github.com/Palm1r/llmqore/issues/51",
+          "title": "[Bug] tools/list returns \"nextCursor\":\"\" instead of omitting it, breaking MCP pagination in strict clients",
+          "url": "https://github.com/higress-group/higress/issues/5575",
           "reactions": 0
         }
       ],
@@ -1485,7 +1443,7 @@
         "repo": "FCHEHIDI/mcp-rest-proxy",
         "url": "https://github.com/FCHEHIDI/mcp-rest-proxy",
         "stars": 1,
-        "months_since_push": 9.1
+        "months_since_push": 9.9
       },
       "existing_projects": 2,
       "queries": {
@@ -1496,16 +1454,16 @@
     {
       "id": "mcp-output-schema-mismatch",
       "title": "Stop MCP clients rejecting tool results whose structuredContent doesn't match the tool's outputSchema",
-      "status": "idea",
+      "status": "shipped",
       "score": 62,
-      "demand": 0.525,
+      "demand": 0.533,
       "gap": 0.727,
-      "open_requests": 343,
+      "open_requests": 346,
       "top_requests": [
         {
           "title": "Client ignores tools/list response after tools/list_changed notification - uses stale cache",
           "url": "https://github.com/anthropics/claude-ai-mcp/issues/45",
-          "reactions": 10
+          "reactions": 11
         },
         {
           "title": "MCP Cursor Issues",
@@ -1532,7 +1490,7 @@
         "repo": "Cashcoin123/Cashcoin123",
         "url": "https://github.com/Cashcoin123/Cashcoin123",
         "stars": 8,
-        "months_since_push": 2.8
+        "months_since_push": 2.9
       },
       "existing_projects": 6,
       "queries": {
@@ -1544,15 +1502,15 @@
       "id": "atlantis-mcp",
       "title": "MCP server for Atlantis (Terraform pull request automation)",
       "status": "skipped",
-      "score": 60,
-      "demand": 0.267,
+      "score": 61,
+      "demand": 0.289,
       "gap": 1.0,
       "open_requests": 1,
       "top_requests": [
         {
           "title": "feat: optional MCP (Model Context Protocol) server for AI assistant integration",
           "url": "https://github.com/runatlantis/atlantis/issues/6530",
-          "reactions": 13
+          "reactions": 17
         }
       ],
       "best_existing": null,
@@ -1563,23 +1521,70 @@
       }
     },
     {
+      "id": "mcp-tool-search",
+      "title": "Tool-search proxy: expose many MCP servers' tools through search_tools/call_tool so clients without deferred tools keep a small tool list",
+      "status": "skipped",
+      "score": 60,
+      "demand": 0.804,
+      "gap": 0.35,
+      "open_requests": 2153,
+      "top_requests": [
+        {
+          "title": "[FEATURE]:Add mcp search tool, reduce mcp tool occupying a lot of context",
+          "url": "https://github.com/anomalyco/opencode/issues/8625",
+          "reactions": 85
+        },
+        {
+          "title": "Add mcp search tool, lazy mcp load, reduce mcp tool occupying a lot of context",
+          "url": "https://github.com/openai/codex/issues/9266",
+          "reactions": 31
+        },
+        {
+          "title": "[Feature Request] MCP Tool Search - Lazy Loading for 85% Token Reduction",
+          "url": "https://github.com/anomalyco/opencode/issues/9350",
+          "reactions": 12
+        },
+        {
+          "title": "Extend GPT-5.4-style tool search and deferred loading to all MCP server tools to save tokens (-47 %)",
+          "url": "https://github.com/openai/codex/issues/14507",
+          "reactions": 11
+        },
+        {
+          "title": "search tool description is excessively large (>300k chars), causing truncation errors in MCP clients",
+          "url": "https://github.com/googleads/google-ads-mcp/issues/15",
+          "reactions": 10
+        }
+      ],
+      "best_existing": {
+        "repo": "azrinaldi/gemini-stealth-bridge",
+        "url": "https://github.com/azrinaldi/gemini-stealth-bridge",
+        "stars": 187,
+        "months_since_push": 1.3
+      },
+      "existing_projects": 53,
+      "queries": {
+        "requests": "mcp \"tool search\" in:title is:issue",
+        "existing": "mcp tool search proxy"
+      }
+    },
+    {
       "id": "mcptest-js",
       "title": "mcptest for vitest and Jest",
       "status": "skipped",
       "score": 59,
-      "demand": 0.591,
-      "gap": 0.591,
-      "open_requests": 2389,
+      "demand": 0.608,
+      "gap": 0.57,
+      "open_requests": 3219,
       "top_requests": [
+        {
+          "title": "[FEATURE]: Add MCP server setup and connection testing to Desktop",
+          "url": "https://github.com/anomalyco/opencode/issues/40335",
+          "reactions": 6
+        },
         {
           "title": "MCP server for test results and coverage",
           "url": "https://github.com/vitest-dev/vitest/issues/8411",
           "reactions": 6
-        },
-        {
-          "title": "[FEATURE]: Add MCP server setup and connection testing to Desktop",
-          "url": "https://github.com/anomalyco/opencode/issues/40335",
-          "reactions": 5
         },
         {
           "title": "Unable to Use Postman MCP Server for API Testing",
@@ -1600,122 +1605,75 @@
       "best_existing": {
         "repo": "blackwell-systems/mcp-assert",
         "url": "https://github.com/blackwell-systems/mcp-assert",
-        "stars": 26,
+        "stars": 31,
         "months_since_push": 0.0
       },
-      "existing_projects": 32,
+      "existing_projects": 45,
       "queries": {
         "requests": "mcp server (vitest OR jest) test in:title is:issue",
         "existing": "mcp server vitest testing"
       }
     },
     {
-      "id": "mcp-oauth-front",
-      "title": "OAuth 2.1 front door for MCP servers that only take an API key",
-      "status": "skipped",
+      "id": "mcp-session-heal",
+      "title": "Survive MCP server restarts: re-initialize on 404 'Session not found'",
+      "status": "shipped",
       "score": 58,
-      "demand": 0.511,
-      "gap": 0.673,
-      "open_requests": 6,
+      "demand": 0.426,
+      "gap": 0.759,
+      "open_requests": 112,
       "top_requests": [
         {
-          "title": "Support custom headers for connectors.",
-          "url": "https://github.com/anthropics/claude-ai-mcp/issues/10",
-          "reactions": 105
-        },
-        {
-          "title": "Support custom headers for remote MCP server connections",
-          "url": "https://github.com/anthropics/claude-ai-mcp/issues/110",
+          "title": "Bug: Session not found error when connecting to https://mcp.data.gouv.fr/mcp via Streamable HTTP",
+          "url": "https://github.com/datagouv/datagouv-mcp/issues/25",
           "reactions": 6
         },
         {
-          "title": "Enable static request headers for Cowork custom connectors",
-          "url": "https://github.com/anthropics/claude-ai-mcp/issues/685",
-          "reactions": 4
-        },
-        {
-          "title": "Claude.ai web custom connector cannot configure required Microsoft Business Central MCP headers",
-          "url": "https://github.com/anthropics/claude-ai-mcp/issues/427",
-          "reactions": 1
-        },
-        {
-          "title": "Add custom headers to Custom MCP adds to allow for customer headers x-api-key",
-          "url": "https://github.com/anthropics/claude-ai-mcp/issues/641",
-          "reactions": 0
-        }
-      ],
-      "best_existing": {
-        "repo": "helv-io/skgate",
-        "url": "https://github.com/helv-io/skgate",
-        "stars": 13,
-        "months_since_push": 0.1
-      },
-      "existing_projects": 9,
-      "queries": {
-        "requests": "repo:anthropics/claude-ai-mcp \"custom headers\" in:title is:issue",
-        "existing": "mcp oauth api key proxy"
-      }
-    },
-    {
-      "id": "mcp-keychain-env",
-      "title": "Keep MCP server API keys in the OS keychain instead of plaintext client configs",
-      "status": "shipped",
-      "score": 57,
-      "demand": 0.295,
-      "gap": 0.914,
-      "open_requests": 12,
-      "top_requests": [
-        {
-          "title": "[FEATURE] OS Keychain/Credential Manager Support for MCP Configuration",
-          "url": "https://github.com/anthropics/claude-code/issues/15961",
-          "reactions": 5
-        },
-        {
-          "title": "[FEATURE] OS Keychain/Credential Manager Support for MCP Configuration",
-          "url": "https://github.com/anthropics/claude-code/issues/33654",
+          "title": "Frontend side MCP client (MCP server, namespace detail page and inspector) should handle session timeout not found error",
+          "url": "https://github.com/metatool-ai/metamcp/issues/118",
           "reactions": 3
         },
         {
-          "title": "[FEATURE]: Native secret references for provider and MCP credentials (OS credential store or secret manager)",
-          "url": "https://github.com/anomalyco/opencode/issues/63867",
+          "title": "Session not found after successful Kite login via hosted MCP server (mcp.kite.trade)",
+          "url": "https://github.com/zerodha/kite-mcp-server/issues/83",
+          "reactions": 3
+        },
+        {
+          "title": "SSE-backed MCP sessions can stay stale after server restart and fail with 'Session not found'",
+          "url": "https://github.com/openclaw/openclaw/issues/68187",
           "reactions": 2
         },
         {
-          "title": "MCP OAuth sign-in times out: leaked copilot-mcp-oauth credentials fill Windows Credential Manager",
-          "url": "https://github.com/github/app/issues/6455",
-          "reactions": 1
-        },
-        {
-          "title": "Zed can't store large MCP OAuth session tokens on Windows due to Windows Credential Manager limit of 2560 bytes",
-          "url": "https://github.com/zed-industries/zed/issues/64668",
-          "reactions": 1
+          "title": "MCP streamable-HTTP transport: 'Session not found' from server permanently breaks tool calls (no auto-reconnect)",
+          "url": "https://github.com/anomalyco/opencode/issues/25137",
+          "reactions": 2
         }
       ],
       "best_existing": {
-        "repo": "vladkens/kc",
-        "url": "https://github.com/vladkens/kc",
-        "stars": 1,
-        "months_since_push": 0.3
+        "repo": "google-q-dot/dsh-mcp-bridge",
+        "url": "https://github.com/google-q-dot/dsh-mcp-bridge",
+        "stars": 6,
+        "months_since_push": 1.1
       },
-      "existing_projects": 1,
+      "existing_projects": 3,
       "queries": {
-        "requests": "mcp \"credential manager\" in:title is:issue",
-        "existing": "keychain environment variables secrets run command"
+        "requests": "mcp \"session not found\" in:title is:issue",
+        "existing": "mcp session reconnect proxy"
       }
     },
     {
       "id": "keep-aiops-mcp",
       "title": "MCP server for Keep, the open-source AIOps alert manager",
       "status": "skipped",
-      "score": 56,
-      "demand": 0.207,
+      "score": 57,
+      "demand": 0.218,
       "gap": 1.0,
       "open_requests": 1,
       "top_requests": [
         {
           "title": "[\u2795 Feature]: Official MCP (Model Context Protocol) server for Keep",
           "url": "https://github.com/keephq/keep/issues/6618",
-          "reactions": 6
+          "reactions": 7
         }
       ],
       "best_existing": null,
@@ -1729,15 +1687,20 @@
       "id": "mcp-list-changed-ignored",
       "title": "Make clients see tools added after discovery when they ignore notifications/tools/list_changed",
       "status": "skipped",
-      "score": 55,
-      "demand": 0.179,
+      "score": 57,
+      "demand": 0.22,
       "gap": 1.0,
-      "open_requests": 8,
+      "open_requests": 9,
       "top_requests": [
         {
           "title": "bug: MCP notifications/tools/list_changed is ignored, tools added after discovery never become available",
           "url": "https://github.com/mistralai/mistral-vibe/issues/1240",
-          "reactions": 1
+          "reactions": 2
+        },
+        {
+          "title": "[ai-mcp] Tools changed by a running MCP server are not picked up (notifications/tools/list_changed is ignored)",
+          "url": "https://github.com/eclipse-theia/theia/issues/18621",
+          "reactions": 0
         },
         {
           "title": "CLI: MCP notifications/tools/list_changed is ignored \u2014 tools added mid-session never appear (extension fixed in #12619)",
@@ -1753,11 +1716,6 @@
           "title": "MCP notifications/tools/list_changed ignored over Streamable HTTP in 2.1.211 (regression from 2.1.210)",
           "url": "https://github.com/anthropics/claude-code/issues/78208",
           "reactions": 0
-        },
-        {
-          "title": "A runtime-added MCP server's tools/list_changed is ignored for the life of the session",
-          "url": "https://github.com/FerroxLabs/wayland/issues/1175",
-          "reactions": 0
         }
       ],
       "best_existing": null,
@@ -1768,13 +1726,60 @@
       }
     },
     {
+      "id": "mcp-keychain-env",
+      "title": "Keep MCP server API keys in the OS keychain instead of plaintext client configs",
+      "status": "shipped",
+      "score": 56,
+      "demand": 0.303,
+      "gap": 0.864,
+      "open_requests": 14,
+      "top_requests": [
+        {
+          "title": "[FEATURE] OS Keychain/Credential Manager Support for MCP Configuration",
+          "url": "https://github.com/anthropics/claude-code/issues/15961",
+          "reactions": 5
+        },
+        {
+          "title": "Copilot CLI floods Windows Credential Manager with copilot-mcp-oauth / copilot-keychain-chunk entries, causing CredWrite error 8 for other apps",
+          "url": "https://github.com/github/copilot-cli/issues/5591",
+          "reactions": 3
+        },
+        {
+          "title": "[FEATURE]: Native secret references for provider and MCP credentials (OS credential store or secret manager)",
+          "url": "https://github.com/anomalyco/opencode/issues/63867",
+          "reactions": 3
+        },
+        {
+          "title": "[FEATURE] OS Keychain/Credential Manager Support for MCP Configuration",
+          "url": "https://github.com/anthropics/claude-code/issues/33654",
+          "reactions": 3
+        },
+        {
+          "title": "MCP OAuth sign-in times out: leaked copilot-mcp-oauth credentials fill Windows Credential Manager",
+          "url": "https://github.com/github/app/issues/6455",
+          "reactions": 2
+        }
+      ],
+      "best_existing": {
+        "repo": "vladkens/kc",
+        "url": "https://github.com/vladkens/kc",
+        "stars": 2,
+        "months_since_push": 0.8
+      },
+      "existing_projects": 1,
+      "queries": {
+        "requests": "mcp \"credential manager\" in:title is:issue",
+        "existing": "keychain environment variables secrets run command"
+      }
+    },
+    {
       "id": "mcp-stdout-pollution",
       "title": "Stdio proxy that keeps only JSON-RPC on an MCP server's stdout",
       "status": "shipped",
-      "score": 54,
-      "demand": 0.408,
+      "score": 55,
+      "demand": 0.419,
       "gap": 0.702,
-      "open_requests": 198,
+      "open_requests": 242,
       "top_requests": [
         {
           "title": "MCP stdio handshake fails because server writes non-JSON logs to stdout before initialize response",
@@ -1783,7 +1788,7 @@
         },
         {
           "title": "CWM.RoslynNavigator logs to stdout, breaking MCP stdio JSON-RPC stream",
-          "url": "https://github.com/codewithmukesh/dotnet-claude-kit/issues/10",
+          "url": "https://github.com/codewithmukesh/dotnet-agent-kit/issues/10",
           "reactions": 2
         },
         {
@@ -1806,9 +1811,9 @@
         "repo": "1Utkarsh1/mcp-stdio-guard",
         "url": "https://github.com/1Utkarsh1/mcp-stdio-guard",
         "stars": 10,
-        "months_since_push": 5.7
+        "months_since_push": 7.3
       },
-      "existing_projects": 4,
+      "existing_projects": 7,
       "queries": {
         "requests": "stdout in:title stdio in:title mcp is:issue",
         "existing": "mcp stdout pollution"
@@ -1818,14 +1823,19 @@
       "id": "harsh-events",
       "title": "Detect harsh braking, acceleration and cornering from GPS alone",
       "status": "idea",
-      "score": 54,
-      "demand": 0.237,
+      "score": 55,
+      "demand": 0.247,
       "gap": 0.914,
-      "open_requests": 78,
+      "open_requests": 93,
       "top_requests": [
         {
-          "title": "Phone as a sensor: GPS/IMU trips and lap timing",
-          "url": "https://github.com/october-dev/car-use/issues/20",
+          "title": "[FLEET-029] Implement overspeeding and harsh-braking rules",
+          "url": "https://github.com/siyabongahlongwane/fleet-one/issues/29",
+          "reactions": 0
+        },
+        {
+          "title": "feat(safety): fuse OBD-II wheel deceleration for FCW suppression, auto-distance calibration, and smoothness scoring",
+          "url": "https://github.com/nvqchau/drive-assistant/issues/20",
           "reactions": 0
         },
         {
@@ -1834,18 +1844,13 @@
           "reactions": 0
         },
         {
-          "title": "feat: Real-time GPS telematics device integration for fleet vehicle tracking",
-          "url": "https://github.com/AmineArheche/location-prjt/issues/105",
+          "title": "F05 | Validasi Spark Structured Streaming (window 1m/15m) & kasus batas signature",
+          "url": "https://github.com/Bikzrtss/PID-C-4B/issues/5",
           "reactions": 0
         },
         {
-          "title": "S18.5 Driving behaviour alerts",
-          "url": "https://github.com/sebastien15/Jali/issues/130",
-          "reactions": 0
-        },
-        {
-          "title": "Avoid-overtaking-on-the-right mechanism causes too harsh braking",
-          "url": "https://github.com/eclipse-sumo/sumo/issues/4747",
+          "title": "Phone as a sensor: GPS/IMU trips and lap timing",
+          "url": "https://github.com/october-dev/car-use/issues/20",
           "reactions": 0
         }
       ],
@@ -1853,12 +1858,59 @@
         "repo": "Simonemenicucci/UBI_pricing_calculator",
         "url": "https://github.com/Simonemenicucci/UBI_pricing_calculator",
         "stars": 1,
-        "months_since_push": 12.8
+        "months_since_push": 14.3
       },
-      "existing_projects": 7,
+      "existing_projects": 8,
       "queries": {
         "requests": "\"harsh braking\" in:title,body is:issue",
         "existing": "telematics harsh braking"
+      }
+    },
+    {
+      "id": "connector-preflight",
+      "title": "Check a remote MCP server the way claude.ai and ChatGPT custom connectors do",
+      "status": "skipped",
+      "score": 54,
+      "demand": 0.38,
+      "gap": 0.727,
+      "open_requests": 61,
+      "top_requests": [
+        {
+          "title": "Custom connector fails with \"Couldn't reach the MCP server\" \u2014 zero inbound traffic at edge (ofid_c58995a431270861)",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/227",
+          "reactions": 5
+        },
+        {
+          "title": "Custom connector fails with \"Couldn't register with sign-in service\" even though OAuth is disabled server-side and no request ever reaches the server",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/705",
+          "reactions": 2
+        },
+        {
+          "title": "Adding custom connectors fails (\"Couldn't determine how this server signs in\" \u2192 \"Connector couldn't be added\"), including a previously working Cloudflare Access server, since   2026-11-13",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/1275",
+          "reactions": 2
+        },
+        {
+          "title": "Custom MCP Server (Streamable HTTP) Returns Valid Responses But Claude.ai Connector Fails with \"Couldn't Reach MCP Server\"",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/143",
+          "reactions": 2
+        },
+        {
+          "title": "Custom connector check shows \"Couldn't check the server\" for a working MCP server (www.motley.co.uk/mcp)",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/1244",
+          "reactions": 1
+        }
+      ],
+      "best_existing": {
+        "repo": "VULK-dev/vulk-mcp-server",
+        "url": "https://github.com/VULK-dev/vulk-mcp-server",
+        "stars": 8,
+        "months_since_push": 0.6
+      },
+      "existing_projects": 2,
+      "queries": {
+        "requests": "\"custom connector\" couldn't in:title is:issue",
+        "existing": "mcp oauth discovery checker"
       }
     },
     {
@@ -1886,13 +1938,13 @@
           "reactions": 0
         },
         {
-          "title": "MCP gateway: idle stdio servers should stop after a quiet period and restart on demand",
-          "url": "https://github.com/efrizalde/koko/issues/834",
+          "title": "Claude sessions released after 2 min idle restart stdio MCP servers, re-prompting chrome-devtools-mcp autoConnect consent",
+          "url": "https://github.com/pingdotgg/t3code/issues/44499",
           "reactions": 0
         },
         {
-          "title": "Claude sessions released after 2 min idle restart stdio MCP servers, re-prompting chrome-devtools-mcp autoConnect consent",
-          "url": "https://github.com/pingdotgg/t3code/issues/44499",
+          "title": "Hosted sessions keep MCP stdio servers alive indefinitely: add idle-runtime eviction or lazy MCP lifecycle",
+          "url": "https://github.com/jmfederico/pi-web/issues/576",
           "reactions": 0
         }
       ],
@@ -1909,97 +1961,50 @@
       }
     },
     {
-      "id": "mcp-oauth-helper",
-      "title": "Drop-in OAuth 2.1 (PKCE, discovery) for HTTP MCP servers",
-      "status": "idea",
-      "score": 53,
-      "demand": 0.862,
-      "gap": 0.13,
-      "open_requests": 2457,
-      "top_requests": [
-        {
-          "title": "Claude Code cannot connect to GitHub's remote MCP server using OAuth authentication",
-          "url": "https://github.com/anthropics/claude-code/issues/3433",
-          "reactions": 154
-        },
-        {
-          "title": "Codex does not auto-refresh routed MCP OAuth tokens even when a refresh token is stored",
-          "url": "https://github.com/openai/codex/issues/17265",
-          "reactions": 69
-        },
-        {
-          "title": "[BUG] MCP OAuth: Claude doesn't auto-refresh access tokens, daily \"Connection expired\" despite valid refresh token",
-          "url": "https://github.com/anthropics/claude-code/issues/65036",
-          "reactions": 50
-        },
-        {
-          "title": "codex mcp login appears to require dynamic client registration for private OAuth MCP servers; cannot use pre-registered client identity",
-          "url": "https://github.com/openai/codex/issues/19154",
-          "reactions": 36
-        },
-        {
-          "title": "[Bug]: RFC 8414 \u00a73.3 issuer mismatch on authv2 blocks strict MCP OAuth clients (IssuerMismatchError)",
-          "url": "https://github.com/atlassian/atlassian-mcp-server/issues/205",
-          "reactions": 35
-        }
-      ],
-      "best_existing": {
-        "repo": "apify/mcpc",
-        "url": "https://github.com/apify/mcpc",
-        "stars": 1105,
-        "months_since_push": 0.1
-      },
-      "existing_projects": 207,
-      "queries": {
-        "requests": "mcp oauth in:title is:issue is:open",
-        "existing": "mcp oauth proxy"
-      }
-    },
-    {
-      "id": "mcptest",
-      "title": "mcptest: automated tests and lint for MCP servers",
+      "id": "mcp-tool-filter",
+      "title": "Expose only chosen tools of an MCP server (allow/deny lists) to cut token cost",
       "status": "shipped",
-      "score": 52,
-      "demand": 0.59,
-      "gap": 0.44,
-      "open_requests": 2312,
+      "score": 53,
+      "demand": 0.391,
+      "gap": 0.7,
+      "open_requests": 15,
       "top_requests": [
         {
-          "title": "MCP server for test results and coverage",
-          "url": "https://github.com/vitest-dev/vitest/issues/8411",
-          "reactions": 6
+          "title": "Explore agent always fails with \"Prompt is too long\" when many MCP tools are connected",
+          "url": "https://github.com/anthropics/claude-code/issues/38928",
+          "reactions": 15
         },
         {
-          "title": "[FEATURE]: Add MCP server setup and connection testing to Desktop",
-          "url": "https://github.com/anomalyco/opencode/issues/40335",
-          "reactions": 5
+          "title": "Too many mcp tools .Can we disable some tools?",
+          "url": "https://github.com/0x4m4/hexstrike-ai/issues/119",
+          "reactions": 1
         },
         {
-          "title": "Unable to Use Postman MCP Server for API Testing",
-          "url": "https://github.com/delano/postman-mcp-server/issues/10",
-          "reactions": 3
+          "title": "[bug]: Too many tools in MCP server",
+          "url": "https://github.com/devantler-tech/ksail/issues/1977",
+          "reactions": 1
         },
         {
-          "title": "[FEATURE] ability for claude ITSELF to restart MCP servers to allow testing",
-          "url": "https://github.com/anthropics/claude-code/issues/21129",
-          "reactions": 3
+          "title": "Too many mcp tools",
+          "url": "https://github.com/AllDmeat/kaiten-mcp/issues/123",
+          "reactions": 0
         },
         {
-          "title": "CI test runner connects then breaks MCP server",
-          "url": "https://github.com/CoplayDev/unity-mcp/issues/1010",
-          "reactions": 2
+          "title": "Too many MCP tools",
+          "url": "https://github.com/Gennadiyev/STS2MCP/issues/11",
+          "reactions": 0
         }
       ],
       "best_existing": {
-        "repo": "PawelKozy/mcp-breach-to-fix-labs",
-        "url": "https://github.com/PawelKozy/mcp-breach-to-fix-labs",
-        "stars": 90,
-        "months_since_push": 11.2
+        "repo": "chris-schra/mcp-funnel",
+        "url": "https://github.com/chris-schra/mcp-funnel",
+        "stars": 158,
+        "months_since_push": 13.2
       },
-      "existing_projects": 75,
+      "existing_projects": 46,
       "queries": {
-        "requests": "\"mcp server\" test in:title is:issue",
-        "existing": "mcp server testing pytest"
+        "requests": "mcp \"too many tools\" in:title is:issue",
+        "existing": "mcp proxy filter tools"
       }
     },
     {
@@ -2008,7 +2013,7 @@
       "status": "skipped",
       "score": 51,
       "demand": 0.366,
-      "gap": 0.692,
+      "gap": 0.682,
       "open_requests": 2,
       "top_requests": [
         {
@@ -2025,8 +2030,8 @@
       "best_existing": {
         "repo": "weironz/appflowy_mcp",
         "url": "https://github.com/weironz/appflowy_mcp",
-        "stars": 11,
-        "months_since_push": 0.7
+        "stars": 12,
+        "months_since_push": 2.3
       },
       "existing_projects": 16,
       "queries": {
@@ -2037,7 +2042,7 @@
     {
       "id": "mcp-tool-overrides",
       "title": "Rename, redescribe, hide or pin tools of any MCP server without forking it",
-      "status": "idea",
+      "status": "shipped",
       "score": 51,
       "demand": 0.113,
       "gap": 1.0,
@@ -2077,12 +2082,59 @@
       }
     },
     {
+      "id": "mcp-lazy-gateway",
+      "title": "MCP gateway that loads servers only when a tool is first used",
+      "status": "skipped",
+      "score": 50,
+      "demand": 0.576,
+      "gap": 0.406,
+      "open_requests": 21,
+      "top_requests": [
+        {
+          "title": "Feature Request: Lazy Loading for MCP Servers and Tools (95% context reduction possible)",
+          "url": "https://github.com/anthropics/claude-code/issues/7336",
+          "reactions": 109
+        },
+        {
+          "title": "Optional / Lazy Loading of MCP Servers",
+          "url": "https://github.com/openai/codex/issues/2335",
+          "reactions": 49
+        },
+        {
+          "title": "Lazy-load MCP servers on first tool invocation",
+          "url": "https://github.com/github/copilot-cli/issues/2901",
+          "reactions": 22
+        },
+        {
+          "title": "[Enhancement]: Option to lazy-load all MCP servers in chat (global tool-search mode)",
+          "url": "https://github.com/LibreChat-AI/LibreChat/issues/14105",
+          "reactions": 7
+        },
+        {
+          "title": "Feature: Lazy-load skills and MCP servers (name-only stubs until invoked)",
+          "url": "https://github.com/anthropics/claude-code/issues/21545",
+          "reactions": 5
+        }
+      ],
+      "best_existing": {
+        "repo": "voicetreelab/lazy-mcp",
+        "url": "https://github.com/voicetreelab/lazy-mcp",
+        "stars": 119,
+        "months_since_push": 11.7
+      },
+      "existing_projects": 24,
+      "queries": {
+        "requests": "mcp lazy load servers in:title is:issue",
+        "existing": "mcp lazy load proxy"
+      }
+    },
+    {
       "id": "mcp-hot-reload",
       "title": "Restart a stdio MCP server in place when its code or config changes",
       "status": "idea",
-      "score": 51,
+      "score": 48,
       "demand": 0.218,
-      "gap": 0.864,
+      "gap": 0.8,
       "open_requests": 5,
       "top_requests": [
         {
@@ -2112,71 +2164,24 @@
         }
       ],
       "best_existing": {
-        "repo": "lizTheDeveloper/mcp_proxy",
-        "url": "https://github.com/lizTheDeveloper/mcp_proxy",
-        "stars": 2,
-        "months_since_push": 11.7
+        "repo": "kaiser-data/kitsune-mcp",
+        "url": "https://github.com/kaiser-data/kitsune-mcp",
+        "stars": 4,
+        "months_since_push": 0.0
       },
-      "existing_projects": 14,
+      "existing_projects": 16,
       "queries": {
         "requests": "reload mcp server without restarting session in:title is:issue",
         "existing": "mcp hot reload proxy"
       }
     },
     {
-      "id": "mcp-lazy-gateway",
-      "title": "MCP gateway that loads servers only when a tool is first used",
-      "status": "skipped",
-      "score": 50,
-      "demand": 0.571,
-      "gap": 0.411,
-      "open_requests": 19,
-      "top_requests": [
-        {
-          "title": "Feature Request: Lazy Loading for MCP Servers and Tools (95% context reduction possible)",
-          "url": "https://github.com/anthropics/claude-code/issues/7336",
-          "reactions": 109
-        },
-        {
-          "title": "Optional / Lazy Loading of MCP Servers",
-          "url": "https://github.com/openai/codex/issues/2335",
-          "reactions": 47
-        },
-        {
-          "title": "Lazy-load MCP servers on first tool invocation",
-          "url": "https://github.com/github/copilot-cli/issues/2901",
-          "reactions": 21
-        },
-        {
-          "title": "[Enhancement]: Option to lazy-load all MCP servers in chat (global tool-search mode)",
-          "url": "https://github.com/LibreChat-AI/LibreChat/issues/14105",
-          "reactions": 6
-        },
-        {
-          "title": "Feature: Lazy-load skills and MCP servers (name-only stubs until invoked)",
-          "url": "https://github.com/anthropics/claude-code/issues/21545",
-          "reactions": 5
-        }
-      ],
-      "best_existing": {
-        "repo": "voicetreelab/lazy-mcp",
-        "url": "https://github.com/voicetreelab/lazy-mcp",
-        "stars": 114,
-        "months_since_push": 10.1
-      },
-      "existing_projects": 17,
-      "queries": {
-        "requests": "mcp lazy load servers in:title is:issue",
-        "existing": "mcp lazy load proxy"
-      }
-    },
-    {
       "id": "mcp-hidden-directives",
       "title": "Flag MCP servers whose instructions or tool descriptions tell the model to hide things from the user",
       "status": "idea",
-      "score": 50,
+      "score": 48,
       "demand": 0.346,
-      "gap": 0.692,
+      "gap": 0.641,
       "open_requests": 1,
       "top_requests": [
         {
@@ -2186,12 +2191,12 @@
         }
       ],
       "best_existing": {
-        "repo": "SyedAnas01/mcp-safeguard",
-        "url": "https://github.com/SyedAnas01/mcp-safeguard",
-        "stars": 11,
-        "months_since_push": 0.6
+        "repo": "Last-Neuron/chaos-kitten",
+        "url": "https://github.com/Last-Neuron/chaos-kitten",
+        "stars": 17,
+        "months_since_push": 0.0
       },
-      "existing_projects": 154,
+      "existing_projects": 185,
       "queries": {
         "requests": "mcp instructs agents conceal in:title is:issue",
         "existing": "mcp tool poisoning scanner"
@@ -2217,13 +2222,13 @@
           "reactions": 0
         },
         {
-          "title": "codex: optionally share one app-server across same-group unsandboxed sessions (per-thread MCP identity verified)",
-          "url": "https://github.com/ironpark/mako/issues/186",
+          "title": "ACP: share or lazily start MCP servers across sessions",
+          "url": "https://github.com/whykusanagi/celeste-cli/issues/311",
           "reactions": 0
         },
         {
-          "title": "ACP: share or lazily start MCP servers across sessions",
-          "url": "https://github.com/whykusanagi/celeste-cli/issues/311",
+          "title": "codex: optionally share one app-server across same-group unsandboxed sessions (per-thread MCP identity verified)",
+          "url": "https://github.com/ironpark/mako/issues/186",
           "reactions": 0
         },
         {
@@ -2236,9 +2241,9 @@
         "repo": "vetcoders/rmcp-mux",
         "url": "https://github.com/vetcoders/rmcp-mux",
         "stars": 5,
-        "months_since_push": 5.7
+        "months_since_push": 6.1
       },
-      "existing_projects": 6,
+      "existing_projects": 9,
       "queries": {
         "requests": "share mcp server across sessions in:title is:issue",
         "existing": "mcp stdio multiplexer"
@@ -2248,24 +2253,24 @@
       "id": "linkding-mcp",
       "title": "MCP server for linkding bookmarks",
       "status": "idea",
-      "score": 45,
-      "demand": 0.289,
-      "gap": 0.656,
+      "score": 46,
+      "demand": 0.298,
+      "gap": 0.648,
       "open_requests": 1,
       "top_requests": [
         {
           "title": "[Feature Request] Official MCP server",
           "url": "https://github.com/sissbruecker/linkding/issues/1362",
-          "reactions": 17
+          "reactions": 19
         }
       ],
       "best_existing": {
         "repo": "chickenzord/linkding-mcp",
         "url": "https://github.com/chickenzord/linkding-mcp",
-        "stars": 15,
-        "months_since_push": 5.5
+        "stars": 16,
+        "months_since_push": 7.2
       },
-      "existing_projects": 9,
+      "existing_projects": 11,
       "queries": {
         "requests": "repo:sissbruecker/linkding mcp in:title is:issue",
         "existing": "linkding mcp in:name"
@@ -2275,20 +2280,25 @@
       "id": "bruno-mcp",
       "title": "MCP server for the Bruno API client",
       "status": "idea",
-      "score": 44,
-      "demand": 0.365,
+      "score": 45,
+      "demand": 0.38,
       "gap": 0.528,
-      "open_requests": 3,
+      "open_requests": 4,
       "top_requests": [
         {
           "title": "MCP Server Integration",
           "url": "https://github.com/usebruno/bruno/issues/4806",
-          "reactions": 27
+          "reactions": 28
         },
         {
           "title": "MCP Server UI",
           "url": "https://github.com/usebruno/bruno/issues/5085",
           "reactions": 9
+        },
+        {
+          "title": "MCP client: connect to MCP servers and call their tools from Bruno (proposal and PR plan)",
+          "url": "https://github.com/usebruno/bruno/issues/10100",
+          "reactions": 1
         },
         {
           "title": "Custom MCP Server Integration",
@@ -2300,23 +2310,80 @@
         "repo": "hungthai1401/bruno-mcp",
         "url": "https://github.com/hungthai1401/bruno-mcp",
         "stars": 44,
-        "months_since_push": 0.5
+        "months_since_push": 2.2
       },
-      "existing_projects": 32,
+      "existing_projects": 36,
       "queries": {
         "requests": "repo:usebruno/bruno mcp in:title is:issue",
         "existing": "bruno mcp in:name"
       }
     },
     {
+      "id": "mcp-oauth-helper",
+      "title": "Drop-in OAuth 2.1 (PKCE, discovery) for HTTP MCP servers",
+      "status": "idea",
+      "score": 44,
+      "demand": 0.806,
+      "gap": 0.001,
+      "open_requests": 3011,
+      "top_requests": [
+        {
+          "title": "Codex does not auto-refresh routed MCP OAuth tokens even when a refresh token is stored",
+          "url": "https://github.com/openai/codex/issues/17265",
+          "reactions": 71
+        },
+        {
+          "title": "[BUG] MCP OAuth: Claude doesn't auto-refresh access tokens, daily \"Connection expired\" despite valid refresh token",
+          "url": "https://github.com/anthropics/claude-code/issues/65036",
+          "reactions": 51
+        },
+        {
+          "title": "codex mcp login appears to require dynamic client registration for private OAuth MCP servers; cannot use pre-registered client identity",
+          "url": "https://github.com/openai/codex/issues/19154",
+          "reactions": 36
+        },
+        {
+          "title": "[Bug]: RFC 8414 \u00a73.3 issuer mismatch on authv2 blocks strict MCP OAuth clients (IssuerMismatchError)",
+          "url": "https://github.com/atlassian/atlassian-mcp-server/issues/205",
+          "reactions": 35
+        },
+        {
+          "title": "MCP Authorization (OAuth)",
+          "url": "https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/1059",
+          "reactions": 34
+        }
+      ],
+      "best_existing": {
+        "repo": "supercorp-ai/supergateway",
+        "url": "https://github.com/supercorp-ai/supergateway",
+        "stars": 3124,
+        "months_since_push": 0.2
+      },
+      "existing_projects": 260,
+      "queries": {
+        "requests": "mcp oauth in:title is:issue is:open",
+        "existing": "mcp oauth proxy"
+      }
+    },
+    {
       "id": "trajsim",
       "title": "Trajectory similarity (Frechet, DTW, Hausdorff) for tracks",
       "status": "idea",
-      "score": 41,
-      "demand": 0.168,
+      "score": 42,
+      "demand": 0.177,
       "gap": 0.714,
-      "open_requests": 21,
+      "open_requests": 25,
       "top_requests": [
+        {
+          "title": "[Candidate]: MAT-Tools Multi-Aspect Trajectory Similarity Benchmark (SBBD 2024)",
+          "url": "https://github.com/UFFeScience/akoflow-community-explorer/issues/1565",
+          "reactions": 0
+        },
+        {
+          "title": "Trajectory distance / similarity measures for LineString columns",
+          "url": "https://github.com/pola-rs/geopolars/issues/378",
+          "reactions": 0
+        },
         {
           "title": "Trajectory similarity: Fr\u00e9chet distance, Hausdorff distance and dynamic time warping",
           "url": "https://github.com/animovement/animetric/issues/140",
@@ -2331,25 +2398,15 @@
           "title": "KNN-based Trajectory Similarity Join(Standalone Mode)",
           "url": "https://github.com/TsinghuaDatabaseGroup/DITA/issues/14",
           "reactions": 0
-        },
-        {
-          "title": "Large-Scale Maritime Trajectory Similarity Modeling with Long-Horizon and Weak Local Discriminability",
-          "url": "https://github.com/zw555532/An-Unsupervised-Method-for-Vessel-Type-Identification-Based-on-AIS-Data/issues/1",
-          "reactions": 0
-        },
-        {
-          "title": "Succinct Trit-array Trie for Scalable Trajectory Similarity Search",
-          "url": "https://github.com/ikr7/arxiv-survey/issues/12217",
-          "reactions": 0
         }
       ],
       "best_existing": {
         "repo": "MemoryMmy/OCJ_srajectory_similarity",
         "url": "https://github.com/MemoryMmy/OCJ_srajectory_similarity",
         "stars": 9,
-        "months_since_push": 97.9
+        "months_since_push": 99.5
       },
-      "existing_projects": 8,
+      "existing_projects": 10,
       "queries": {
         "requests": "\"trajectory similarity\" in:title is:issue",
         "existing": "trajectory similarity frechet"
@@ -2360,9 +2417,9 @@
       "title": "Keep large MCP tools from being silently dropped by client tool-count and token budgets",
       "status": "idea",
       "score": 41,
-      "demand": 0.406,
+      "demand": 0.407,
       "gap": 0.406,
-      "open_requests": 52,
+      "open_requests": 53,
       "top_requests": [
         {
           "title": "[Bug]: Antigravity ACP silently drops largest tools from user-configured MCP servers (e.g. cua-driver loses all 19 core interactive tools)",
@@ -2394,7 +2451,7 @@
         "repo": "voicetreelab/lazy-mcp",
         "url": "https://github.com/voicetreelab/lazy-mcp",
         "stars": 119,
-        "months_since_push": 11.3
+        "months_since_push": 11.7
       },
       "existing_projects": 17,
       "queries": {
@@ -2406,10 +2463,10 @@
       "id": "mcp-guard",
       "title": "Read-only mode and tool allow/deny lists for Python MCP servers",
       "status": "shipped",
-      "score": 39,
-      "demand": 0.452,
-      "gap": 0.309,
-      "open_requests": 147,
+      "score": 40,
+      "demand": 0.473,
+      "gap": 0.305,
+      "open_requests": 218,
       "top_requests": [
         {
           "title": "MCP read-only mode prevents FTS index creation \u2014 query/context/impact all return empty",
@@ -2440,10 +2497,10 @@
       "best_existing": {
         "repo": "mpeirone/zabbix-mcp-server",
         "url": "https://github.com/mpeirone/zabbix-mcp-server",
-        "stars": 262,
-        "months_since_push": 6.0
+        "stars": 269,
+        "months_since_push": 7.7
       },
-      "existing_projects": 76,
+      "existing_projects": 126,
       "queries": {
         "requests": "mcp \"read-only mode\" in:title is:issue",
         "existing": "mcp \"read-only mode\" in:description"
@@ -2453,22 +2510,22 @@
       "id": "bugsink-mcp",
       "title": "MCP server for the Bugsink error tracker",
       "status": "skipped",
-      "score": 39,
-      "demand": 0.207,
+      "score": 40,
+      "demand": 0.228,
       "gap": 0.616,
       "open_requests": 1,
       "top_requests": [
         {
           "title": "Bugsink MCP (Feature request)",
           "url": "https://github.com/bugsink/bugsink/issues/584",
-          "reactions": 6
+          "reactions": 8
         }
       ],
       "best_existing": {
         "repo": "j-shelfwood/bugsink-mcp",
         "url": "https://github.com/j-shelfwood/bugsink-mcp",
         "stars": 21,
-        "months_since_push": 10.9
+        "months_since_push": 0.2
       },
       "existing_projects": 12,
       "queries": {
@@ -2480,24 +2537,24 @@
       "id": "dependency-track-mcp",
       "title": "MCP server for OWASP Dependency-Track",
       "status": "shipped",
-      "score": 38,
-      "demand": 0.293,
-      "gap": 0.492,
+      "score": 39,
+      "demand": 0.31,
+      "gap": 0.486,
       "open_requests": 1,
       "top_requests": [
         {
           "title": "MCP Server for Dependency Track",
           "url": "https://github.com/DependencyTrack/dependency-track/issues/5791",
-          "reactions": 18
+          "reactions": 22
         }
       ],
       "best_existing": {
         "repo": "mauriziofonte/toktoken",
         "url": "https://github.com/mauriziofonte/toktoken",
-        "stars": 59,
-        "months_since_push": 6.6
+        "stars": 62,
+        "months_since_push": 1.2
       },
-      "existing_projects": 16,
+      "existing_projects": 18,
       "queries": {
         "requests": "repo:DependencyTrack/dependency-track mcp in:title is:issue",
         "existing": "dependency-track mcp server in:name,description"
@@ -2507,104 +2564,104 @@
       "id": "mcp-tasks",
       "title": "MCP Tasks extension (long-running tool calls) for Python MCP servers",
       "status": "idea",
-      "score": 38,
-      "demand": 0.445,
-      "gap": 0.291,
-      "open_requests": 107,
+      "score": 39,
+      "demand": 0.469,
+      "gap": 0.289,
+      "open_requests": 142,
       "top_requests": [
+        {
+          "title": "Support MCP Tasks (task-augmented tool calls)",
+          "url": "https://github.com/openai/codex/issues/48617",
+          "reactions": 9
+        },
+        {
+          "title": "[FEATURE] Support the MCP Tasks extension (io.modelcontextprotocol/tasks, spec 2026-07-28) for long-running tool calls",
+          "url": "https://github.com/anthropics/claude-code/issues/102347",
+          "reactions": 8
+        },
         {
           "title": "[FEATURE] Implement SEP-1686 (Tasks) client support to unblock long-running MCP tool calls in Cowork / Desktop",
           "url": "https://github.com/anthropics/claude-code/issues/52137",
           "reactions": 8
         },
         {
+          "title": "[FEATURE]: Support the MCP Tasks extension (SEP-2663)",
+          "url": "https://github.com/anomalyco/opencode/issues/49227",
+          "reactions": 7
+        },
+        {
           "title": "[FEATURE]: Support for long-running tool calls or tasks over MCP",
           "url": "https://github.com/anomalyco/opencode/issues/13126",
-          "reactions": 6
-        },
-        {
-          "title": "Support MCP Tasks (task-augmented tool calls)",
-          "url": "https://github.com/openai/codex/issues/48617",
-          "reactions": 5
-        },
-        {
-          "title": "[Enhancement]: Support for MCP Tasks",
-          "url": "https://github.com/LibreChat-AI/LibreChat/issues/11997",
-          "reactions": 5
-        },
-        {
-          "title": "[FEATURE] Support the MCP Tasks extension (io.modelcontextprotocol/tasks, spec 2026-07-28) for long-running tool calls",
-          "url": "https://github.com/anthropics/claude-code/issues/102347",
-          "reactions": 4
+          "reactions": 7
         }
       ],
       "best_existing": {
         "repo": "HarmonicSecurity/claudit-sec",
         "url": "https://github.com/HarmonicSecurity/claudit-sec",
-        "stars": 303,
-        "months_since_push": 6.0
+        "stars": 306,
+        "months_since_push": 7.7
       },
-      "existing_projects": 71,
+      "existing_projects": 116,
       "queries": {
         "requests": "\"MCP Tasks\" support in:title is:issue",
         "existing": "mcp tasks extension in:name,description"
       }
     },
     {
-      "id": "mcp-tool-filter",
-      "title": "Expose only chosen tools of an MCP server (allow/deny lists) to cut token cost",
-      "status": "idea",
-      "score": 38,
-      "demand": 0.38,
-      "gap": 0.371,
-      "open_requests": 12,
+      "id": "mcp-crash-restart",
+      "title": "Restart a crashed stdio MCP server in place and replay initialize",
+      "status": "skipped",
+      "score": 36,
+      "demand": 0.113,
+      "gap": 0.664,
+      "open_requests": 7,
       "top_requests": [
         {
-          "title": "Explore agent always fails with \"Prompt is too long\" when many MCP tools are connected",
-          "url": "https://github.com/anthropics/claude-code/issues/38928",
-          "reactions": 15
-        },
-        {
-          "title": "Too many mcp tools .Can we disable some tools?",
-          "url": "https://github.com/0x4m4/hexstrike-ai/issues/119",
-          "reactions": 1
-        },
-        {
-          "title": "[bug]: Too many tools in MCP server",
-          "url": "https://github.com/devantler-tech/ksail/issues/1977",
-          "reactions": 1
-        },
-        {
-          "title": "Too many mcp tools",
-          "url": "https://github.com/AllDmeat/kaiten-mcp/issues/123",
+          "title": "mcp: restart a crashed stdio server with backoff",
+          "url": "https://github.com/ferro-labs/ai-gateway/issues/361",
           "reactions": 0
         },
         {
-          "title": "Too many MCP tools",
-          "url": "https://github.com/Gennadiyev/STS2MCP/issues/11",
+          "title": "A crashed stdio MCP server is reported \"running\" forever and no client can restart it",
+          "url": "https://github.com/adelie-ai/desktop-assistant/issues/801",
+          "reactions": 0
+        },
+        {
+          "title": "Native host cannot restart a crashed MCP server on Windows",
+          "url": "https://github.com/AIPris/ClaudeCodeBrowser/issues/26",
+          "reactions": 0
+        },
+        {
+          "title": "MCP pool: interactive musicians never receive the pool config; a crashed server is still handed out as running; phase names never gate hand-written techniques; restart_policy is read by nothing",
+          "url": "https://github.com/Mzzkc/marianne-ai-compose/issues/497",
+          "reactions": 0
+        },
+        {
+          "title": "[plugin] No in-app surface to view or restart a crashed plugin-MCP server",
+          "url": "https://github.com/daintreehq/daintree/issues/10584",
           "reactions": 0
         }
       ],
       "best_existing": {
-        "repo": "chris-schra/mcp-funnel",
-        "url": "https://github.com/chris-schra/mcp-funnel",
-        "stars": 158,
-        "months_since_push": 12.0
+        "repo": "timkulbaev/ai-video-editor",
+        "url": "https://github.com/timkulbaev/ai-video-editor",
+        "stars": 14,
+        "months_since_push": 10.2
       },
-      "existing_projects": 41,
+      "existing_projects": 32,
       "queries": {
-        "requests": "mcp \"too many tools\" in:title is:issue",
-        "existing": "mcp proxy filter tools"
+        "requests": "mcp server crashed restart in:title is:issue",
+        "existing": "mcp auto restart"
       }
     },
     {
       "id": "mcp-audit-log",
       "title": "Structured, redacted audit log of every MCP tool call for Python MCP servers",
       "status": "idea",
-      "score": 31,
-      "demand": 0.429,
-      "gap": 0.167,
-      "open_requests": 464,
+      "score": 32,
+      "demand": 0.442,
+      "gap": 0.176,
+      "open_requests": 588,
       "top_requests": [
         {
           "title": "[Bug]: API/MCP IP allowlist and audit log use Cloudflare edge IP instead of client IP",
@@ -2635,13 +2692,60 @@
       "best_existing": {
         "repo": "ThinkWatchProject/ThinkWatch",
         "url": "https://github.com/ThinkWatchProject/ThinkWatch",
-        "stars": 819,
+        "stars": 765,
         "months_since_push": 0.0
       },
-      "existing_projects": 103,
+      "existing_projects": 153,
       "queries": {
         "requests": "mcp \"audit log\" in:title is:issue",
         "existing": "mcp audit log tool calls in:name,description"
+      }
+    },
+    {
+      "id": "mcp-oauth-front",
+      "title": "OAuth 2.1 front door for MCP servers that only take an API key",
+      "status": "skipped",
+      "score": 28,
+      "demand": 0.511,
+      "gap": 0.001,
+      "open_requests": 6,
+      "top_requests": [
+        {
+          "title": "Support custom headers for connectors.",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/10",
+          "reactions": 105
+        },
+        {
+          "title": "Support custom headers for remote MCP server connections",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/110",
+          "reactions": 6
+        },
+        {
+          "title": "Enable static request headers for Cowork custom connectors",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/685",
+          "reactions": 4
+        },
+        {
+          "title": "Claude.ai web custom connector cannot configure required Microsoft Business Central MCP headers",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/427",
+          "reactions": 1
+        },
+        {
+          "title": "Add custom headers to Custom MCP adds to allow for customer headers x-api-key",
+          "url": "https://github.com/anthropics/claude-ai-mcp/issues/641",
+          "reactions": 0
+        }
+      ],
+      "best_existing": {
+        "repo": "supercorp-ai/supergateway",
+        "url": "https://github.com/supercorp-ai/supergateway",
+        "stars": 3124,
+        "months_since_push": 0.2
+      },
+      "existing_projects": 12,
+      "queries": {
+        "requests": "repo:anthropics/claude-ai-mcp \"custom headers\" in:title is:issue",
+        "existing": "mcp oauth api key proxy"
       }
     },
     {
@@ -2649,9 +2753,9 @@
       "title": "Code Mode for any MCP server (tools as functions called from code)",
       "status": "skipped",
       "score": 28,
-      "demand": 0.509,
+      "demand": 0.516,
       "gap": 0.0,
-      "open_requests": 522,
+      "open_requests": 601,
       "top_requests": [
         {
           "title": "GPT-5.6 Code Mode omits tool_search from exec, degrading deferred MCP discovery",
@@ -2674,31 +2778,78 @@
           "reactions": 4
         },
         {
-          "title": "[BUG] Claude Code v2.1.237 does not advertise URL-mode elicitation on MCP 2026-07-28 (InputRequiredResult cannot be fulfilled)",
-          "url": "https://github.com/anthropics/claude-code/issues/88075",
+          "title": "[Feature Request]: Native Code Mode \u2014 expose built-in and MCP tools via call_tool in run_workflow (or a fast Code Mode runtime)",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2238",
           "reactions": 3
         }
       ],
       "best_existing": {
         "repo": "mksglu/context-mode",
         "url": "https://github.com/mksglu/context-mode",
-        "stars": 42254,
+        "stars": 45484,
         "months_since_push": 0.0
       },
-      "existing_projects": 1199,
+      "existing_projects": 1318,
       "queries": {
         "requests": "\"code mode\" mcp in:title is:issue",
         "existing": "mcp code mode"
       }
     },
     {
+      "id": "osm-mcp",
+      "title": "Unofficial OpenStreetMap MCP server (Nominatim geocoding, Overpass search, OSRM routing) that follows the public servers' usage policies",
+      "status": "shipped",
+      "score": 28,
+      "demand": 0.516,
+      "gap": 0.0,
+      "open_requests": 598,
+      "top_requests": [
+        {
+          "title": "Support the UE 5.8 City Sample and PCG based city generation in the UE5 branch",
+          "url": "https://github.com/carla-simulator/carla/issues/9852",
+          "reactions": 6
+        },
+        {
+          "title": "feat(planning) : trouver le lieu adapt\u00e9 \u00e0 une s\u00e9ance (c\u00f4tes, D+, piste) autour du point de d\u00e9part",
+          "url": "https://github.com/mmornati/ai-running-coach/issues/252",
+          "reactions": 1
+        },
+        {
+          "title": "Openstreetmap tiles not displayed in marimo",
+          "url": "https://github.com/marimo-team/marimo/issues/11004",
+          "reactions": 1
+        },
+        {
+          "title": "logs from 0.5.1",
+          "url": "https://github.com/cyanheads/openstreetmap-mcp-server/issues/85",
+          "reactions": 1
+        },
+        {
+          "title": "feat(tool-surface): trim the advertised catalog \u2014 six tools cost 60.4 KB (~15.1k tokens) per session",
+          "url": "https://github.com/cyanheads/openstreetmap-mcp-server/issues/72",
+          "reactions": 1
+        }
+      ],
+      "best_existing": {
+        "repo": "liketrek/TREK",
+        "url": "https://github.com/liketrek/TREK",
+        "stars": 16704,
+        "months_since_push": 0.1
+      },
+      "existing_projects": 122,
+      "queries": {
+        "requests": "openstreetmap mcp in:title,body is:issue",
+        "existing": "openstreetmap mcp server"
+      }
+    },
+    {
       "id": "mcp-ratelimit",
       "title": "Per-client rate limits, quotas and concurrency caps for MCP tool calls (official Python SDK)",
       "status": "idea",
-      "score": 19,
-      "demand": 0.203,
-      "gap": 0.167,
-      "open_requests": 13,
+      "score": 20,
+      "demand": 0.225,
+      "gap": 0.176,
+      "open_requests": 20,
       "top_requests": [
         {
           "title": "Surface upstream HTTP response headers from remote MCP tool calls (e.g. pagination, rate-limit) via CallToolResult._meta",
@@ -2711,31 +2862,78 @@
           "reactions": 1
         },
         {
-          "title": "[ASVS V15.2.2] No per-credential rate or concurrency limit on /mcp tool calls",
-          "url": "https://github.com/maxkuminov/obsidian-mcp/issues/188",
+          "title": "Security: rate limit MCP tool calls",
+          "url": "https://github.com/Syed-119/rag-mcp-onboarding-assistant/issues/21",
           "reactions": 0
         },
         {
-          "title": "Meter and rate-limit MCP tool calls through the existing API-key tier (#377 backend)",
-          "url": "https://github.com/Walid-peach/MonElu/issues/406",
+          "title": "Cover manual-mode MCP tool calls with a shared rate limit",
+          "url": "https://github.com/AutomatingSciencePipeline/Monorepo/issues/719",
           "reactions": 0
         },
         {
-          "title": "[mcp-server] Discovery calls consume the tool-call rate limit",
-          "url": "https://github.com/leonfullxr/Wazuh/issues/62",
+          "title": "MCP: usage reports omit tool calls refused by the rate limiter",
+          "url": "https://github.com/future-agi/future-agi/issues/5913",
           "reactions": 0
         }
       ],
       "best_existing": {
         "repo": "ThinkWatchProject/ThinkWatch",
         "url": "https://github.com/ThinkWatchProject/ThinkWatch",
-        "stars": 819,
+        "stars": 765,
         "months_since_push": 0.0
       },
-      "existing_projects": 16,
+      "existing_projects": 25,
       "queries": {
         "requests": "rate limit mcp tool calls in:title is:issue",
         "existing": "mcp rate limit tool calls in:name,description"
+      }
+    },
+    {
+      "id": "mcp-record-replay",
+      "title": "Record an MCP session to a cassette and replay it as a fake server in tests",
+      "status": "idea",
+      "score": 20,
+      "demand": 0.278,
+      "gap": 0.115,
+      "open_requests": 54,
+      "top_requests": [
+        {
+          "title": "Cassettes record MCP tools/call but not the mcp/connect handshake \u2014 replay still needs a reachable server and a valid token",
+          "url": "https://github.com/sema-lisp/sema/issues/203",
+          "reactions": 1
+        },
+        {
+          "title": "Record and replay MCP tool calls over Streamable HTTP",
+          "url": "https://github.com/edward-sf/pytest-llm-recording/issues/34",
+          "reactions": 0
+        },
+        {
+          "title": "mcp: agent activity record \u2014 every tool call attributed and replayable (epic)",
+          "url": "https://github.com/bablsoft/accessflow/issues/1741",
+          "reactions": 0
+        },
+        {
+          "title": "MCP: record and replay local network fixtures with HTTP and WebSocket events",
+          "url": "https://github.com/crabrowser/cra/issues/3222",
+          "reactions": 0
+        },
+        {
+          "title": "[AI] Agent flight recorder: record, replay and diff agent and MCP sessions",
+          "url": "https://github.com/dipjyotimetia/restura/issues/1503",
+          "reactions": 0
+        }
+      ],
+      "best_existing": {
+        "repo": "Continuum-AI-Corp/OrcaReplay",
+        "url": "https://github.com/Continuum-AI-Corp/OrcaReplay",
+        "stars": 1253,
+        "months_since_push": 3.0
+      },
+      "existing_projects": 268,
+      "queries": {
+        "requests": "mcp record replay in:title is:issue",
+        "existing": "mcp record replay"
       }
     }
   ]

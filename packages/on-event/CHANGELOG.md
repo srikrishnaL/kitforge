@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (2027-01-02)
+
+- `mcp-on-event run FILE`: keeps several subscriptions to one server running in one process.
+  `FILE` is a JSON list of entries with `"event"` and the `watch` options as keys (`"args"`,
+  `"exec"`, `"mode"`, `"on-error"`, ...). All entries are checked against the server before
+  anything runs. Each subscription has its own connection and `[event {args}]` log prefix;
+  one that stops does not stop the others; the exit code is the worst one.
+- `run --once` polls every subscription in turn on one connection, for a single cron line.
+- `run` uses the same cursor files as `watch`, so existing subscriptions carry on.
+- Events printed as JSON lines (no `--exec`) are written one whole line at a time.
+
 ## 0.1.0 (2026-12-25)
 
 First release.

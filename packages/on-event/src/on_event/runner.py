@@ -7,6 +7,7 @@ import os
 import random
 import subprocess
 import sys
+import threading
 import time
 from typing import Any, Callable, Dict, Optional
 
@@ -19,6 +20,9 @@ from .state import State
 TERMINAL_CODES = (INVALID_PARAMS, METHOD_NOT_FOUND, NOT_FOUND, FORBIDDEN, UNSUPPORTED)
 
 DEFAULT_POLL_SECONDS = 30.0
+
+#: Several subscriptions (``mcp-on-event run``) print to one stdout: one line at a time.
+_STDOUT = threading.Lock()
 
 
 class Terminated(Exception):
@@ -66,8 +70,9 @@ class Handler:
     def __call__(self, occ: Dict[str, Any]) -> bool:
         line = json.dumps(occ, ensure_ascii=False)
         if not self.command:
-            sys.stdout.write(line + "\n")
-            sys.stdout.flush()
+            with _STDOUT:
+                sys.stdout.write(line + "\n")
+                sys.stdout.flush()
             return True
         env = dict(os.environ)
         env.update(event_env(occ, self.server))

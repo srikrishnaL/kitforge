@@ -7,6 +7,8 @@ import json
 import re
 import signal
 import sys
+import threading
+import time
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from . import __version__
@@ -138,6 +140,22 @@ def build_parser() -> argparse.ArgumentParser:
                         "(truncated: true), e.g. to re-read state with tools")
     w.add_argument("--quiet", action="store_true", help="no log lines on stderr")
     _server_options(w)
+
+    r = sub.add_parser(
+        "run", help="keep several subscriptions from a JSON file running in one process",
+        description="Keep several subscriptions to one server running in one process. FILE is "
+                    "a JSON list of subscriptions (or {\"subscriptions\": [...]}); each one has "
+                    "\"event\" and, optionally, the watch options as keys: \"args\" (an "
+                    "object), \"exec\", \"mode\", \"on-error\", \"on-gap\", \"timeout\", "
+                    "\"max-age\", \"max-events\", \"min-interval\", \"heartbeat\", "
+                    "\"state\". Cursors are the same files `watch` uses.")
+    r.add_argument("file", metavar="FILE", help="JSON file with the subscriptions")
+    r.add_argument("--once", action="store_true",
+                   help="poll every subscription until caught up, one after another, then exit")
+    r.add_argument("--reset", action="store_true",
+                   help="forget every subscription's saved cursor and start from now")
+    r.add_argument("--quiet", action="store_true", help="no log lines on stderr")
+    _server_options(r)
     return parser
 
 
@@ -235,6 +253,93 @@ def _pick_mode(requested: str, offered: List[str], once: bool) -> Tuple[Optional
                   "supports poll and push (webhook needs a public https endpoint)")
 
 
+class _Usage(Exception):
+    """A subscription that cannot start: wrong event, arguments or delivery mode."""
+
+
+class Spec:
+    """One subscription to start: what `watch` takes as options, or one entry of a `run` file."""
+
+    def __init__(self, event: str, arguments: Optional[Dict[str, Any]] = None, *,
+                 exec_cmd: Optional[str] = None, mode: str = "auto", on_error: str = "continue",
+                 on_gap: Optional[str] = None, timeout: Optional[float] = None,
+                 max_age: Optional[float] = None, max_events: Optional[int] = None,
+                 min_interval: float = 1.0, heartbeat: Optional[float] = None,
+                 state: Optional[str] = None):
+        self.event = event
+        self.arguments = dict(arguments or {})
+        self.exec_cmd = exec_cmd
+        self.mode = mode
+        self.on_error = on_error
+        self.on_gap = on_gap
+        self.timeout = timeout
+        self.max_age = max_age
+        self.max_events = max_events
+        self.min_interval = min_interval
+        self.heartbeat = heartbeat
+        self.state = state
+
+
+def _no_events(label: str) -> str:
+    return (f"{label} does not offer MCP Events "
+            "(no io.modelcontextprotocol/events in its capabilities)")
+
+
+def _discover(make: Callable[[], Client], label: str) -> Tuple[Client, Dict[str, Dict[str, Any]]]:
+    client = make()
+    try:
+        if not client.has_events:
+            raise _Usage(_no_events(label))
+        return client, {e["name"]: e for e in client.list_events()}
+    except BaseException:
+        client.close()
+        raise
+
+
+def _watcher(spec: Spec, types: Dict[str, Dict[str, Any]], label: str,
+             connect_fn: Callable[[], Client], once: bool, reset: bool,
+             log: Callable[[str], None], sleep: Optional[Callable[[float], None]] = None
+             ) -> Tuple[Watcher, str]:
+    """Check one subscription against the server's event types and build its watcher."""
+    etype = types.get(spec.event)
+    if etype is None:
+        names = ", ".join(sorted(types)) or "none"
+        raise _Usage(f"{label} has no event type {spec.event!r} (it has: {names})")
+    problem = _check_arguments(etype, spec.arguments)
+    if problem:
+        raise _Usage(problem)
+    offered = [str(m) for m in etype.get("delivery") or []]
+    mode, why = _pick_mode(spec.mode, offered, once)
+    if mode is None:
+        raise _Usage(why)
+    state = State.for_subscription(label, spec.event, spec.arguments, spec.state)
+    if reset:
+        state.reset()
+    handler = Handler(spec.exec_cmd, label, spec.timeout, log)
+    extra = {"sleep": sleep} if sleep is not None else {}
+    watcher = Watcher(
+        connect_fn, spec.event, spec.arguments, state, handler, mode=mode,
+        on_error=spec.on_error, on_gap=spec.on_gap,
+        max_age_ms=int(spec.max_age * 1000) if spec.max_age is not None else None,
+        max_events=spec.max_events, min_interval=spec.min_interval,
+        heartbeat_ms=int(spec.heartbeat * 1000) if spec.heartbeat is not None else None,
+        log=log, **extra,
+    )
+    return watcher, mode
+
+
+def _reconnector(make: Callable[[], Client]) -> Callable[[], Client]:
+    def again() -> Client:
+        c = make()
+        try:
+            c.list_events()
+        except BaseException:
+            c.close()
+            raise
+        return c
+    return again
+
+
 def cmd_watch(args: argparse.Namespace, server_argv: List[str]) -> int:
     log = _logger(args.quiet)
     arguments: Dict[str, Any] = {}
@@ -249,60 +354,34 @@ def cmd_watch(args: argparse.Namespace, server_argv: List[str]) -> int:
             return EXIT_USAGE
         arguments.update(parsed)
     arguments.update(dict(args.arg))
+    spec = Spec(args.event, arguments, exec_cmd=args.exec_cmd, mode=args.mode,
+                on_error=args.on_error, on_gap=args.on_gap, timeout=args.timeout,
+                max_age=args.max_age, max_events=args.max_events,
+                min_interval=args.min_interval, heartbeat=args.heartbeat, state=args.state)
     make, label = _connector(args, server_argv)
-
-    client = make()
     try:
-        if not client.has_events:
-            print(f"mcp-on-event: {label} does not offer MCP Events "
-                  "(no io.modelcontextprotocol/events in its capabilities)", file=sys.stderr)
-            return EXIT_USAGE
-        types = {e["name"]: e for e in client.list_events()}
-    except BaseException:
-        client.close()
-        raise
-    etype = types.get(args.event)
-    if etype is None:
-        client.close()
-        names = ", ".join(sorted(types)) or "none"
-        print(f"mcp-on-event: {label} has no event type {args.event!r} (it has: {names})",
-              file=sys.stderr)
-        return EXIT_USAGE
-    problem = _check_arguments(etype, arguments)
-    offered = [str(m) for m in etype.get("delivery") or []]
-    mode, why = _pick_mode(args.mode, offered, args.once)
-    if problem or mode is None:
-        client.close()
-        print(f"mcp-on-event: {problem or why}", file=sys.stderr)
+        client, types = _discover(make, label)
+    except _Usage as exc:
+        print(f"mcp-on-event: {exc}", file=sys.stderr)
         return EXIT_USAGE
 
+    first = [client]
+    again = _reconnector(make)
+
+    def connect_again() -> Client:
+        return first.pop() if first else again()
+
     try:
-        state = State.for_subscription(label, args.event, arguments, args.state)
+        watcher, mode = _watcher(spec, types, label, connect_again, args.once, args.reset, log)
+    except _Usage as exc:
+        client.close()
+        print(f"mcp-on-event: {exc}", file=sys.stderr)
+        return EXIT_USAGE
     except ValueError as exc:
         client.close()
         print(f"mcp-on-event: {exc}", file=sys.stderr)
         return EXIT_FAILED
-    if args.reset:
-        state.reset()
-
-    first = [client]
-
-    def connect_again() -> Client:
-        if first:
-            return first.pop()
-        c = make()
-        c.list_events()
-        return c
-
-    handler = Handler(args.exec_cmd, label, args.timeout, log)
-    watcher = Watcher(
-        connect_again, args.event, arguments, state, handler, mode=mode,
-        on_error=args.on_error, on_gap=args.on_gap,
-        max_age_ms=int(args.max_age * 1000) if args.max_age is not None else None,
-        max_events=args.max_events, min_interval=args.min_interval,
-        heartbeat_ms=int(args.heartbeat * 1000) if args.heartbeat is not None else None,
-        log=log,
-    )
+    state = watcher.state
     if not state.exists:
         log(f"no saved cursor in {state.path}: starting from now (earlier events are not replayed)")
     try:
@@ -325,6 +404,239 @@ def cmd_watch(args: argparse.Namespace, server_argv: List[str]) -> int:
         watcher.close()
 
 
+# --- run: several subscriptions from one file -------------------------------------------
+
+#: Keys of one entry in a `run` file, with the `watch` option each one stands for.
+SPEC_KEYS = ("event", "args", "exec", "mode", "on-error", "on-gap", "timeout", "max-age",
+             "max-events", "min-interval", "heartbeat", "state")
+
+
+def _file_duration(value: Any, where: str) -> float:
+    if isinstance(value, bool):
+        raise _Usage(f"{where}: not a duration: {json.dumps(value)}")
+    if isinstance(value, (int, float)) and value >= 0:
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return duration(value)
+        except argparse.ArgumentTypeError as exc:
+            raise _Usage(f"{where}: {exc}")
+    raise _Usage(f"{where}: not a duration: {json.dumps(value)} (use \"30s\", \"5m\" or seconds)")
+
+
+def _file_text(value: Any, where: str) -> Optional[str]:
+    if value is None or isinstance(value, str):
+        return value
+    raise _Usage(f"{where}: must be a string")
+
+
+def _file_choice(value: Any, where: str, choices: Tuple[str, ...], default: str) -> str:
+    if value is None:
+        return default
+    if value not in choices:
+        raise _Usage(f"{where}: must be one of {', '.join(choices)}")
+    return value
+
+
+def parse_run_file(data: Any) -> List[Spec]:
+    """Subscriptions from a `run` file: a list of entries, or {"subscriptions": [...]}."""
+    if isinstance(data, dict):
+        unknown = sorted(set(data) - {"subscriptions"})
+        if unknown:
+            raise _Usage(f"unknown top-level key {unknown[0]!r} (expected \"subscriptions\")")
+        data = data.get("subscriptions")
+    if not isinstance(data, list) or not data:
+        raise _Usage("the file needs a non-empty list of subscriptions")
+    specs: List[Spec] = []
+    for i, entry in enumerate(data, 1):
+        where = f"subscription {i}"
+        if not isinstance(entry, dict):
+            raise _Usage(f"{where}: must be a JSON object")
+        unknown = sorted(set(entry) - set(SPEC_KEYS))
+        if unknown:
+            raise _Usage(f"{where}: unknown key {unknown[0]!r} (keys: {', '.join(SPEC_KEYS)})")
+        event = entry.get("event")
+        if not isinstance(event, str) or not event:
+            raise _Usage(f"{where}: needs \"event\", the event type name")
+        where = f"subscription {i} ({event})"
+        arguments = entry.get("args", {})
+        if not isinstance(arguments, dict):
+            raise _Usage(f"{where}: \"args\" must be a JSON object")
+        max_events = entry.get("max-events")
+        if max_events is not None and (isinstance(max_events, bool) or not isinstance(max_events, int)
+                                       or max_events < 1):
+            raise _Usage(f"{where}: \"max-events\" must be a whole number, 1 or more")
+
+        def dur(key: str) -> Optional[float]:
+            return None if entry.get(key) is None else _file_duration(entry[key], f"{where}: \"{key}\"")
+        min_interval = dur("min-interval")
+        specs.append(Spec(
+            event, arguments,
+            exec_cmd=_file_text(entry.get("exec"), f"{where}: \"exec\""),
+            mode=_file_choice(entry.get("mode"), f"{where}: \"mode\"", ("auto", "poll", "push"), "auto"),
+            on_error=_file_choice(entry.get("on-error"), f"{where}: \"on-error\"",
+                                  ("continue", "stop"), "continue"),
+            on_gap=_file_text(entry.get("on-gap"), f"{where}: \"on-gap\""),
+            timeout=dur("timeout"), max_age=dur("max-age"), max_events=max_events,
+            min_interval=1.0 if min_interval is None else min_interval,
+            heartbeat=dur("heartbeat"),
+            state=_file_text(entry.get("state"), f"{where}: \"state\""),
+        ))
+    return specs
+
+
+def _tagged(log: Callable[[str], None], tag: str, stop: Optional[threading.Event] = None
+            ) -> Callable[[str], None]:
+    def out(text: str) -> None:
+        if stop is None or not stop.is_set():
+            log(f"[{tag}] {text}")
+    return out
+
+
+class _Stopped(Exception):
+    """run is shutting down."""
+
+
+def _outcome(watcher: Watcher, mode: str, once: bool, log: Callable[[str], None]) -> int:
+    try:
+        if mode == "poll":
+            code = watcher.run_poll(once=once)
+            if once:
+                log(f"handled {watcher.handled} new event(s); cursor saved in {watcher.state.path}")
+            return code
+        return watcher.run_push()
+    except _Stopped:
+        return 0
+    except HandlerFailed as exc:
+        log(f"{exc}; this subscription stops (the cursor was not moved past it)")
+        return EXIT_FAILED
+    except Terminated as exc:
+        log(f"{exc}; this subscription stops")
+        return EXIT_TERMINATED
+    except (TransportError, McpError) as exc:
+        log(f"{exc}")
+        return EXIT_FAILED
+
+
+def cmd_run(args: argparse.Namespace, server_argv: List[str]) -> int:
+    log = _logger(args.quiet)
+    try:
+        with open(args.file, encoding="utf-8") as f:
+            data = json.load(f)
+    except OSError as exc:
+        print(f"mcp-on-event: cannot read {args.file}: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    except ValueError as exc:
+        print(f"mcp-on-event: {args.file} is not JSON: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    try:
+        specs = parse_run_file(data)
+    except _Usage as exc:
+        print(f"mcp-on-event: {args.file}: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    make, label = _connector(args, server_argv)
+    try:
+        client, types = _discover(make, label)
+    except _Usage as exc:
+        print(f"mcp-on-event: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+
+    stop = threading.Event()
+
+    def sleep(seconds: float) -> None:
+        if stop.wait(seconds):
+            raise _Stopped
+
+    # --once runs the subscriptions one after another on one connection; otherwise each
+    # subscription gets its own connection (and, over stdio, its own server process).
+    shared: List[Optional[Client]] = [client]
+    again = _reconnector(make)
+    spare = [client]
+
+    def connect_shared() -> Client:
+        if shared[0] is None:
+            shared[0] = again()
+        return shared[0]
+
+    def connect_own() -> Callable[[], Client]:
+        def connect_fn() -> Client:
+            return spare.pop() if spare else again()
+        return connect_fn
+
+    built: List[Tuple[Watcher, str, Callable[[str], None]]] = []
+    paths: Dict[str, str] = {}
+    try:
+        for spec in specs:
+            tag = spec.event if not spec.arguments else \
+                f"{spec.event} {json.dumps(spec.arguments, sort_keys=True, ensure_ascii=False)}"
+            sub_log = _tagged(log, tag, stop)
+            watcher, mode = _watcher(spec, types, label,
+                                     connect_shared if args.once else connect_own(),
+                                     args.once, args.reset, sub_log, sleep)
+            key = str(watcher.state.path.resolve())
+            if key in paths:
+                raise _Usage(f"{tag} and {paths[key]} would share the state file "
+                             f"{watcher.state.path}; give one of them its own \"state\"")
+            paths[key] = tag
+            built.append((watcher, mode, sub_log))
+    except (_Usage, ValueError) as exc:
+        client.close()
+        print(f"mcp-on-event: {exc}", file=sys.stderr)
+        return EXIT_USAGE if isinstance(exc, _Usage) else EXIT_FAILED
+
+    for watcher, _, sub_log in built:
+        if not watcher.state.exists:
+            sub_log(f"no saved cursor in {watcher.state.path}: starting from now")
+
+    if args.once:
+        codes = []
+        try:
+            for watcher, mode, sub_log in built:
+                code = _outcome(watcher, mode, True, sub_log)
+                if code != 0 and shared[0] is not None:
+                    shared[0].close()  # may be broken; the next subscription reconnects
+                    shared[0] = None
+                watcher.client = None  # the connection is shared: closed once, below
+                codes.append(code)
+        except KeyboardInterrupt:
+            log("stopped")
+            return 0
+        finally:
+            if shared[0] is not None:
+                shared[0].close()
+        return max(codes)
+
+    codes: Dict[int, int] = {}
+    threads: List[threading.Thread] = []
+    for n, (watcher, mode, sub_log) in enumerate(built):
+        def target(n: int = n, watcher: Watcher = watcher, mode: str = mode,
+                   sub_log: Callable[[str], None] = sub_log) -> None:
+            codes[n] = _outcome(watcher, mode, False, sub_log)
+        t = threading.Thread(target=target, name=f"mcp-on-event-{n}", daemon=True)
+        threads.append(t)
+        t.start()
+    log(f"watching {len(built)} subscription(s) on {label}")
+    try:
+        while any(t.is_alive() for t in threads):
+            for t in threads:
+                t.join(0.2)
+    except KeyboardInterrupt:
+        stop.set()
+        for watcher, _, _ in built:
+            try:
+                watcher.close()
+            except Exception:  # noqa: BLE001 - shutting down
+                pass
+        deadline = time.monotonic() + 5
+        for t in threads:
+            t.join(max(0.0, deadline - time.monotonic()))
+        log("stopped")
+        return 0
+    for watcher, _, _ in built:
+        watcher.close()
+    return max(codes.values()) if codes else 0
+
+
 def _stop(signum: int, frame: Any) -> None:
     raise KeyboardInterrupt
 
@@ -337,6 +649,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         if args.command == "list":
             return cmd_list(args, server_argv)
+        if args.command == "run":
+            return cmd_run(args, server_argv)
         return cmd_watch(args, server_argv)
     except NotSupported as exc:
         print(f"mcp-on-event: {exc}", file=sys.stderr)

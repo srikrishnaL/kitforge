@@ -108,3 +108,24 @@ def test_silent_stream_counts_as_dead(env, http):
         proc.terminate()
         out, err = proc.communicate(timeout=10)
     assert "the push stream sent nothing for 0.3s; reconnecting" in err
+
+
+def test_run_file_over_http(env, http, tmp_path):
+    url = http()
+    subs = tmp_path / "subs.json"
+    subs.write_text(json.dumps([{"event": "item.created", "args": {"label": "red"}, "mode": "push"},
+                                {"event": "repo.pushed", "args": {"repo": "a/b"},
+                                 "min-interval": "20ms"}]))
+    proc = env.start("run", str(subs), "--url", url, server=False)
+    try:
+        assert wait_for(lambda: env.state_dir.exists() and len(list(env.state_dir.glob("*.json"))) == 2)
+        env.add({"eventId": "h9", "label": "red", "data": {}})
+        assert wait_for(lambda: all(json.loads(p.read_text())["seen"] == ["h9"]
+                                    for p in env.state_dir.glob("*.json")))
+    finally:
+        proc.terminate()
+        out, err = proc.communicate(timeout=15)
+    assert proc.returncode == 0, err
+    assert sorted(json.loads(x)["eventId"] for x in out.splitlines()) == ["h9", "h9"]
+    streams = [r for r in env.requests() if r["method"] == "events/stream"]
+    assert streams and streams[0]["headers"]["mcp-param-label"] == "red"

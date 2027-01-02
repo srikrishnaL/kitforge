@@ -13,7 +13,7 @@ def _help(*cmd):
 
 
 def test_readme_mentions_every_option():
-    for cmd in ("list", "watch"):
+    for cmd in ("list", "watch", "run"):
         out = _help(cmd)
         import re
         flags = set(re.findall(r"(?<![\w-])--[a-z][a-z-]+", out)) - {"--help"}
@@ -40,3 +40,9 @@ def test_log_lines_match_the_code():
     src = (Path(__file__).parent.parent / "src" / "on_event" / "runner.py").read_text()
     assert "the push stream sent nothing" in (Path(__file__).parent.parent / "src" / "on_event" / "rpc.py").read_text()
     assert 'f"skipped event {event_id}: already handled"' in src
+
+
+def test_run_file_keys_are_in_the_readme():
+    from on_event.cli import SPEC_KEYS
+    for key in SPEC_KEYS:
+        assert f'`"{key}"`' in README, key

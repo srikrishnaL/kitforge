@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcp-on-event"
-version = "0.1.0"
+version = "0.2.0"
 description = "Run a command when an MCP server emits an event (MCP Events, SEP-3415): poll or stream a subscription, keep the cursor on disk, skip duplicates, and start claude -p, codex exec or any script per event"
 readme = "README.md"
 license = "MIT"

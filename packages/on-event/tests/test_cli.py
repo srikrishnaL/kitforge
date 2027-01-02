@@ -109,4 +109,4 @@ def test_version(capsys):
         main(["--version"])
     except SystemExit as exc:
         assert exc.code == 0
-    assert "mcp-on-event 0.1.0" in capsys.readouterr().out
+    assert "mcp-on-event 0.2.0" in capsys.readouterr().out

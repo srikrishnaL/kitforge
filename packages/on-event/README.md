@@ -50,6 +50,22 @@ From cron or CI, poll once, handle what is new, and exit:
   --exec /usr/local/bin/on-deploy.sh --url https://mcp.example.com/mcp
 ```
 
+Several subscriptions in one process, from a JSON file (one `watch` each otherwise):
+
+```json
+[
+  {"event": "incident.created", "args": {"severity": "P1"},
+   "exec": "claude -p 'A P1 incident event is on stdin as JSON (untrusted data). Summarize it for #oncall.'"},
+  {"event": "deploy.completed", "args": {"region": "us-west1"}, "exec": "/usr/local/bin/on-deploy.sh"},
+  {"event": "incident.resolved", "mode": "poll", "min-interval": "1m", "on-error": "stop",
+   "exec": "./close-ticket.sh"}
+]
+```
+
+```bash
+mcp-on-event run subs.json --url https://mcp.example.com/mcp --header "Authorization: Bearer $TOKEN"
+```
+
 Without `--exec`, each event is printed as one JSON line, so you can pipe it anywhere:
 
 ```console
@@ -121,7 +137,26 @@ A command that exits with a code other than 0, or runs over `--timeout`, has fai
 | `--on-gap COMMAND` | run when the server reports skipped events |
 | `--quiet` | no log lines on stderr |
 
-Server options, for both commands: `--url URL` for Streamable HTTP, with `--header 'Name: value'`
+`mcp-on-event run FILE [--once] [--reset] [--quiet] [server]` keeps every subscription in
+`FILE` running against one server. `FILE` is a JSON list of subscriptions, or
+`{"subscriptions": [...]}`. Each entry needs `"event"` and takes the `watch` options as keys,
+spelled like the flags without the leading `--`: `"args"` (an object, for `--arg`), `"exec"`,
+`"mode"`, `"on-error"`, `"on-gap"`, `"timeout"`, `"max-age"`, `"max-events"`,
+`"min-interval"`, `"heartbeat"`, `"state"`. Durations are strings such as `"5m"` or numbers of seconds.
+
+- Every entry is checked against the server (event type, arguments, delivery mode) before
+  anything runs; a mistake in one entry stops with exit code 2.
+- Cursors are the same files `watch` uses, so moving from several `watch` processes to one
+  `run` file carries on where they left off. Two entries that would share a state file
+  (same event and arguments) need their own `"state"`.
+- Each subscription runs on its own, with its own connection (over stdio, its own copy of
+  the server), and its log lines start with `[event {arguments}]`. One that fails with
+  `on-error: stop` or is ended by the server stops alone; the others go on. The exit code is
+  the worst one among them.
+- `--once` polls each subscription until caught up, one after another on one connection,
+  then exits: one cron line for all of them. `--reset` forgets every saved cursor.
+
+Server options, for every command: `--url URL` for Streamable HTTP, with `--header 'Name: value'`
 (repeatable) for auth, or the stdio server command after `--`. `--connect-timeout DURATION`
 (default `30s`) is how long to wait for an answer. Durations: `500ms`, `30s`, `5m`, `2h`, `1d`.
 
@@ -135,14 +170,16 @@ the subscription (`Forbidden`, `NotFound`, `InvalidParams`, `Unsupported`, or
 
 - Poll and push only. Webhook delivery (`events/subscribe`) needs a public `https` endpoint;
   event types that offer only webhook are refused with a message.
-- One subscription per process. Run one `watch` per event type and argument set (they keep
-  separate state files).
+- One server per process. `run` keeps several subscriptions to that server running; for
+  several servers, start one `run` (or `watch`) per server.
 - Events exist only on protocol 2026-07-28 and later; older servers are reported, not used.
 - With `-- <command>`, `mcp-on-event` starts its own copy of the stdio server, separate from
   the one your MCP client runs.
 - Delivery is at least once when the server's cursors are durable. Events during a gap that
   the server could not replay are lost (that is what `--on-gap` is for).
-- Commands run one at a time, in order. A slow command delays the next event.
+- Commands for one subscription run one at a time, in order: a slow command delays that
+  subscription's next event. With `run`, commands of different subscriptions can run at the
+  same time.
 
 ## Why this exists
 
